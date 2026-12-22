@@ -1,0 +1,13 @@
+#!/bin/sh
+# Trava contra dado pessoal: confere todos os commits que vão subir. Detalhes em scripts/verificar_privacidade.py.
+raiz="$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+while read -r ref_local sha_local ref_remoto sha_remoto; do
+  [ "$sha_local" = "$zero" ] && continue                      # apagando um branch remoto
+  if [ "$sha_remoto" = "$zero" ]; then
+    python3 "$raiz/scripts/verificar_privacidade.py" --range "$sha_local" --not --remotes || exit 1
+  else
+    python3 "$raiz/scripts/verificar_privacidade.py" --range "$sha_remoto..$sha_local" || exit 1
+  fi
+done
+exit 0

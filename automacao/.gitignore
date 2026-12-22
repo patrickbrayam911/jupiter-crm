@@ -1,0 +1,29 @@
+# Segredos
+.env
+*.env
+!*.env.example
+*.pem
+*.key
+credentials*.json
+
+# Dados e backups locais
+backups/
+data/
+*.sqlite
+*.db
+*.csv
+*.xlsx
+
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+
+# Python
+__pycache__/

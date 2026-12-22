@@ -1,0 +1,1015 @@
+{
+  "id": "boole-workflow-auditoria",
+  "name": "Auditoria",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "n-wh-post",
+      "name": "Webhook POST Auditoria",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auditoria",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "auditoria-webhook-cred",
+          "name": "Auditoria Webhook Token"
+        }
+      },
+      "webhookId": "boole-auditoria-post"
+    },
+    {
+      "id": "n-manual",
+      "name": "Execução Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n-set-manual",
+      "name": "Entrada Manual (lead_id)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "lead_id",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-norm",
+      "name": "Normalizar Entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst body = (item && typeof item.body === 'object' && item.body !== null) ? item.body : item;\n\nconst lead_id = (body.lead_id || '').toString().trim();\nconst entrada_direta = {\n  nome: (body.nome || '').toString().trim(),\n  site: (body.site || '').toString().trim(),\n  maps: (body.maps || '').toString().trim(),\n  instagram: (body.instagram || '').toString().trim(),\n  facebook: (body.facebook || '').toString().trim(),\n  whatsapp: (body.whatsapp || '').toString().trim(),\n  categoria: (body.categoria || '').toString().trim(),\n  nicho: (body.nicho || '').toString().trim(),\n  cidade: (body.cidade || '').toString().trim(),\n  nota: body.nota !== undefined && body.nota !== '' ? Number(body.nota) : null,\n  avaliacoes: body.avaliacoes !== undefined && body.avaliacoes !== '' ? Number(body.avaliacoes) : null,\n};\n\nreturn [{\n  json: {\n    lead_id,\n    tem_lead_id: lead_id.length > 0,\n    entrada_direta,\n  }\n}];"
+      }
+    },
+    {
+      "id": "n-if-lead",
+      "name": "Tem lead_id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.tem_lead_id }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-crm-get",
+      "name": "Buscar Lead no CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "=http://172.30.0.1:8090/api/leads/{{ $json.lead_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "id": "n-unificar",
+      "name": "Unificar Dados do Negócio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const norm = $('Normalizar Entrada').item.json;\nconst item = $input.first().json;\n\nlet raw = norm.entrada_direta;\nif (norm.tem_lead_id) {\n  if (item.error || item.erro || !item.id) {\n    return [{\n      json: {\n        erro_fatal: true,\n        status: 404,\n        mensagem: item.erro || (item.error && item.error.message) || `Lead ${norm.lead_id} não encontrado no CRM.`,\n      }\n    }];\n  }\n  raw = item;\n}\n\nconst rawSite = (raw.site || '').toString().trim();\nlet site_url = '';\nif (rawSite) {\n  site_url = /^https?:\\/\\//i.test(rawSite) ? rawSite : `https://${rawSite}`;\n}\n\nconst negocio = {\n  lead_id: norm.tem_lead_id ? norm.lead_id : '',\n  nome: (raw.nome || 'Negócio sem nome').toString().trim(),\n  categoria: (raw.categoria || '').toString().trim(),\n  nicho: (raw.nicho || '').toString().trim(),\n  cidade: (raw.cidade || '').toString().trim(),\n  uf: (raw.uf || '').toString().trim(),\n  site: rawSite,\n  site_url,\n  tem_site: site_url.length > 0,\n  maps: (raw.maps || '').toString().trim(),\n  instagram: (raw.instagram || '').toString().trim(),\n  facebook: (raw.facebook || '').toString().trim(),\n  whatsapp: (raw.whatsapp || '').toString().trim(),\n  nota_maps: raw.nota !== undefined && raw.nota !== null && raw.nota !== '' ? Number(raw.nota) : null,\n  avaliacoes_maps: raw.avaliacoes !== undefined && raw.avaliacoes !== null && raw.avaliacoes !== '' ? Number(raw.avaliacoes) : null,\n};\n\nreturn [{\n  json: {\n    erro_fatal: false,\n    ...negocio,\n  }\n}];"
+      }
+    },
+    {
+      "id": "n-if-err",
+      "name": "Erro ao Buscar Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.erro_fatal }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-resp-err",
+      "name": "Responder Erro 404 (POST)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        -60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: $json.mensagem }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      }
+    },
+    {
+      "id": "n-if-site",
+      "name": "Tem Site?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.tem_site }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-site-get",
+      "name": "Verificar Site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        80
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Unificar Dados do Negócio').item.json.site_url }}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": true,
+              "maxRedirects": 5
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 12000
+        }
+      }
+    },
+    {
+      "id": "n-site-process",
+      "name": "Processar Resposta do Site",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1870,
+        80
+      ],
+      "parameters": {
+        "jsCode": "const neg = $('Unificar Dados do Negócio').item.json;\nconst rawUrl = neg.site_url;\nconst httpRes = $input.first().json;\nconst http = this.helpers.httpRequest.bind(this);\n\nconst statusCode = Number(httpRes.statusCode || 0);\nconst abre = statusCode >= 200 && statusCode < 400;\nlet finalUrl = rawUrl;\nlet https = false;\nlet body = String(httpRes.body || '');\nlet erroMsg = !abre ? (httpRes.error?.message || 'HTTP ' + String(statusCode || 'sem resposta')) : null;\n\nif (abre && /^http:\\/\\//i.test(rawUrl)) {\n  const httpsUrl = rawUrl.replace(/^http:\\/\\//i, 'https://');\n  try {\n    const secureRes = await http({\n      method: 'GET',\n      url: httpsUrl,\n      timeout: 12000,\n      returnFullResponse: true,\n      ignoreHttpStatusErrors: true,\n    });\n    const secureStatus = Number(secureRes.statusCode || 0);\n    if (secureStatus >= 200 && secureStatus < 400) {\n      https = true;\n      const location = secureRes.headers?.location || secureRes.headers?.Location;\n      const redirectedUrl = secureRes.url || secureRes.request?.uri?.href || location;\n      finalUrl = redirectedUrl\n        ? new URL(redirectedUrl, httpsUrl).toString()\n        : httpsUrl;\n      body = String(secureRes.body || body);\n    } else {\n      erroMsg = 'HTTPS HTTP ' + String(secureStatus || 'sem resposta');\n    }\n  } catch (error) {\n    erroMsg = error.message;\n  }\n} else if (abre) {\n  https = /^https:\\/\\//i.test(rawUrl);\n  finalUrl = rawUrl;\n}\n\nconst telVisivel = /wa\\.me\\/|api\\.whatsapp\\.com|\\(?\\d{2}\\)?\\s*9?\\d{4}[-\\s]?\\d{4}/i.test(body);\nconst sucesso = abre && (https || !/^http:\\/\\//i.test(rawUrl));\n\nreturn [{\n  json: {\n    abre: sucesso,\n    https,\n    final_url: finalUrl,\n    statusCode,\n    telefone_visivel: telVisivel,\n    erro: !sucesso,\n    erro_msg: !sucesso ? (erroMsg || 'HTTPS não verificado') : null\n  }\n}];"
+      }
+    },
+    {
+      "id": "n-pagespeed",
+      "name": "Consultar PageSpeed Mobile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        80
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?strategy=mobile&category=performance&category=seo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $('Processar Resposta do Site').item.json.final_url }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "pagespeed-api-cred",
+          "name": "PageSpeed API Key"
+        }
+      }
+    },
+    {
+      "id": "n-nota",
+      "name": "Calcular Nota (Regra Fixa)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst neg = $('Unificar Dados do Negócio').item.json;\nconst dataHoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });\n\nlet site_abre = false;\nlet site_https = false;\nlet site_url_final = neg.site_url || null;\nlet site_status = neg.tem_site ? 'nao_verificado' : 'sem_site';\nlet site_status_code = null;\nlet telefone_visivel_site = false;\n\nlet pagespeed_status = neg.tem_site ? 'nao_verificado' : 'sem_site';\nlet pagespeed_perf = null;\nlet pagespeed_seo = null;\n\nif (neg.tem_site) {\n  const siteRes = $('Processar Resposta do Site').item.json;\n  if (siteRes && siteRes.abre) {\n    site_abre = true;\n    site_https = Boolean(siteRes.https);\n    site_url_final = siteRes.final_url || neg.site_url;\n    site_status_code = Number(siteRes.statusCode || 200);\n    site_status = 'ok';\n    telefone_visivel_site = Boolean(siteRes.telefone_visivel);\n\n    const psRes = $('Consultar PageSpeed Mobile').item.json;\n    if (psRes && !psRes.error && psRes.lighthouseResult && psRes.lighthouseResult.categories) {\n      const cats = psRes.lighthouseResult.categories;\n      if (cats.performance && typeof cats.performance.score === 'number') {\n        pagespeed_perf = Math.round(cats.performance.score * 100);\n      }\n      if (cats.seo && typeof cats.seo.score === 'number') {\n        pagespeed_seo = Math.round(cats.seo.score * 100);\n      }\n      pagespeed_status = pagespeed_perf !== null ? 'ok' : 'nao_verificado';\n    } else {\n      pagespeed_status = 'nao_verificado';\n    }\n  } else {\n    site_abre = false;\n    site_https = false;\n    site_status = 'nao_verificado';\n    pagespeed_status = 'nao_verificado';\n  }\n}\n\n// Regra fixa de pontuação (0 a 10)\nconst notaMaps = neg.nota_maps !== null ? neg.nota_maps : 0;\nconst avalMaps = neg.avaliacoes_maps !== null ? neg.avaliacoes_maps : 0;\n\nconst pts_google_nota = notaMaps >= 4.5 ? 2 : (notaMaps >= 4.0 ? 1 : 0);\nconst pts_google_aval = avalMaps >= 100 ? 2 : (avalMaps >= 30 ? 1 : 0);\nconst pts_site_https = (neg.tem_site && site_abre && site_https) ? 2 : 0;\nconst pts_site_ps = (pagespeed_perf !== null && pagespeed_perf >= 80) ? 2 : ((pagespeed_perf !== null && pagespeed_perf >= 50) ? 1 : 0);\nconst pts_instagram = neg.instagram ? 1 : 0;\nconst pts_contato = (neg.whatsapp || telefone_visivel_site) ? 1 : 0;\n\n// Sem dado do Google (negócio não achado no Maps): os itens do Google ficam \"não verificado\",\n// não viram problema e a nota é proporcional aos 6 pontos restantes.\nconst google_verificado = neg.nota_maps !== null || neg.avaliacoes_maps !== null;\nconst pts_resto = pts_site_https + pts_site_ps + pts_instagram + pts_contato;\nconst nota = google_verificado\n  ? Number((pts_google_nota + pts_google_aval + pts_resto).toFixed(1))\n  : Number((pts_resto * 10 / 6).toFixed(1));\nconst token = crypto.randomBytes(16).toString('hex');\n\n// Seleção dos problemas POR REGRA (nunca pela IA)\n// Ordem de desempate: sem_site > avaliacoes > google_nota > velocidade > instagram > contato\nconst candidatos = [];\n// Sem dado do Google e sem link do Maps: buscamos e não achamos o perfil (pedido da landing).\nconst sem_perfil = !google_verificado && !neg.maps;\n\nif (sem_perfil) {\n  candidatos.push({\n    chave: 'sem_maps',\n    prioridade: 0,\n    perdidos: 4,\n    titulo: 'Não encontramos seu negócio no Google Maps',\n    fato: `Buscamos \"${neg.nome}\"${neg.cidade ? ' em ' + neg.cidade : ''} no Google Maps em ${dataHoje} e não encontramos o perfil do negócio.`,\n    custo_reserva: 'Quem procura seus serviços pelo celular vê primeiro o mapa com os concorrentes; sem perfil, seu negócio não aparece ali.',\n    oque_fazer_reserva: 'Crie ou reivindique o Perfil da Empresa no Google com endereço, horário, telefone e fotos.'\n  });\n}\n\nif (!neg.tem_site) {\n  candidatos.push({\n    chave: 'sem_site',\n    prioridade: 1,\n    perdidos: 4,\n    titulo: 'Sem site próprio',\n    fato: sem_perfil ? 'Não encontramos um site próprio do negócio.' : 'O negócio não possui site próprio cadastrado no Google Maps.',\n    custo_reserva: 'Quem pesquisa seus serviços no Google não encontra uma página oficial da empresa e pode escolher um concorrente.',\n    oque_fazer_reserva: 'Publique uma página simples e rápida com serviços, localização e botão direto para contato.'\n  });\n} else if (!site_abre) {\n  candidatos.push({\n    chave: 'site_nao_verificado',\n    prioridade: 1,\n    perdidos: 2,\n    titulo: 'Não conseguimos abrir seu site',\n    fato: `Não conseguimos abrir seu site em ${dataHoje}.`,\n    custo_reserva: 'Se o endereço estiver fora do ar ou incorreto, clientes que clicarem no link do Google não conseguem ver seus serviços.',\n    oque_fazer_reserva: sem_perfil ? 'Confira se o endereço do site está correto e se a hospedagem está no ar.' : 'Confira se o endereço cadastrado no Google Maps está correto e se a hospedagem do site está no ar.'\n  });\n} else if (!site_https) {\n  candidatos.push({\n    chave: 'site_sem_https',\n    prioridade: 1,\n    perdidos: 2,\n    titulo: 'Site sem cadeado de segurança (HTTPS)',\n    fato: `O site abriu sem conexão segura (HTTPS) em ${dataHoje}.`,\n    custo_reserva: 'Navegadores mostram aviso de site não seguro, o que pode afastar visitantes antes de verem o conteúdo.',\n    oque_fazer_reserva: 'Ative o certificado HTTPS gratuito na hospedagem e redirecione o acesso HTTP para HTTPS.'\n  });\n}\n\nif (google_verificado && avalMaps === 0) {\n  candidatos.push({\n    chave: 'avaliacoes',\n    prioridade: 2,\n    perdidos: 2 - pts_google_aval,\n    titulo: 'Nenhuma avaliação no Google',\n    fato: 'O perfil no Google Maps ainda não possui avaliações.',\n    custo_reserva: 'Sem avaliações, quem encontra o perfil tem menos referências para confiar no negócio.',\n    oque_fazer_reserva: 'Peça a clientes satisfeitos que deixem uma avaliação sincera no Perfil da Empresa no Google.'\n  });\n} else if (google_verificado && pts_google_aval < 2) {\n  const tituloAval = avalMaps === 1 ? 'Só 1 avaliação no Google' : `Só ${avalMaps} avaliações no Google`;\n  const fatoAval = `O perfil no Google Maps tem ${avalMaps} ${avalMaps === 1 ? 'avaliação' : 'avaliações'}.`;\n  candidatos.push({\n    chave: 'avaliacoes',\n    prioridade: 2,\n    perdidos: 2 - pts_google_aval,\n    titulo: tituloAval,\n    fato: fatoAval,\n    custo_reserva: 'Poucas avaliações passam menos confiança e podem fazer o perfil aparecer atrás de concorrentes mais avaliados.',\n    oque_fazer_reserva: 'Peça com frequência que clientes satisfeitos deixem uma avaliação sincera no Perfil da Empresa no Google.'\n  });\n}\n\nif (google_verificado && pts_google_nota < 2 && avalMaps > 0) {\n  const notaFmt = notaMaps > 0 ? String(notaMaps).replace('.', ',') : null;\n  candidatos.push({\n    chave: 'google_nota',\n    prioridade: 3,\n    perdidos: 2 - pts_google_nota,\n    titulo: notaFmt ? `Nota ${notaFmt} no Google Maps` : 'Sem nota no Google Maps',\n    fato: notaFmt ? `A nota atual no Google Maps é ${notaFmt} de 5,0.` : 'O perfil no Google Maps ainda não possui nota.',\n    custo_reserva: 'Uma nota baixa pode reduzir a confiança de quem encontra o perfil e fazer o cliente procurar outra opção.',\n    oque_fazer_reserva: 'Responda às avaliações recentes com atenção e peça avaliações sinceras após um bom atendimento.'\n  });\n}\n\nif (neg.tem_site && site_abre && pagespeed_perf !== null && pts_site_ps < 2) {\n  candidatos.push({\n    chave: 'velocidade',\n    prioridade: 4,\n    perdidos: 2 - pts_site_ps,\n    titulo: `Site lento no celular (${pagespeed_perf} de 100)`,\n    fato: `No teste do Google PageSpeed Mobile, o site marcou ${pagespeed_perf} de 100 em desempenho.`,\n    custo_reserva: 'Páginas lentas no celular fazem parte dos visitantes desistir antes mesmo de carregar as informações.',\n    oque_fazer_reserva: 'Comprima as imagens pesadas e carregue primeiro só o conteúdo essencial da página inicial.'\n  });\n}\n\nif (pts_instagram < 1 && !sem_perfil) {\n  candidatos.push({\n    chave: 'instagram',\n    prioridade: 5,\n    perdidos: 1,\n    titulo: 'Instagram não aparece no seu perfil do Google',\n    fato: 'O link do Instagram não aparece no seu perfil do Google Maps.',\n    custo_reserva: 'Clientes que buscam ver fotos, novidades e prova social antes de chamar não encontram o Instagram facilmente.',\n    oque_fazer_reserva: 'Se vocês têm Instagram, adicione o link dele no Perfil da Empresa no Google.'\n  });\n}\n\nif (pts_contato < 1) {\n  candidatos.push({\n    chave: 'contato',\n    prioridade: 6,\n    perdidos: 1,\n    titulo: 'WhatsApp ou telefone não visível',\n    fato: 'Não identificamos WhatsApp cadastrado no perfil nem telefone visível no site.',\n    custo_reserva: 'Sem um botão ou número fácil para contato imediato, interessados acabam procurando outra opção.',\n    oque_fazer_reserva: 'Deixe o telefone ou WhatsApp visível no Google Maps e logo no topo do site.'\n  });\n}\n\ncandidatos.sort((a, b) => (b.perdidos - a.perdidos) || (a.prioridade - b.prioridade));\nconst problemas_base = candidatos.slice(0, 3);\n\nconst google_status = (neg.nota_maps !== null || neg.avaliacoes_maps !== null) ? 'ok' : 'nao_verificado';\nconst completa = (google_status === 'ok') && (!neg.tem_site || (site_status === 'ok' && pagespeed_status === 'ok'));\n\nconst coleta = {\n  completa,\n  google_maps: {\n    nota: neg.nota_maps,\n    avaliacoes: neg.avaliacoes_maps,\n    status: google_status,\n  },\n  site: {\n    tem_site: neg.tem_site,\n    url: site_url_final,\n    abre: site_abre,\n    https: site_https,\n    status_code: site_status_code,\n    status: site_status,\n    telefone_visivel: telefone_visivel_site,\n  },\n  pagespeed_mobile: {\n    status: pagespeed_status,\n    performance: pagespeed_perf,\n    seo: pagespeed_seo,\n  },\n  redes: {\n    instagram: Boolean(neg.instagram),\n    whatsapp_cadastrado: Boolean(neg.whatsapp),\n  },\n  pontuacao: {\n    google_nota: pts_google_nota,\n    google_avaliacoes: pts_google_aval,\n    site_https: pts_site_https,\n    site_pagespeed: pts_site_ps,\n    instagram: pts_instagram,\n    contato: pts_contato,\n    total: nota,\n  },\n  gemini_status: problemas_base.length === 0 ? 'nao_necessario' : 'pendente',\n};\n\nconst itensParaGemini = problemas_base.map(p => ({ titulo: p.titulo, fato: p.fato }));\nconst prompt = [\n  'Você é um consultor de presença digital para pequenos negócios no Brasil.',\n  `Negócio: \"${neg.nome}\" (${neg.categoria || neg.nicho || 'negócio local'}${neg.cidade ? ', ' + neg.cidade : ''}).`,\n  'Abaixo está a lista EXATA de problemas já identificados por regra fixa.',\n  'Para CADA item da lista, escreva apenas:',\n  '- \"titulo\": copie EXATAMENTE o mesmo título enviado, sem mudar nenhuma palavra;',\n  '- \"custo\": 1 a 2 frases simples explicando o que esse fato custa ao negócio;',\n  '- \"oque_fazer\": 1 a 2 frases práticas do que fazer.',\n  'Também devolva \"resumo\" (máx 220 chars, sem citar a nota como problema e sem inventar fatos) e \"chamada\" (1 frase convidando para conversar).',\n  'REGRAS: não invente números nem cite números que não estejam na lista ou nos dados do negócio; não cite Facebook; não diga \"ausência de redes sociais\"; não adicione nem remova itens; escreva em português correto, revise a ortografia; use \"Perfil da Empresa no Google\", nunca \"Google Meu Negócio\"; escreva \"o que fazer\" no imperativo (Publique, Peça, Responda); não afirme que o negócio tem ou publica conteúdo no Instagram, diga apenas que o link não aparece no perfil do Google; não insinue falta de pagamento, dívida ou descuido do dono.',\n  'Responda apenas JSON no formato: {\"itens\":[{\"titulo\":\"...\",\"custo\":\"...\",\"oque_fazer\":\"...\"}],\"resumo\":\"...\",\"chamada\":\"...\"}',\n  'Lista exata:',\n  JSON.stringify(itensParaGemini)\n].join('\\n');\n\nreturn [{\n  json: {\n    token,\n    lead_id: neg.lead_id,\n    completa,\n    entrada: {\n      nome: neg.nome,\n      categoria: neg.categoria,\n      nicho: neg.nicho,\n      cidade: neg.cidade,\n      uf: neg.uf,\n      site: neg.site,\n      maps: neg.maps,\n      instagram: neg.instagram,\n    },\n    coleta,\n    nota,\n    problemas_base,\n    prompt,\n  }\n}];"
+      }
+    },
+    {
+      "id": "n-wait",
+      "name": "Rate Limit Gemini (6s)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        180
+      ],
+      "parameters": {
+        "amount": 6,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "n-gemini",
+      "name": "Gerar Texto Gemini (Flash)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        180
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini-api-cred",
+          "name": "Gemini API Key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 6000
+    },
+    {
+      "id": "n-consolidar",
+      "name": "Consolidar Problemas e Texto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const base = $('Calcular Nota (Regra Fixa)').item.json;\nconst c = base.coleta;\nconst baseItems = base.problemas_base || [];\n\nlet gemini_status = baseItems.length === 0 ? 'nao_necessario' : 'nao_verificado';\nlet resumo = '';\nlet chamada = 'Quer ver como corrigir esses pontos na prática? Clique abaixo para conversar.';\nlet problemas = [];\n\nif (baseItems.length > 0) {\n  let parsed = null;\n  const gemRes = $input.first().json;\n  try {\n    const txt = gemRes && gemRes.candidates && gemRes.candidates[0] && gemRes.candidates[0].content && gemRes.candidates[0].content.parts && gemRes.candidates[0].content.parts[0] && gemRes.candidates[0].content.parts[0].text;\n    if (txt) parsed = JSON.parse(txt);\n  } catch (e) {\n    parsed = null;\n  }\n\n  const textosValidos = (b, item) => {\n    const texto = `${item.custo} ${item.oque_fazer}`;\n    const numeros = texto.match(/\\d+(?:[,.]\\d+)?/g) || [];\n    const dados = `${b.fato} ${base.entrada.nome} ${base.entrada.cidade || ''} ${base.coleta.google_maps.nota || ''} ${base.coleta.google_maps.avaliacoes || ''} ${base.coleta.pagespeed_mobile.performance || ''}`;\n    const numeroInvalido = numeros.some(n => !dados.includes(n.replace(',', '.')) && !dados.includes(n));\n    const cidade = String(base.entrada.cidade || '').trim();\n    const palavraColada = cidade && new RegExp(`${cidade}[A-Za-zÀ-ÿ]`, 'i').test(texto);\n    const palavraLonga = texto.split(/\\s+/).some(p => p.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 20);\n    return !numeroInvalido && !palavraColada && !palavraLonga;\n  };\n  const validList = parsed && Array.isArray(parsed.itens) && parsed.itens.length === baseItems.length\n    && baseItems.every((b, idx) => parsed.itens[idx] && String(parsed.itens[idx].titulo || '').trim() === b.titulo && parsed.itens[idx].custo && parsed.itens[idx].oque_fazer && textosValidos(b, parsed.itens[idx]));\n  const resumoValido = !parsed || !parsed.resumo || !/[0-9]/.test(String(parsed.resumo)) || baseItems.some(b => String(parsed.resumo).includes(b.fato));\n\n  const textoGeral = parsed ? `${parsed.resumo || ''} ${parsed.chamada || ''} ${parsed.itens.map(i => `${i.custo} ${i.oque_fazer}`).join(' ')}` : '';\n  const dadosGerais = `${base.entrada.nome} ${base.entrada.cidade || ''} ${base.coleta.google_maps.nota || ''} ${base.coleta.google_maps.avaliacoes || ''} ${base.coleta.pagespeed_mobile.performance || ''}`;\n  const numerosInvalidos = (textoGeral.match(/\\d+(?:[,.]\\d+)?/g) || []).some(x => !dadosGerais.includes(x.replace(',', '.')) && !dadosGerais.includes(x));\n  const cidadeColada = base.entrada.cidade && new RegExp(`${String(base.entrada.cidade).trim()}[A-Za-zÀ-ÿ]`, 'i').test(textoGeral);\n  const palavraLonga = textoGeral.split(/\\s+/).some(x => x.replace(/[^A-Za-zÀ-ÿ]/g, '').length > 20);\n  const respostaValida = validList && !numerosInvalidos && !cidadeColada && !palavraLonga;\n\n  if (respostaValida) {\n    gemini_status = 'ok';\n    problemas = baseItems.map((b, idx) => ({\n      titulo: b.titulo,\n      fato: b.fato,\n      custo: String(parsed.itens[idx].custo).slice(0, 400),\n      oque_fazer: String(parsed.itens[idx].oque_fazer).slice(0, 400),\n    }));\n    if (parsed.resumo) resumo = String(parsed.resumo).slice(0, 480);\n    if (parsed.chamada) chamada = String(parsed.chamada).slice(0, 300);\n  } else {\n    gemini_status = 'nao_verificado';\n    problemas = baseItems.map(b => ({\n      titulo: b.titulo,\n      fato: b.fato,\n      custo: b.custo_reserva,\n      oque_fazer: b.oque_fazer_reserva,\n    }));\n  }\n}\n\nif (!resumo) {\n  resumo = problemas.length > 0\n    ? `Analisamos a presença de ${(base.entrada && base.entrada.nome) ? String(base.entrada.nome).split(/\\s[-|]\\s|,|\\|/)[0].trim() : 'vocês'} no Google e separamos os pontos que mais pesam na escolha de quem pesquisa: ${problemas.map(p => p.titulo.charAt(0).toLowerCase() + p.titulo.slice(1)).join('; ')}.`.slice(0, 480)\n    : `A presença no Google está bem estruturada nos critérios que verificamos.`;\n}\n\nc.gemini_status = gemini_status;\nconst texto = `${resumo}\\n\\n${chamada}`;\nconst link = `https://seu-servidor.example.ts.net:8443/webhook/auditoria/${base.token}`;\nconst gerada_em = Math.floor(Date.now() / 1000);\n\nreturn [{\n  json: {\n    token: base.token,\n    lead_id: base.lead_id,\n    completa: base.completa,\n    entrada: base.entrada,\n    coleta: c,\n    nota: base.nota,\n    problemas,\n    texto,\n    resumo,\n    chamada,\n    link,\n    gerada_em,\n  }\n}];"
+      }
+    },
+    {
+      "id": "n-pg-insert",
+      "name": "Gravar Auditoria no Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3080,
+        180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO auditorias (token, lead_id, entrada, coleta, nota, problemas, texto, completa) VALUES ($1, $2, $3::jsonb, $4::jsonb, $5, $6::jsonb, $7, $8) RETURNING id, token, criada_em;",
+        "options": {
+          "queryReplacement": "={{ [$json.token, $json.lead_id || null, JSON.stringify($json.entrada), JSON.stringify($json.coleta), $json.nota, JSON.stringify($json.problemas), $json.texto, $json.completa] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      }
+    },
+    {
+      "id": "n-if-patch",
+      "name": "Tem lead_id para PATCH?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c4",
+              "leftValue": "={{ Boolean($('Consolidar Problemas e Texto').item.json.lead_id) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-crm-patch",
+      "name": "Atualizar Lead no CRM (PATCH)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        80
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://172.30.0.1:8090/api/leads/{{ $('Consolidar Problemas e Texto').item.json.lead_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ auditoria: { nota: $('Consolidar Problemas e Texto').item.json.nota, link: $('Consolidar Problemas e Texto').item.json.link, gerada_em: $('Consolidar Problemas e Texto').item.json.gerada_em, resumo: $('Consolidar Problemas e Texto').item.json.resumo.slice(0, 500) } }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "id": "n-if-wh-resp",
+      "name": "Veio de Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c5",
+              "leftValue": "={{ $('Webhook POST Auditoria').isExecuted }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-resp-ok",
+      "name": "Responder Sucesso (POST)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3960,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, token: $('Consolidar Problemas e Texto').item.json.token, nota: $('Consolidar Problemas e Texto').item.json.nota, link: $('Consolidar Problemas e Texto').item.json.link, problemas: $('Consolidar Problemas e Texto').item.json.problemas, coleta: $('Consolidar Problemas e Texto').item.json.coleta }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "n-wh-get",
+      "name": "Webhook GET Auditoria",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        540
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": ":token",
+        "authentication": "none",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "auditoria"
+    },
+    {
+      "id": "n-pg-select",
+      "name": "Buscar Auditoria no Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        540
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT token, entrada, coleta, nota, problemas, texto, criada_em, (SELECT whatsapp FROM landing_config) AS whatsapp FROM auditorias WHERE token = $1 LIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [$json.params.token] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      }
+    },
+    {
+      "id": "n-if-found",
+      "name": "Auditoria Encontrada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        540
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c6",
+              "leftValue": "={{ Boolean($json.token) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n-html",
+      "name": "Renderizar Página HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        460
+      ],
+      "parameters": {
+        "jsCode": "const row = $input.first().json;\nconst esc = (s) => String(s || '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst entrada = typeof row.entrada === 'string' ? JSON.parse(row.entrada) : (row.entrada || {});\nconst coleta = typeof row.coleta === 'string' ? JSON.parse(row.coleta) : (row.coleta || {});\nconst problemas = typeof row.problemas === 'string' ? JSON.parse(row.problemas) : (row.problemas || []);\nconst nota = Number(row.nota || 0);\nconst notaFmt = nota.toFixed(1).replace('.', ',');\nconst corNota = nota >= 7 ? '#86cf8e' : (nota >= 4 ? '#f0b97f' : '#ff8f78');\nconst dataFmt = new Date(row.criada_em || Date.now()).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });\n\n// Número em landing_config.whatsapp (fora do git). Sem ele, o botão não aparece.\nconst waNum = String(row.whatsapp || '').replace(/\\D/g, '');\nconst waMsg = encodeURIComponent(`Olá! Vi a auditoria de ${entrada.nome || 'meu negócio'} (nota ${notaFmt}/10) e quero conversar.`);\nconst waLink = `https://wa.me/${waNum}?text=${waMsg}`;\n\n// Mostrar apenas o que foi verificado\nconst metaItems = [];\nif (coleta.google_maps && coleta.google_maps.status === 'ok') {\n  const n = coleta.google_maps.nota !== null ? `${String(coleta.google_maps.nota).replace('.', ',')}/5` : '-';\n  const qtd = coleta.google_maps.avaliacoes;\n  const av = qtd !== null && qtd !== undefined ? ` (${qtd} ${Number(qtd) === 1 ? 'avaliação' : 'avaliações'})` : '';\n  metaItems.push(`<div><dt>Google Maps</dt><dd>${esc(n)}${esc(av)}</dd></div>`);\n}\nif (coleta.site && !coleta.site.tem_site) {\n  metaItems.push(`<div><dt>Site</dt><dd>Não possui</dd></div>`);\n} else if (coleta.site && coleta.site.status === 'ok') {\n  metaItems.push(`<div><dt>Site</dt><dd>${coleta.site.https ? 'Online (HTTPS)' : 'Online (sem HTTPS)'}</dd></div>`);\n}\nif (coleta.pagespeed_mobile && coleta.pagespeed_mobile.status === 'ok') {\n  metaItems.push(`<div><dt>Velocidade no celular</dt><dd>${esc(coleta.pagespeed_mobile.performance)}/100</dd></div>`);\n}\n\nconst cardsHtml = problemas.length > 0\n  ? problemas.map((p) => `\n      <article class=\"card\">\n        <h3>${esc(p.titulo)}</h3>\n        ${p.fato ? `<p>${esc(p.fato)}</p>` : ''}\n        ${p.custo ? `<p>${esc(p.custo)}</p>` : ''}\n        ${p.oque_fazer ? `<p class=\"fazer\"><strong>O que fazer</strong>${esc(p.oque_fazer)}</p>` : ''}\n      </article>`).join('')\n  : `\n      <article class=\"card\"><h3>Nenhum ponto crítico encontrado</h3><p>Nos critérios verificados, o seu negócio já está bem.</p></article>`;\n\nconst tituloSecao = problemas.length === 0 ? 'Resultado da verificação'\n  : problemas.length === 1 ? 'O que mais pesa contra você' : `${problemas.length} pontos que pesam contra você`;\n\nconst html = `<!DOCTYPE html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  <meta name=\"robots\" content=\"noindex\">\n  <meta name=\"theme-color\" content=\"#15110e\">\n  <title>Análise de ${esc(entrada.nome)} · ASTRO</title>\n  <meta property=\"og:title\" content=\"Análise de ${esc(entrada.nome)}\">\n  <meta property=\"og:description\" content=\"O que o cliente encontra quando procura o seu negócio no Google.\">\n  <meta property=\"og:image\" content=\"https://sua-landing.pages.dev/capa.jpg\">\n  <style>\n    @font-face { font-family: \"Bricolage Grotesque\"; src: url(https://sua-landing.pages.dev/fontes/bricolage-grotesque.woff2) format(\"woff2\"); font-weight: 500 800; font-display: swap; }\n    @font-face { font-family: \"Instrument Sans\"; src: url(https://sua-landing.pages.dev/fontes/instrument-sans.woff2) format(\"woff2\"); font-weight: 400 700; font-display: swap; }\n    * { box-sizing: border-box; }\n    html { -webkit-text-size-adjust: 100%; }\n    body { margin: 0; font: 17px/1.55 \"Instrument Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; background: #15110e; color: #54402f; }\n    h1, h2, h3 { font-family: \"Bricolage Grotesque\", system-ui, sans-serif; text-wrap: balance; overflow-wrap: anywhere; }\n    .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }\n    .ceu { position: relative; overflow: hidden; overflow: clip; isolation: isolate; color: #f7eddd; padding-bottom: 84px; }\n    .planeta { position: absolute; z-index: -1; width: 620px; height: 620px; left: calc(50% + 130px); top: 70px; }\n    .logo { display: block; padding: 22px 0; font: 800 22px/1 \"Bricolage Grotesque\", system-ui, sans-serif; letter-spacing: .04em; }\n    .ceu .texto { max-width: 500px; padding-top: 26px; }\n    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 6px; }\n    .sub { margin: 0; color: #d3c3ae; }\n    .nota { display: flex; align-items: baseline; gap: 14px; margin: 26px 0 20px; font-size: 19px; color: #d3c3ae; }\n    .nota b { font: 800 clamp(96px, 17vw, 148px)/.86 \"Bricolage Grotesque\", system-ui, sans-serif; letter-spacing: -.05em; }\n    .meta { margin: 0; max-width: 400px; }\n    .meta div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(247,237,221,.22); }\n    .meta dt { color: #d3c3ae; }\n    .meta dd { margin: 0; font-weight: 600; text-align: right; }\n    .onda { display: block; width: 100%; height: clamp(26px, 5vw, 60px); }\n    .ceu .onda { position: absolute; left: 0; bottom: -1px; }\n    .pontos { background: #f3dfbd; padding: 34px 0 30px; }\n    h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 20px; color: #2a1a10; }\n    .card { background: #fff8ec; border-radius: 18px; padding: 24px; margin-bottom: 16px; }\n    .card h3 { font-size: 23px; line-height: 1.2; margin: 0 0 8px; color: #2a1a10; }\n    .card p { margin: 0 0 12px; }\n    .fazer { border-top: 1px solid #e0c9a4; padding-top: 14px; color: #2a1a10; }\n    .fazer strong { display: block; color: #a8341d; }\n    .card p:last-child { margin-bottom: 0; }\n    .areia { background: #f3dfbd; }\n    .cta { background: #8f5233; color: #fbeedb; padding: 26px 0 48px; }\n    .cta h2 { color: #fbeedb; margin-bottom: 8px; }\n    .cta p { margin: 0 0 20px; max-width: 34em; }\n    .btn { display: inline-block; background: #f3dfbd; color: #2a1a10; font-weight: 700; font-size: 18px; text-decoration: none; padding: 16px 24px; border-radius: 12px; }\n    .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }\n    footer { padding: 24px 0 calc(32px + env(safe-area-inset-bottom)); color: #a8967f; font-size: 14px; }\n    @media (max-width: 760px) { .ceu { padding-bottom: 210px; } .planeta { width: 760px; height: 760px; left: calc(50% - 330px); top: auto; bottom: -590px; } .ceu .texto, .meta { max-width: none; } }\n  </style>\n</head>\n<body>\n  <header class=\"ceu\">\n    <svg class=\"planeta\" viewBox=\"0 0 1000 1000\" aria-hidden=\"true\"><defs><clipPath id=\"disco\"><circle cx=\"500\" cy=\"500\" r=\"498\"/></clipPath><radialGradient id=\"noite\" cx=\".3\" cy=\".24\" r=\".86\"><stop offset=\".3\" stop-color=\"#15110e\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#15110e\" stop-opacity=\".94\"/></radialGradient></defs><g clip-path=\"url(#disco)\"><path fill=\"#e9cfa6\" d=\"M0 0h1000v1000H0z\"/><path fill=\"#b98052\" d=\"M0 96q250 52 500 12t500 10v92q-260-40-510 6T0 214z\"/><path fill=\"#dcae78\" d=\"M0 268q260-34 510 4t490-12v44q-250 38-500 2T0 322z\"/><path fill=\"#8f5233\" d=\"M0 378q230 58 480 16t520 12v140q-280 52-520 4T0 540z\"/><path fill=\"#a9653f\" d=\"M0 428q250 42 500 6t500 14v26q-250 30-500 0T0 464z\"/><path fill=\"#7a4429\" d=\"M0 500q200 26 420 6t580 10v14q-280 34-520 2T0 526z\"/><path fill=\"#cf9a64\" d=\"M0 620q280 42 520 10t480 0v66q-250 36-500 6T0 690z\"/><path fill=\"#b57a4b\" d=\"M0 655q260 26 510 4t490 6v14q-250 20-500 2T0 676z\"/><path fill=\"#a06a45\" d=\"M0 770q260 46 500 10t500 6v80q-250 32-500 2T0 850z\"/><path fill=\"#c08a5b\" d=\"M0 905q260 30 500 6t500 4v85H0z\"/><ellipse cx=\"330\" cy=\"545\" rx=\"150\" ry=\"80\" fill=\"#ecd3ab\"/><ellipse cx=\"330\" cy=\"545\" rx=\"120\" ry=\"60\" fill=\"#d8472b\"/><ellipse cx=\"330\" cy=\"545\" rx=\"78\" ry=\"35\" fill=\"#e4694a\"/><ellipse cx=\"330\" cy=\"545\" rx=\"36\" ry=\"13\" fill=\"#ee8a6a\"/><path fill=\"url(#noite)\" d=\"M0 0h1000v1000H0z\"/></g></svg>\n    <div class=\"wrap\">\n      <span class=\"logo\">ASTRO</span>\n      <div class=\"texto\">\n        <h1>${esc(entrada.nome)}</h1>\n        <p class=\"sub\">${esc(entrada.categoria || entrada.nicho || 'Negócio local')}${entrada.cidade ? ' em ' + esc(entrada.cidade) : ''}</p>\n        <div class=\"nota\"><b style=\"color:${corNota}\">${notaFmt}</b> de 10</div>\n        ${metaItems.length ? `<dl class=\"meta\">${metaItems.join('')}</dl>` : ''}\n      </div>\n    </div>\n    <svg class=\"onda\" viewBox=\"0 0 1440 70\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path fill=\"#f3dfbd\" d=\"M0 38q240-46 520-18t470 14 450-22v58H0z\"/></svg>\n  </header>\n\n  <main class=\"pontos\">\n    <div class=\"wrap\">\n      <h2>${esc(tituloSecao)}</h2>${cardsHtml}\n    </div>\n  </main>\n\n  ${waNum ? `<div class=\"areia\"><svg class=\"onda\" viewBox=\"0 0 1440 70\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path fill=\"#8f5233\" d=\"M0 38q240-46 520-18t470 14 450-22v58H0z\"/></svg></div>\n  <section class=\"cta\">\n    <div class=\"wrap\">\n      <h2>Quer ajuda para resolver?</h2>\n      <p>Sou o Patrick, da ASTRO, aqui de Curitiba. Me chame e eu explico o que faria primeiro.</p>\n      <a class=\"btn\" href=\"${waLink}\" target=\"_blank\" rel=\"noopener\">Conversar no WhatsApp</a>\n    </div>\n  </section>` : ''}\n\n  <footer><div class=\"wrap\">Análise automática com dados públicos, gerada em ${esc(dataFmt)}.</div></footer>\n</body>\n</html>`;\n\nreturn [{ json: { html } }];"
+      }
+    },
+    {
+      "id": "n-resp-html-200",
+      "name": "Responder 200 HTML",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        460
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "n-resp-html-404",
+      "name": "Responder 404 HTML",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        640
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Análise não encontrada · ASTRO</title><style>\n    @font-face { font-family: \"Bricolage Grotesque\"; src: url(https://sua-landing.pages.dev/fontes/bricolage-grotesque.woff2) format(\"woff2\"); font-weight: 500 800; font-display: swap; }\n    @font-face { font-family: \"Instrument Sans\"; src: url(https://sua-landing.pages.dev/fontes/instrument-sans.woff2) format(\"woff2\"); font-weight: 400 700; font-display: swap; }\n    * { box-sizing: border-box; }\n    html { -webkit-text-size-adjust: 100%; }\n    body { margin: 0; font: 17px/1.55 \"Instrument Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; background: #15110e; color: #54402f; }\n    h1, h2, h3 { font-family: \"Bricolage Grotesque\", system-ui, sans-serif; text-wrap: balance; overflow-wrap: anywhere; }\n    .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }\n    .ceu { position: relative; overflow: hidden; overflow: clip; isolation: isolate; color: #f7eddd; padding-bottom: 84px; }\n    .planeta { position: absolute; z-index: -1; width: 620px; height: 620px; left: calc(50% + 130px); top: 70px; }\n    .logo { display: block; padding: 22px 0; font: 800 22px/1 \"Bricolage Grotesque\", system-ui, sans-serif; letter-spacing: .04em; }\n    .ceu .texto { max-width: 500px; padding-top: 26px; }\n    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 6px; }\n    .sub { margin: 0; color: #d3c3ae; }\n    .nota { display: flex; align-items: baseline; gap: 14px; margin: 26px 0 20px; font-size: 19px; color: #d3c3ae; }\n    .nota b { font: 800 clamp(96px, 17vw, 148px)/.86 \"Bricolage Grotesque\", system-ui, sans-serif; letter-spacing: -.05em; }\n    .meta { margin: 0; max-width: 400px; }\n    .meta div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid rgba(247,237,221,.22); }\n    .meta dt { color: #d3c3ae; }\n    .meta dd { margin: 0; font-weight: 600; text-align: right; }\n    .onda { display: block; width: 100%; height: clamp(26px, 5vw, 60px); }\n    .ceu .onda { position: absolute; left: 0; bottom: -1px; }\n    .pontos { background: #f3dfbd; padding: 34px 0 30px; }\n    h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 20px; color: #2a1a10; }\n    .card { background: #fff8ec; border-radius: 18px; padding: 24px; margin-bottom: 16px; }\n    .card h3 { font-size: 23px; line-height: 1.2; margin: 0 0 8px; color: #2a1a10; }\n    .card p { margin: 0 0 12px; }\n    .fazer { border-top: 1px solid #e0c9a4; padding-top: 14px; color: #2a1a10; }\n    .fazer strong { display: block; color: #a8341d; }\n    .card p:last-child { margin-bottom: 0; }\n    .areia { background: #f3dfbd; }\n    .cta { background: #8f5233; color: #fbeedb; padding: 26px 0 48px; }\n    .cta h2 { color: #fbeedb; margin-bottom: 8px; }\n    .cta p { margin: 0 0 20px; max-width: 34em; }\n    .btn { display: inline-block; background: #f3dfbd; color: #2a1a10; font-weight: 700; font-size: 18px; text-decoration: none; padding: 16px 24px; border-radius: 12px; }\n    .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }\n    footer { padding: 24px 0 calc(32px + env(safe-area-inset-bottom)); color: #a8967f; font-size: 14px; }\n    @media (max-width: 760px) { .ceu { padding-bottom: 210px; } .planeta { width: 760px; height: 760px; left: calc(50% - 330px); top: auto; bottom: -590px; } .ceu .texto, .meta { max-width: none; } } .ceu{min-height:100vh;min-height:100svh}</style></head><body><header class=\"ceu\"><svg class=\"planeta\" viewBox=\"0 0 1000 1000\" aria-hidden=\"true\"><defs><clipPath id=\"disco\"><circle cx=\"500\" cy=\"500\" r=\"498\"/></clipPath><radialGradient id=\"noite\" cx=\".3\" cy=\".24\" r=\".86\"><stop offset=\".3\" stop-color=\"#15110e\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#15110e\" stop-opacity=\".94\"/></radialGradient></defs><g clip-path=\"url(#disco)\"><path fill=\"#e9cfa6\" d=\"M0 0h1000v1000H0z\"/><path fill=\"#b98052\" d=\"M0 96q250 52 500 12t500 10v92q-260-40-510 6T0 214z\"/><path fill=\"#dcae78\" d=\"M0 268q260-34 510 4t490-12v44q-250 38-500 2T0 322z\"/><path fill=\"#8f5233\" d=\"M0 378q230 58 480 16t520 12v140q-280 52-520 4T0 540z\"/><path fill=\"#a9653f\" d=\"M0 428q250 42 500 6t500 14v26q-250 30-500 0T0 464z\"/><path fill=\"#7a4429\" d=\"M0 500q200 26 420 6t580 10v14q-280 34-520 2T0 526z\"/><path fill=\"#cf9a64\" d=\"M0 620q280 42 520 10t480 0v66q-250 36-500 6T0 690z\"/><path fill=\"#b57a4b\" d=\"M0 655q260 26 510 4t490 6v14q-250 20-500 2T0 676z\"/><path fill=\"#a06a45\" d=\"M0 770q260 46 500 10t500 6v80q-250 32-500 2T0 850z\"/><path fill=\"#c08a5b\" d=\"M0 905q260 30 500 6t500 4v85H0z\"/><ellipse cx=\"330\" cy=\"545\" rx=\"150\" ry=\"80\" fill=\"#ecd3ab\"/><ellipse cx=\"330\" cy=\"545\" rx=\"120\" ry=\"60\" fill=\"#d8472b\"/><ellipse cx=\"330\" cy=\"545\" rx=\"78\" ry=\"35\" fill=\"#e4694a\"/><ellipse cx=\"330\" cy=\"545\" rx=\"36\" ry=\"13\" fill=\"#ee8a6a\"/><path fill=\"url(#noite)\" d=\"M0 0h1000v1000H0z\"/></g></svg><div class=\"wrap\"><span class=\"logo\">ASTRO</span><div class=\"texto\"><h1>Não encontramos esta análise</h1><p class=\"sub\">O link pode ter vindo incompleto. Abra de novo pela mensagem que você recebeu ou peça uma análise nova, de graça.</p><p style=\"margin-top:26px\"><a class=\"btn\" href=\"https://sua-landing.pages.dev/\">Pedir minha análise</a></p></div></div></header></body></html>",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "n-if-site-abriu",
+      "name": "Site Abriu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1870,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-abriu",
+              "leftValue": "={{ $json.abre }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook POST Auditoria": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execução Manual": {
+      "main": [
+        [
+          {
+            "node": "Entrada Manual (lead_id)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada Manual (lead_id)": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Entrada": {
+      "main": [
+        [
+          {
+            "node": "Tem lead_id?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem lead_id?": {
+      "main": [
+        [
+          {
+            "node": "Buscar Lead no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unificar Dados do Negócio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Lead no CRM": {
+      "main": [
+        [
+          {
+            "node": "Unificar Dados do Negócio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unificar Dados do Negócio": {
+      "main": [
+        [
+          {
+            "node": "Erro ao Buscar Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erro ao Buscar Lead?": {
+      "main": [
+        [
+          {
+            "node": "Responder Erro 404 (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem Site?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Site?": {
+      "main": [
+        [
+          {
+            "node": "Verificar Site",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calcular Nota (Regra Fixa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Site": {
+      "main": [
+        [
+          {
+            "node": "Processar Resposta do Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar PageSpeed Mobile": {
+      "main": [
+        [
+          {
+            "node": "Calcular Nota (Regra Fixa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular Nota (Regra Fixa)": {
+      "main": [
+        [
+          {
+            "node": "Rate Limit Gemini (6s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar Texto Gemini (Flash)": {
+      "main": [
+        [
+          {
+            "node": "Consolidar Problemas e Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar Problemas e Texto": {
+      "main": [
+        [
+          {
+            "node": "Gravar Auditoria no Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar Auditoria no Postgres": {
+      "main": [
+        [
+          {
+            "node": "Tem lead_id para PATCH?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem lead_id para PATCH?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Lead no CRM (PATCH)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Veio de Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Lead no CRM (PATCH)": {
+      "main": [
+        [
+          {
+            "node": "Veio de Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio de Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Responder Sucesso (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Webhook GET Auditoria": {
+      "main": [
+        [
+          {
+            "node": "Buscar Auditoria no Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Auditoria no Postgres": {
+      "main": [
+        [
+          {
+            "node": "Auditoria Encontrada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditoria Encontrada?": {
+      "main": [
+        [
+          {
+            "node": "Renderizar Página HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 404 HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renderizar Página HTML": {
+      "main": [
+        [
+          {
+            "node": "Responder 200 HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate Limit Gemini (6s)": {
+      "main": [
+        [
+          {
+            "node": "Gerar Texto Gemini (Flash)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Site Abriu?": {
+      "main": [
+        [
+          {
+            "node": "Consultar PageSpeed Mobile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calcular Nota (Regra Fixa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Resposta do Site": {
+      "main": [
+        [
+          {
+            "node": "Site Abriu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

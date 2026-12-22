@@ -1,0 +1,1110 @@
+{
+  "id": "boole-workflow-landing",
+  "name": "Landing",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "landing",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://sua-landing.pages.dev"
+        }
+      },
+      "name": "Webhook POST Landing",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "lnd-webhookpostlanding",
+      "webhookId": "boole-landing-post"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Valida o formulário. A página manda JSON como text/plain (evita preflight de CORS).\nconst h = $json.headers || {};\nlet b = $json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }\nif (b && typeof b === 'object' && Object.keys(b).length === 1 && Object.values(b)[0] === '') {\n  try { b = JSON.parse(Object.keys(b)[0]); } catch (e) {}\n}\nb = b || {};\nconst limpa = (v, max) => String(v || '').replace(/\\s+/g, ' ').trim().slice(0, max);\nconst nome = limpa(b.nome, 120), cidade = limpa(b.cidade, 80), ramo = limpa(b.ramo, 80);\nconst site = limpa(b.site, 200), instagram = limpa(b.instagram, 120);\n// De onde veio o visitante (?origem= no link da página, ex.: post). Só letras, números e hífen.\nconst origem = String(b.origem || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20);\nlet fone = String(b.whatsapp || '').replace(/\\D/g, '');\nif ((fone.length === 12 || fone.length === 13) && fone.startsWith('55')) fone = fone.slice(2);\nlet erro = '';\nif (nome.length < 2) erro = 'Informe o nome do seu negócio.';\nelse if (cidade.length < 2) erro = 'Informe a cidade.';\nelse if (fone.length < 10 || fone.length > 11) erro = 'Informe um WhatsApp com DDD.';\nelse if (b.consentimento !== true) erro = 'Para gerar a análise, marque a autorização.';\nelse if (!b.turnstile) erro = 'Confirme que você não é um robô.';\nconst ip = String(h['cf-connecting-ip'] || h['x-forwarded-for'] || '').split(',')[0].trim();\nreturn { json: { valido: !erro, erro, nome, cidade, ramo, site, instagram, origem, whatsapp: fone, turnstile: String(b.turnstile || ''), ip } };"
+      },
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "lnd-validarpedido"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.valido === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Formulário válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "lnd-formulárioválido"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT c.turnstile_secret, c.limite_dia,\n  (SELECT count(*) FROM pedidos_landing\n    WHERE criado_em >= (date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'))::int AS total_hoje,\n  (SELECT count(*) FROM pedidos_landing\n    WHERE whatsapp = $1 AND estado <> 'erro' AND criado_em > now() - interval '24 hours')::int AS do_numero\nFROM landing_config c;",
+        "options": {
+          "queryReplacement": "={{ [$json.whatsapp] }}"
+        }
+      },
+      "name": "Conferir limites",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        660,
+        -100
+      ],
+      "id": "lnd-conferirlimites",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "secret",
+              "value": "={{ $json.turnstile_secret }}"
+            },
+            {
+              "name": "response",
+              "value": "={{ $('Validar pedido').first().json.turnstile }}"
+            },
+            {
+              "name": "remoteip",
+              "value": "={{ $('Validar pedido').first().json.ip }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Conferir anti-robô",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -100
+      ],
+      "id": "lnd-conferirantirobô",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Validar pedido').first().json;\nconst lim = $('Conferir limites').first().json;\nconst ts = $json || {};\nlet erro = '';\nif (ts.success !== true) erro = 'Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.';\nelse if (Number(lim.do_numero) > 0) erro = 'Já geramos uma análise para este WhatsApp nas últimas 24 horas. Se não recebeu, fale com a gente pelo WhatsApp.';\nelse if (Number(lim.total_hoje) >= Number(lim.limite_dia)) erro = 'Hoje atingimos o limite de análises gratuitas. Volte amanhã ou fale com a gente pelo WhatsApp.';\nconst pedido = require('crypto').randomBytes(12).toString('hex');\nreturn { json: { ...p, aceito: !erro, erro, pedido } };"
+      },
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -100
+      ],
+      "id": "lnd-decidir"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.aceito === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Pedido aceito?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -100
+      ],
+      "id": "lnd-pedidoaceito"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO pedidos_landing (id, whatsapp, nome, cidade, ip, origem)\nVALUES ($1, $2, $3, $4, NULLIF($5, ''), $6)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$json.pedido, $json.whatsapp, $json.nome, $json.cidade, $json.ip, $json.origem] }}"
+        }
+      },
+      "name": "Gravar pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1540,
+        -200
+      ],
+      "id": "lnd-gravarpedido",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, pedido: $('Decidir').first().json.pedido }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder aceito",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -200
+      ],
+      "id": "lnd-responderaceito"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: $json.erro || 'Não foi possível registrar o pedido.' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder recusado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        100
+      ],
+      "id": "lnd-responderrecusado"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gmaps-scraper:8080/api/v1/jobs",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: 'boole-landing-' + $('Decidir').first().json.pedido, keywords: [$('Decidir').first().json.nome + ' ' + $('Decidir').first().json.cidade], lang: 'pt', depth: 1, zoom: 15, max_time: 180 }) }}"
+      },
+      "name": "Criar busca no Maps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        -200
+      ],
+      "id": "lnd-criarbuscanomaps",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "name": "Esperar 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        -200
+      ],
+      "id": "lnd-esperar10s",
+      "webhookId": "boole-landing-espera"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://gmaps-scraper:8080/api/v1/jobs/' + ($('Criar busca no Maps').first().json.id || 'sem-id') }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Consultar busca",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        -200
+      ],
+      "id": "lnd-consultarbusca",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ['ok', 'failed'].includes($json.Status) || !$('Criar busca no Maps').first().json.id || $runIndex >= 17 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Busca terminou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        -200
+      ],
+      "id": "lnd-buscaterminou"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://gmaps-scraper:8080/api/v1/jobs/' + ($('Criar busca no Maps').first().json.id || 'sem-id') + '/download' }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Baixar resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        -300
+      ],
+      "id": "lnd-baixarresultado",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lê o CSV do gmaps-scraper e pega o primeiro resultado.\nconst p = $('Decidir').first().json;\nconst csv = String(($json && ($json.data || $json.body)) || '');\nfunction linhas(t) {\n  const out = []; let campo = '', linha = [], aspas = false;\n  for (let i = 0; i < t.length; i++) {\n    const c = t[i];\n    if (aspas) {\n      if (c === '\"' && t[i + 1] === '\"') { campo += '\"'; i++; }\n      else if (c === '\"') aspas = false;\n      else campo += c;\n    } else if (c === '\"') aspas = true;\n    else if (c === ',') { linha.push(campo); campo = ''; }\n    else if (c === '\\n') { linha.push(campo); out.push(linha); linha = []; campo = ''; }\n    else if (c !== '\\r') campo += c;\n  }\n  if (campo || linha.length) { linha.push(campo); out.push(linha); }\n  return out;\n}\nconst t = linhas(csv);\n// Só aceita um resultado cujo título tenha ao menos metade das palavras do nome pedido.\nconst VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em', 'the', 'ltda', 'me', 'eireli']);\nconst palavras = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .split(/[^a-z0-9]+/).filter(w => w.length > 1 && !VAZIAS.has(w));\nconst pedidas = palavras(p.nome);\nlet m = null, melhor = 0;\nif (t.length > 1 && t[0].includes('title') && pedidas.length) {\n  const cab = t[0];\n  for (const r of t.slice(1)) {\n    const linha = Object.fromEntries(cab.map((k, i) => [k, r[i] || '']));\n    const titulo = new Set(palavras(linha.title));\n    const nota = pedidas.filter(w => titulo.has(w)).length / pedidas.length;\n    if (nota > melhor) { melhor = nota; m = linha; }\n  }\n}\nconst achou = !!(m && m.title && melhor >= 0.5);\n// \"Não tenho\", \"nenhum\", \"-\" e parecidos não são nome de negócio: a mensagem não os usa.\nconst letras = String(p.nome || '').replace(/[^A-Za-zÀ-ÿ]/g, '').length;\nconst vago = /^(n[aã]o\\s+(tenho|sei|possuo|tem)|nenhum[a]?|sem\\s+nome|ainda\\s+n[aã]o|n\\/?a|teste|x+)[.!]*$/i.test(String(p.nome || '').trim());\nconst nome_ok = achou || (letras >= 3 && !vago);\nreturn { json: {\n  maps_encontrado: achou, nome_ok,\n  entrada: {\n    nome: achou ? m.title : p.nome,\n    cidade: p.cidade,\n    categoria: p.ramo || (achou ? m.category : ''),\n    site: p.site || (achou ? m.website : ''),\n    maps: achou ? m.link : '',\n    instagram: p.instagram,\n    whatsapp: p.whatsapp,\n    nota: achou ? Number(m.review_rating || 0) : '',\n    avaliacoes: achou ? Number(m.review_count || 0) : '',\n  },\n} };"
+      },
+      "name": "Ler resultado do Maps",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        -300
+      ],
+      "id": "lnd-lerresultadodomaps"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5678/webhook/auditoria",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.entrada) }}"
+      },
+      "name": "Gerar auditoria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        -300
+      ],
+      "id": "lnd-gerarauditoria",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "auditoria-webhook-cred",
+          "name": "Auditoria Webhook Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json || {};\nconst ok = r.ok === true && !!r.token;\nreturn { json: { ok, token: r.token || '', link: r.link || '', nota: r.nota, problemas: r.problemas || [],\n  erro: ok ? '' : String(r.mensagem || r.erro || (r.error && r.error.message) || 'auditoria falhou').slice(0, 300) } };"
+      },
+      "name": "Conferir auditoria",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        -300
+      ],
+      "id": "lnd-conferirauditoria"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Auditoria pronta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        -300
+      ],
+      "id": "lnd-auditoriapronta"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE pedidos_landing SET estado = 'erro', erro = $2 WHERE id = $1 RETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Decidir').first().json.pedido, $json.erro] }}"
+        }
+      },
+      "name": "Marcar erro",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3960,
+        -100
+      ],
+      "id": "lnd-marcarerro",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.30.0.1:8090/api/leads",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ nome: $('Ler resultado do Maps').first().json.entrada.nome, whatsapp: $('Decidir').first().json.whatsapp, origem: 'landing', categoria: $('Ler resultado do Maps').first().json.entrada.categoria, cidade: $('Decidir').first().json.cidade, obs: 'Pediu a auditoria pela landing page: ' + $json.link }) }}"
+      },
+      "name": "Criar lead no CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3960,
+        -400
+      ],
+      "id": "lnd-criarleadnocrm",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// POST /api/leads: 201 com id; 409 com lead_id (número já cadastrado) ou erro de bloqueado.\nconst r = $json || {};\nconst erro = String(r.erro || r.error || '');\nconst bloqueado = /bloquead/i.test(erro);\nconst lead_id = bloqueado ? '' : String(r.id || r.lead_id || '');\nreturn { json: { lead_id, bloqueado, novo: !!r.id, erro_lead: lead_id ? '' : (erro || 'lead não criado').slice(0, 200) } };"
+      },
+      "name": "Conferir lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4180,
+        -400
+      ],
+      "id": "lnd-conferirlead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.lead_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Tem lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        -400
+      ],
+      "id": "lnd-temlead"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'http://172.30.0.1:8090/api/leads/' + encodeURIComponent($json.lead_id) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ auditoria: { nota: $('Conferir auditoria').first().json.nota, link: $('Conferir auditoria').first().json.link, gerada_em: new Date().toISOString(), resumo: ($('Conferir auditoria').first().json.problemas || []).map(p => p.titulo).join('; ').slice(0, 500) } }) }}"
+      },
+      "name": "Gravar nota no lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        -500
+      ],
+      "id": "lnd-gravarnotanolead",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.30.0.1:8090/api/rascunhos",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ itens: [{ lead_id: $('Conferir lead').first().json.lead_id, tipo: 'resposta', texto: 'Oi, tudo bem? Aqui é o Patrick, da ASTRO. Vi que você pediu ' + ($('Ler resultado do Maps').first().json.nome_ok ? 'a análise do ' + $('Ler resultado do Maps').first().json.entrada.nome : 'uma análise') + ' pela nossa página. Conseguiu ver o resultado? Fica aqui de novo: ' + $('Conferir auditoria').first().json.link + '. Se quiser, te explico em poucos minutos o que eu faria primeiro.', motivo: ('Pediu a auditoria pela landing page · ' + $('Conferir auditoria').first().json.link + ' · Auditoria ' + $('Conferir auditoria').first().json.nota + '/10').slice(0, 300) }] }) }}"
+      },
+      "name": "Criar rascunho",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4840,
+        -500
+      ],
+      "id": "lnd-criarrascunho",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $json || {};\nconst c = (r.criados || [])[0];\nconst erro = c && c.id ? '' : String(((r.erros || [])[0] || {}).erro || r.erro || 'rascunho não criado').slice(0, 200);\nreturn { json: { rascunho_id: c && c.id ? String(c.id) : '', erro_rascunho: erro } };"
+      },
+      "name": "Conferir rascunho",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5060,
+        -500
+      ],
+      "id": "lnd-conferirrascunho"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO abordagens (lead_id, auditoria_id, rascunho_id, tipo, estado, motivo, texto)\nVALUES ($1, (SELECT id FROM auditorias WHERE token = $2), NULLIF($3, ''), 'primeiro', CASE WHEN $3 = '' THEN 'pulado' ELSE 'rascunho' END, $4, $5)\nON CONFLICT DO NOTHING\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Conferir lead').first().json.lead_id, $('Conferir auditoria').first().json.token, $json.rascunho_id, ('Landing · ' + ($json.erro_rascunho || $('Conferir auditoria').first().json.link)).slice(0, 300), 'Oi, tudo bem? Aqui é o Patrick, da ASTRO. Vi que você pediu ' + ($('Ler resultado do Maps').first().json.nome_ok ? 'a análise do ' + $('Ler resultado do Maps').first().json.entrada.nome : 'uma análise') + ' pela nossa página. Conseguiu ver o resultado? Fica aqui de novo: ' + $('Conferir auditoria').first().json.link + '. Se quiser, te explico em poucos minutos o que eu faria primeiro.'] }}"
+        }
+      },
+      "name": "Gravar abordagem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5280,
+        -500
+      ],
+      "id": "lnd-gravarabordagem",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE pedidos_landing\nSET estado = 'pronto', auditoria_token = $2, lead_id = NULLIF($3, ''), maps_encontrado = $4::boolean, erro = NULLIF($5, '')\nWHERE id = $1\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Decidir').first().json.pedido, $('Conferir auditoria').first().json.token, $('Conferir lead').first().json.lead_id, String($('Ler resultado do Maps').first().json.maps_encontrado), [$('Conferir lead').first().json.erro_lead, $('Conferir rascunho').isExecuted ? $('Conferir rascunho').first().json.erro_rascunho : ''].filter(Boolean).join(' | ')] }}"
+        }
+      },
+      "name": "Marcar pronto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        5500,
+        -400
+      ],
+      "id": "lnd-marcarpronto",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "landing-status",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://sua-landing.pages.dev"
+        }
+      },
+      "name": "Webhook GET Andamento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        600
+      ],
+      "id": "lnd-webhookgetandamento",
+      "webhookId": "boole-landing-status"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*)::int AS achou, max(estado) AS estado, max(auditoria_token) AS token\nFROM pedidos_landing WHERE id = $1;",
+        "options": {
+          "queryReplacement": "={{ [String($json.query.pedido || '').slice(0, 40)] }}"
+        }
+      },
+      "name": "Ler pedido",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        600
+      ],
+      "id": "lnd-lerpedido",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.achou ? { estado: $json.estado, link: $json.token ? 'https://seu-servidor.example.ts.net:8443/webhook/auditoria/' + $json.token : '' } : { estado: 'erro' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder andamento",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        600
+      ],
+      "id": "lnd-responderandamento"
+    }
+  ],
+  "connections": {
+    "Webhook POST Landing": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "Formulário válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulário válido?": {
+      "main": [
+        [
+          {
+            "node": "Conferir limites",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir limites": {
+      "main": [
+        [
+          {
+            "node": "Conferir anti-robô",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir anti-robô": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "Pedido aceito?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido aceito?": {
+      "main": [
+        [
+          {
+            "node": "Gravar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recusado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder aceito",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder aceito": {
+      "main": [
+        [
+          {
+            "node": "Criar busca no Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar busca no Maps": {
+      "main": [
+        [
+          {
+            "node": "Esperar 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 10s": {
+      "main": [
+        [
+          {
+            "node": "Consultar busca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar busca": {
+      "main": [
+        [
+          {
+            "node": "Busca terminou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca terminou?": {
+      "main": [
+        [
+          {
+            "node": "Baixar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Esperar 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar resultado": {
+      "main": [
+        [
+          {
+            "node": "Ler resultado do Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler resultado do Maps": {
+      "main": [
+        [
+          {
+            "node": "Gerar auditoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar auditoria": {
+      "main": [
+        [
+          {
+            "node": "Conferir auditoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir auditoria": {
+      "main": [
+        [
+          {
+            "node": "Auditoria pronta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auditoria pronta?": {
+      "main": [
+        [
+          {
+            "node": "Criar lead no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar lead no CRM": {
+      "main": [
+        [
+          {
+            "node": "Conferir lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir lead": {
+      "main": [
+        [
+          {
+            "node": "Tem lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem lead?": {
+      "main": [
+        [
+          {
+            "node": "Gravar nota no lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar pronto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar nota no lead": {
+      "main": [
+        [
+          {
+            "node": "Criar rascunho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar rascunho": {
+      "main": [
+        [
+          {
+            "node": "Conferir rascunho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir rascunho": {
+      "main": [
+        [
+          {
+            "node": "Gravar abordagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar abordagem": {
+      "main": [
+        [
+          {
+            "node": "Marcar pronto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook GET Andamento": {
+      "main": [
+        [
+          {
+            "node": "Ler pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler pedido": {
+      "main": [
+        [
+          {
+            "node": "Responder andamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "staticData": null,
+  "tags": [],
+  "meta": null
+}

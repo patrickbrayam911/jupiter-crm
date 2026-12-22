@@ -1,0 +1,1935 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 64 64%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cdefs%3E%3CclipPath id=%22j%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url(%23j)%22%3E%3Cpath fill=%22%23f3dfbd%22 d=%22M0 0h64v64H0z%22/%3E%3Cpath fill=%22%23c98a52%22 d=%22M0 12q18 5 34 1t30 1v7q-16-3-32 1T0 20z%22/%3E%3Cpath fill=%22%23e8b878%22 d=%22M0 25q20-4 36 0t28-1v5q-16 3-30 0T0 30z%22/%3E%3Cpath fill=%22%239c5530%22 d=%22M0 34q16 5 32 1t32 1v11q-18 4-33 0T0 46z%22/%3E%3Cpath fill=%22%23d9a066%22 d=%22M0 51q20 4 34 1t30 0v5H0z%22/%3E%3Cellipse cx=%2243%22 cy=%2241%22 rx=%2211%22 ry=%226.6%22 fill=%22%23f3dfbd%22/%3E%3Cellipse cx=%2243%22 cy=%2241%22 rx=%228.4%22 ry=%224.8%22 fill=%22%23d8472b%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#15110e">
+<title>JUPITER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15110e; --surface:#1e1915; --surface-2:#27201b; --ink:#f7eddd; --ink-2:#e3d5c1; --muted:#b0a08d; --line:#3b3028; --line-2:#2c241e;
+  --side:#110d0b; --side-2:#241c17; --side-ink:#cdbda8; --side-ink-hi:#fff6e8; --side-line:#2c241e; --side-sec:#a08f7c;
+  --side-act:#f3dfbd; --side-act-ink:#2a1a10;
+  --accent:#e6a565; --accent-hi:#f0b97f; --accent-ink:#24150b; --accent-soft:rgba(230,165,101,.13); --accent-line:#7a5636;
+  --mancha:#d8472b; --mancha-ink:#fff; --mancha-soft:rgba(216,71,43,.16); --mancha-line:#8f3a26; --mancha-txt:#ff9073;
+  --green:#86cf8e; --green-soft:rgba(134,207,142,.13); --yellow:#efd06a; --yellow-soft:rgba(239,208,106,.13); --red:#f58a8a; --red-soft:rgba(245,138,138,.13);
+  --wa:#4fc274; --gold:#efd06a; --warn:#efd06a; --warn-soft:rgba(239,208,106,.13); --err:#f58a8a; --err-soft:rgba(245,138,138,.13);
+  --blue:#8bb8e8; --blue-soft:rgba(139,184,232,.13); --violet:#c9a4e6; --violet-soft:rgba(201,164,230,.13); --teal:#6cc5c1; --teal-soft:rgba(108,197,193,.13);
+  --sh-1:0 1px 2px rgba(0,0,0,.3); --sh-2:0 16px 40px rgba(0,0,0,.5);
+  --r:14px; --titulo:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── Layout ── */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:14px 12px 14px 0;border-right:1px solid var(--side-line);z-index:40}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px 22px;color:var(--side-ink-hi)}
+.brand b{font-size:18px;font-weight:700;letter-spacing:.1em;color:var(--side-ink-hi)}
+.brand-name{display:grid;grid-template-columns:auto 20px;align-items:center;column-gap:7px}
+.brand-name small{grid-column:1/-1;letter-spacing:.02em}
+.brand small{display:block;font-size:11px;color:var(--side-sec);margin-top:-2px}
+.nav-sec{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--side-sec);padding:14px 12px 6px 24px;font-weight:500}
+.nav a{display:flex;align-items:center;gap:14px;padding:9px 16px 9px 24px;border-radius:0 999px 999px 0;color:var(--side-ink);font-weight:500;font-size:13.5px;text-decoration:none;margin-bottom:2px;position:relative}
+.nav a:hover{background:var(--side-2);color:var(--side-ink-hi)}
+.nav a.on{background:var(--side-act);color:var(--side-act-ink);font-weight:500}
+
+.nav .badge{margin-left:auto;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.nav .badge.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.side-foot{margin:auto 0 0 12px;padding:12px;border-radius:12px;background:var(--side-2);font-size:12.5px}
+.side-foot .row{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.ok{background:#34a853;box-shadow:0 0 0 3px rgba(52,168,83,.2)} .dot.off{background:#ea4335;box-shadow:0 0 0 3px rgba(234,67,53,.2)}
+.side-foot small{display:block;color:var(--side-sec);margin-top:4px;line-height:1.35}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:30}
+.crumbs{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.crumbs b{color:var(--ink);font-weight:600}
+.crumbs a{color:var(--muted)}
+.topbar .sp{flex:1}
+.gsearch{position:relative;width:min(320px,40vw)}
+.gsearch input{width:100%;padding:10px 16px 10px 40px;border:1px solid transparent;border-radius:999px;background:var(--line-2);outline:none}
+.gsearch input:focus{background:var(--surface);box-shadow:var(--sh-1)}
+.gsearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.hamb{display:none;background:none;border:0;padding:6px;cursor:pointer;color:var(--ink)}
+.page{padding:26px 28px 60px;max-width:1500px;width:100%;margin:0 auto}
+.ph{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:26px;letter-spacing:0;margin:0;font-weight:400}
+.ph p{margin:4px 0 0;color:var(--muted)}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;width:260px;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none;box-shadow:var(--sh-2)}
+  .hamb{display:block}
+  .topbar{padding:0 16px}.page{padding:18px 16px 50px}
+  .gsearch{display:none}
+  .crumbs{min-width:0;flex:1}.crumbs>:not(:last-child){display:none}   /* no celular, só a página atual */
+  .crumbs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .sp{display:none}.topbar .btn{flex:none}
+}
+
+/* ── Componentes ── */
+.card{background:var(--surface);border:1px solid var(--line);overflow:visible;border-radius:var(--r);box-shadow:var(--sh-1)}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+.card-h h3{margin:0;font-size:15px;font-weight:500}
+.card-h .sp{flex:1}
+.card-b{padding:16px 18px 18px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:1fr 1fr}
+.g-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g-main{grid-template-columns:1fr}}
+@media (max-width:640px){.g2{grid-template-columns:1fr}}
+.kpi{padding:16px 18px;position:relative;overflow:hidden}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:7px}
+.kpi .l svg{width:15px;height:15px}
+.kpi .n{font-size:30px;font-weight:400;letter-spacing:0;margin-top:6px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi .ico{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:500;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--ink);text-decoration:none!important;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--accent-soft);border-color:var(--line);color:var(--accent)}
+.btn svg{width:16px;height:16px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{background:var(--accent-hi);color:var(--accent-ink);box-shadow:var(--sh-1)}
+.btn.wa{background:#1e8e3e;border-color:#1e8e3e;color:#fff}
+.btn.wa:hover{background:#188038;color:#fff}
+.btn.sm{padding:5px 14px;font-size:12.5px}
+.btn.lg{padding:12px 26px;font-size:15px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:var(--line-2)}
+.btn.danger:hover{color:var(--err);border-color:var(--err)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.in,select.in,textarea.in{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);outline:none;transition:border-color .12s,box-shadow .12s}
+.in:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+select.in{width:auto;padding-right:28px}
+textarea.in{resize:vertical}
+.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:16px 0 6px}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer;user-select:none;color:var(--ink-2)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent-soft);border-color:transparent;color:var(--side-act-ink);font-weight:500}
+.chip svg{width:14px;height:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--line-2);color:var(--muted);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.pill.nodot::before{display:none}
+.s-novo{background:var(--line-2);color:var(--muted)}
+.s-contatado{background:var(--blue-soft);color:var(--blue)}
+.s-respondeu{background:var(--yellow-soft);color:var(--warn)}
+.s-reuniao{background:var(--violet-soft);color:var(--violet)}
+.s-proposta{background:var(--teal-soft);color:var(--teal)}
+.s-fechado{background:var(--green-soft);color:var(--green)}
+.s-descartado{background:var(--err-soft);color:var(--err)}
+.e-rodando{background:var(--blue-soft);color:var(--blue)} .e-na_fila{background:var(--warn-soft);color:var(--warn)}
+.e-erro{background:var(--err-soft);color:var(--err)} .e-concluida{background:var(--line-2);color:var(--ink-2)} .e-cancelada{background:var(--line-2);color:var(--muted)}
+.bar{height:6px;border-radius:9px;background:var(--line-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .4s}
+.bar.ind i{width:30%!important;animation:ind 1.3s infinite ease-in-out}
+@keyframes ind{0%{margin-left:-30%}100%{margin-left:100%}}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty .ic{width:46px;height:46px;border-radius:12px;background:var(--line-2);display:grid;place-items:center;margin:0 auto 12px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.muted{color:var(--muted)} .sm{font-size:12.5px} .xs{font-size:11.5px}
+.row{display:flex;align-items:center;gap:8px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:var(--line-2);padding:1px 5px;border-radius:5px}
+
+/* tabela */
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tbar .in[type=search]{max-width:280px}
+.twrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse}
+.t th{text-align:left;font-size:12px;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap;user-select:none}
+.t th[data-o]{cursor:pointer} .t th[data-o]:hover{color:var(--ink)}
+.t td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.t tbody tr{cursor:pointer;transition:background .1s}
+.t tbody tr:hover td{background:var(--surface-2)}
+.t tbody tr.sel td{background:var(--accent-soft)}
+.t .chk{width:36px;padding-right:0}
+.t input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+.lead-n{font-weight:500;color:var(--ink);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead-c{font-size:12px;color:var(--muted)}
+.ok-ico{display:inline-flex;gap:4px}
+.ok-ico span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--muted);opacity:.35}
+.ok-ico span.on{opacity:1}
+.ok-ico span svg{width:13px;height:13px}
+.ok-ico span.wa.on{background:var(--green-soft);color:var(--wa)}
+.ok-ico span.em.on{background:var(--blue-soft);color:var(--blue)}
+.ok-ico span.ws.on{background:var(--yellow-soft);color:var(--warn)}
+.ok-ico span.ig.on{background:#fde7f1;color:#c13584}
+@media (prefers-color-scheme:dark){.ok-ico span.ig.on{background:#3a1626;color:#ef6fae}}
+.stars{color:var(--gold);font-weight:700}
+.pag{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.bulk{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--accent-line);font-size:13px;font-weight:600;color:var(--accent);flex-wrap:wrap}
+
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(8,12,10,.38);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--surface);z-index:70;box-shadow:var(--sh-2);transform:translateX(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dr-h{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.dr-h h2{margin:0;font-size:22px;font-weight:400;letter-spacing:0;line-height:1.25;padding-right:30px}
+.dr-b{flex:1;overflow:auto;padding:18px 22px 30px}
+.dr-x{position:absolute;right:14px;top:14px}
+.acts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts-grid .btn{justify-content:center}
+.info{display:grid;grid-template-columns:110px 1fr;gap:9px 12px;font-size:13.5px;margin:0}
+.info dt{color:var(--muted)}
+.info dd{margin:0;word-break:break-word}
+.stsel{display:flex;flex-wrap:wrap;gap:6px}
+.stsel button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;font-weight:500;color:var(--ink-2)}
+.stsel button.on{border-color:transparent}
+.tl{position:relative;margin-top:10px}
+.tl-i{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.tl-i::before{content:"";position:absolute;left:10.5px;top:22px;bottom:0;width:1px;background:var(--line)}
+.tl-i:last-child::before{display:none}
+.tl-d{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--muted)}
+.tl-d svg{width:12px;height:12px}
+.tl-t{font-size:13px;white-space:pre-wrap}
+.tl-m{font-size:11.5px;color:var(--muted)}
+.sec-t{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin:22px 0 10px}
+
+/* kanban */
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.kcol{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;max-height:calc(100vh - 210px)}
+.kcol-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:500;font-size:13px}
+.kcol-h .c{margin-left:auto;color:var(--muted);font-weight:600;font-size:12px}
+.kcol-b{padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:80px}
+.kcol.drop{border-color:var(--accent);background:var(--accent-soft)}
+.kc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:grab;box-shadow:var(--sh-1)}
+.kc:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.kc.drag{opacity:.4}
+.kc .n{font-weight:500;font-size:13px;line-height:1.3}
+.kc .m{font-size:11.5px;color:var(--muted);margin-top:3px}
+.kc .f{display:flex;align-items:center;gap:6px;margin-top:8px}
+.kmore{text-align:center;font-size:12px;color:var(--muted);padding:6px}
+
+/* funil */
+.fun{display:flex;flex-direction:column;gap:10px}
+.fun-r{display:grid;grid-template-columns:130px 1fr 64px;gap:12px;align-items:center;font-size:13px}
+.fun-b{height:28px;border-radius:7px;background:var(--line-2);overflow:hidden}
+.fun-b i{display:block;height:100%;border-radius:7px;min-width:3px}
+.hb{display:flex;flex-direction:column;gap:9px}
+.hb-r{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.hb-r .lab{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.hb .hb-r:nth-child(4n+2) .bar i{background:#c9774b}.hb .hb-r:nth-child(4n+3) .bar i{background:#f3dfbd}.hb .hb-r:nth-child(4n+4) .bar i{background:#9c6a4a}
+.hb-r .lab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* busca */
+.ac{position:relative}
+.ac-list{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-2);max-height:280px;overflow:auto;display:none;padding:4px}
+.ac-list div{padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;border-radius:7px}
+.ac-list div:hover,.ac-list div.sel{background:var(--accent-soft)}
+.ac-list span{color:var(--muted);font-size:12px}
+.tams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:900px){.tams{grid-template-columns:1fr 1fr}}
+.tam{border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer;background:var(--surface);transition:border-color .12s}
+.tam:hover{border-color:var(--accent-line)}
+.tam b{display:block;font-size:13.5px}
+.tam .q{font-size:22px;font-weight:400;margin:4px 0 0;letter-spacing:-.01em}
+.tam small{color:var(--muted);font-size:12px}
+.tam.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px}
+.switch input{appearance:none;width:36px;height:20px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none;margin:0}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:18px}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:14px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:13px}
+.step::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:500;display:grid;place-items:center;font-size:12.5px}
+.step b{display:block;font-size:13.5px}
+.note{font-size:12.5px;padding:10px 12px;border-radius:9px;background:var(--warn-soft);color:var(--warn);display:flex;gap:8px;align-items:flex-start}
+.note svg{width:16px;height:16px;margin-top:1px}
+.note.info{background:var(--blue-soft);color:var(--blue)}
+.note.ok{background:var(--accent-soft);color:var(--accent)}
+.note.err{background:var(--err-soft);color:var(--err)}
+
+/* mensagens */
+.tpl-list .it{padding:12px 14px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.tpl-list .it:hover{background:var(--surface-2)}
+.tpl-list .it.on{background:var(--accent-soft)}
+.tpl-list .it b{font-size:13.5px}
+.tpl-list .it p{margin:3px 0 0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-prev{background:#e5ddd5;border-radius:12px;padding:18px;min-height:150px}
+@media (prefers-color-scheme:dark){.wa-prev{background:#0b141a}}
+.bubble{background:#d9fdd3;color:#111b21;padding:8px 10px 18px;border-radius:8px 0 8px 8px;max-width:85%;margin-left:auto;white-space:pre-wrap;font-size:14px;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+@media (prefers-color-scheme:dark){.bubble{background:#005c4b;color:#e9edef}}
+.bubble small{position:absolute;right:8px;bottom:3px;font-size:10.5px;opacity:.6}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;transition:all .2s;pointer-events:none;z-index:100;box-shadow:var(--sh-2)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{animation:fade .18s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ── Identidade JUPITER: faixas creme, ocre e ferrugem. --mancha (a Grande Mancha Vermelha) só aparece no que espera por você. ── */
+*{scrollbar-color:#4a3c31 transparent;scrollbar-width:thin}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand{padding:8px 10px 20px 20px;gap:12px}
+.brand-name{display:block}
+.logo{width:40px;height:40px;border-radius:50%;background:none;box-shadow:none;flex:none}
+.logo svg{width:40px;height:40px;stroke:none;display:block}
+.brand b{font:700 21px/1.1 var(--titulo);letter-spacing:.02em}
+.brand small{font-size:12px;letter-spacing:0;color:var(--side-sec);margin-top:1px}
+.nav{overflow-y:auto;min-height:0;flex:1 1 auto}
+.nav-sec{text-transform:none;letter-spacing:0;font-size:12px}
+.nav a{border-radius:9px;margin:1px 0 1px 12px;padding:8px 12px;gap:12px;transition:background .15s,color .15s}
+.nav a.on{background:var(--side-act);color:var(--side-act-ink);font-weight:600}
+.nav .badge{background:var(--mancha);color:var(--mancha-ink)}
+.nav .badge.pulse{animation:none}
+.side-foot{margin-top:12px}
+.topbar{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ph h1{font:700 30px/1.15 var(--titulo);letter-spacing:-.015em}
+.card{box-shadow:none}
+.card-h h3{font:600 16px/1.3 var(--titulo)}
+.dr-h h2{font:700 23px/1.2 var(--titulo)}
+.kpi .n{font:700 32px/1.15 var(--titulo);font-variant-numeric:tabular-nums}
+.btn{border-radius:10px;transition:background .15s,color .15s,border-color .15s,transform .1s}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.pri{font-weight:600}
+.btn.wa{background:#1b7a3a;border-color:#1b7a3a}.btn.wa:hover{background:#156530}
+.in,select.in,textarea.in{border-radius:10px}
+.note.ok{background:var(--green-soft);color:var(--green)}
+#tratar>.card{border-color:var(--mancha-line)!important}
+/* Cartão Hoje: o planeta na borda e, na cor da Mancha, só o que precisa de você */
+.hoje{position:relative;overflow:hidden;isolation:isolate;padding-right:210px}
+.hoje::before{content:"";position:absolute;z-index:-1;width:440px;height:440px;right:-262px;top:50%;margin-top:-220px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22%3E%3Cdefs%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22298%22/%3E%3C/clipPath%3E%3CradialGradient id=%22s%22 cx=%22.36%22 cy=%22.3%22 r=%22.78%22%3E%3Cstop offset=%22.35%22 stop-color=%22%2315110e%22 stop-opacity=%220%22/%3E%3Cstop offset=%221%22 stop-color=%22%2315110e%22 stop-opacity=%22.9%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg clip-path=%22url(%23c)%22%3E%3Cpath fill=%22%23e9cfa6%22 d=%22M0 0h600v600H0z%22/%3E%3Cpath fill=%22%23b98052%22 d=%22M0 70q150 34 300 8t300 6v58q-160-26-310 4T0 140z%22/%3E%3Cpath fill=%22%23dcae78%22 d=%22M0 172q160-22 310 2t290-8v26q-150 24-300 2T0 204z%22/%3E%3Cpath fill=%22%238f5233%22 d=%22M0 232q140 38 290 10t310 8v84q-170 32-310 2T0 326z%22/%3E%3Cpath fill=%22%23a9653f%22 d=%22M0 262q150 26 300 4t300 8v16q-150 18-300 0T0 284z%22/%3E%3Cpath fill=%22%23cf9a64%22 d=%22M0 372q170 26 310 6t290 0v40q-150 22-300 4T0 414z%22/%3E%3Cpath fill=%22%23a06a45%22 d=%22M0 460q160 28 300 6t300 4v50q-150 20-300 2T0 510z%22/%3E%3Cellipse cx=%22210%22 cy=%22322%22 rx=%2284%22 ry=%2246%22 fill=%22%23ecd3ab%22/%3E%3Cellipse cx=%22210%22 cy=%22322%22 rx=%2266%22 ry=%2234%22 fill=%22%23d8472b%22/%3E%3Cellipse cx=%22210%22 cy=%22322%22 rx=%2240%22 ry=%2218%22 fill=%22%23e4694a%22/%3E%3Cpath fill=%22url(%23s)%22 d=%22M0 0h600v600H0z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.hoje .card-h h3{font-size:22px;font-weight:700}
+.hoje .sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.hoje .st{display:block;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);color:inherit;text-decoration:none}
+.hoje a.st{border-color:var(--mancha-line);background:var(--mancha-soft)}
+.hoje a.st:hover{border-color:var(--mancha);text-decoration:none}
+.hoje .st .v{font:700 24px/1.2 var(--titulo);font-variant-numeric:tabular-nums;margin-top:2px}
+.afazer{list-style:none;margin:8px 0 0;padding:0;counter-reset:af}
+.afazer li{counter-increment:af;display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line-2)}
+.afazer li::before{content:counter(af);flex:none;width:20px;height:20px;border-radius:50%;background:var(--mancha-soft);color:var(--mancha-txt);font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.chip.on{background:var(--side-act);border-color:var(--side-act);color:var(--side-act-ink);font-weight:600}
+.card>.twrap:first-child{border-radius:var(--r) var(--r) 0 0}
+/* Telas do BOOLE */
+.aud{display:flex;gap:16px;align-items:center;padding:13px 18px;border-top:1px solid var(--line-2)}
+.aud:first-child{border-top:0}
+.aud-n{font:700 24px/1 var(--titulo);width:44px;flex:none;text-align:right}
+.aud-c{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.aud .btn{flex:none}
+.hb1 .hb-r .bar i{background:var(--accent)!important}
+a.note.pede{background:var(--mancha-soft);color:var(--mancha-txt);text-decoration:none}
+.conv{margin-top:12px}.conv summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13px}
+.falas{display:grid;gap:8px;margin-top:12px}
+.fala{max-width:80%;padding:9px 12px;border-radius:4px 12px 12px 12px;background:var(--surface-2);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px}
+.fala.nossa{justify-self:end;border-radius:12px 4px 12px 12px;background:var(--accent-soft)}
+.fala small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line-2)}.linha:first-child{border-top:0;padding-top:0}
+.foco{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px}
+.foco h2{font:700 30px/1.15 var(--titulo);margin:2px 0 4px}.foco p{margin:0;color:var(--ink-2)}
+.t .dir{text-align:right}.t.est tbody tr{cursor:default}.t tr.fraco td{color:var(--muted)}
+.post{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}
+.post h3{margin:0;font:600 17px/1.3 var(--titulo)}
+.arte{background:#f3dfbd;color:#2a1a10;border-radius:12px;padding:20px;display:grid;gap:12px;align-content:start}
+.arte>b{font:700 19px/1.2 var(--titulo)}.arte strong{display:block;font:700 32px/1 var(--titulo);color:#a8341d}.arte span{font-size:13px;line-height:1.35;display:block;margin-top:2px}.arte small{font-weight:700;letter-spacing:.12em}
+.texto{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}.texto p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;max-width:70ch;color:var(--ink-2)}
+.sem{font:600 16px/1.3 var(--titulo);margin:26px 0 12px}
+@media (max-width:760px){.post{grid-template-columns:1fr}.aud{flex-wrap:wrap;align-items:flex-start}.aud-c{flex-basis:calc(100% - 60px)}.aud .btn{margin-left:60px}}
+@media (max-width:900px){.hoje{padding-right:0}.hoje::before{width:220px;height:220px;right:-130px;top:-110px;margin:0}.hoje .card-h{padding-right:100px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="jpLogo"><circle cx="32" cy="32" r="29"/></clipPath></defs><g clip-path="url(#jpLogo)"><path fill="#f3dfbd" d="M0 0h64v64H0z"/><path fill="#c98a52" d="M0 12q18 5 34 1t30 1v7q-16-3-32 1T0 20z"/><path fill="#e8b878" d="M0 25q20-4 36 0t28-1v5q-16 3-30 0T0 30z"/><path fill="#9c5530" d="M0 34q16 5 32 1t32 1v11q-18 4-33 0T0 46z"/><path fill="#d9a066" d="M0 51q20 4 34 1t30 0v5H0z"/><ellipse cx="43" cy="41" rx="11" ry="6.6" fill="#f3dfbd"/><ellipse cx="43" cy="41" rx="8.4" ry="4.8" fill="#d8472b"/></g></svg></div>
+      <div class="brand-name"><b>JUPITER</b><small>by ASTRO</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="row"><span class="dot" id="dot"></span><b id="motorTxt" style="color:var(--side-ink-hi);font-weight:600">Verificando motor…</b></div>
+      <small id="motorSub">Roda 100% no seu computador</small>
+      <a id="versao" class="xs" href="#/config" style="display:block;margin-top:6px;color:var(--side-sec)" title="Sobre esta versão"></a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="hamb" id="hamb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="sp"></div>
+      <div class="gsearch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Buscar lead pelo nome… (Enter)"></div>
+      <a class="btn sm" href="/fila" title="Abrir fila de mensagens"><svg class="i" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.8-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>Fila</a>
+      <a class="btn pri sm" href="#/nova"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova busca</a>
+    </header>
+    <div class="page" id="page"></div>
+  </div>
+</div>
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═════════════ utilidades ═════════════
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const semAc = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const fN = n => Number(n||0).toLocaleString("pt-BR");
+const fPct = (a,b) => b ? Math.round(a/b*100)+"%" : "—";
+// Auditoria do BOOLE (nota 0 a 10, uma casa): 0 é nota válida, por isso não usa fNota.
+const fAud = n => Number(n).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const corAud = n => n >= 7 ? "var(--green)" : n >= 4 ? "var(--warn)" : "var(--err)";
+const fNota = n => n ? n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}) : "—";
+const fData = t => t ? new Date(t*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+function fRel(t){ if(!t) return ""; const s=Date.now()/1000-t;
+  if(s<60) return "agora"; if(s<3600) return `há ${Math.floor(s/60)} min`; if(s<86400) return `há ${Math.floor(s/3600)} h`;
+  if(s<86400*7) return `há ${Math.floor(s/86400)} dia${s>=172800?"s":""}`; return fData(t).slice(0,8); }
+function fTel(d){ d=String(d||"").replace(/^55/,""); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d; }
+function dominio(u){ try{ return new URL(u.startsWith("http")?u:"http://"+u).hostname.replace(/^www\./,""); }catch{ return u; } }
+const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch{return d} }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} } };
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),2400); }
+async function api(path, opts={}){
+  const r = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts, body: opts.body?JSON.stringify(opts.body):undefined});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.erro || `Erro ${r.status}`);
+  return j;
+}
+// confirmação sem diálogo nativo: o primeiro clique arma, o segundo (em até 4s) confirma
+function confirma(chave, msg){ const t=Date.now(); if(confirma.k===chave && t-confirma.t<4000){ confirma.k=null; return true; }
+  confirma.k=chave; confirma.t=t; toast(msg+" Clique de novo para confirmar."); return false; }
+
+const I = {
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 7.4M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  kanban:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+  msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  wa:'<path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.6-2-1-1 .8c-1-.4-2.5-1.9-2.9-2.9l.8-1-1-2z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  down:'<path d="M12 4v12m0 0-5-5m5 5 5-5M4 20h16"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  note:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  lupa:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3l5 5M14 3v5h5v2"/><circle cx="16" cy="16" r="3.2"/><path d="m18.5 18.5 2.5 2.5"/>',
+  barras:'<path d="M4 20h16M6.5 16.5v-5M12 16.5V5M17.5 16.5v-8"/>',
+  mega:'<path d="M4 10v4h3l9 4.5v-13L7 10zM19.5 9.5a4 4 0 0 1 0 5M7 14l1.5 5.5h2.5L9.5 15"/>',
+  check:'<path d="m5 12 5 5L20 7"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/>',
+  clip:'<path d="m20.5 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
+};
+const ic = (n, cls="i") => `<svg class="${cls}" viewBox="0 0 24 24">${I[n]}</svg>`;
+
+const STATUS = [["novo","Novo"],["contatado","Contatado"],["respondeu","Respondeu"],["reuniao","Reunião marcada"],["proposta","Proposta enviada"],["fechado","Fechou negócio"],["descartado","Descartado"]];
+const NOME_ST = Object.fromEntries(STATUS);
+const COR_ST = {novo:"var(--muted)",contatado:"var(--blue)",respondeu:"var(--warn)",reuniao:"var(--violet)",proposta:"var(--teal)",fechado:"var(--green)",descartado:"var(--err)"};
+const pillSt = s => `<span class="pill s-${s}">${NOME_ST[s]||s}</span>`;
+const TAM = {rapida:["Rápida","~20","2 min"], padrao:["Padrão","60–120","5–10 min"], completa:["Completa","até 120","10–15 min"], cidade:["Cidade inteira","200–600","30–60 min"]};
+const ESTADO = {na_fila:"Na fila", rodando:"Rodando", concluida:"Concluída", erro:"Erro", cancelada:"Cancelada"};
+
+// ═════════════ estado global ═════════════
+const S = { leads:[], map:{}, buscas:[], config:null, municipios:[], nRasc:0, nResp:0, nPed:0, respVistas:null, pedVistos:null };
+async function carregaRasc(){ try{ S.nRasc = (await api("/api/rascunhos")).length; }catch{} }
+// Respostas para tratar: número no menu (Início) e na aba do navegador, e aviso quando chega uma nova.
+// Roda mesmo com a aba em segundo plano, para o título mostrar o número. Respostas automáticas não entram.
+const TITULO = document.title;
+async function carregaResp(){
+  let rs; try{ rs = await api("/api/respostas"); }catch{ return; }
+  const ids = rs.map(r => `${r.lead_id}:${r.t}`), novas = S.respVistas ? rs.filter((r,i) => !S.respVistas.includes(ids[i])) : [];
+  S.respVistas = ids; S.nResp = rs.length;
+  let ps = []; try{ ps = await api("/api/pedidos-landing"); }catch{}
+  const pids = ps.map(p => `${p.lead_id}:${p.t}`), pnovos = S.pedVistos ? ps.filter((p,i) => !S.pedVistos.includes(pids[i])) : [];
+  S.pedVistos = pids; S.nPed = ps.length;
+  const esperando = rs.length + ps.length;
+  document.title = esperando ? `(${esperando}) ${TITULO}` : TITULO;
+  if(pnovos.length){ toast(pnovos.length===1 ? `${pnovos[0].nome} pediu a análise pela landing` : `${pnovos.length} leads pediram a análise pela landing`);
+    if(rota().v==="inicio" && !leadAberto && !novas.length) VIEWS.inicio(); }
+  if(novas.length){ toast(novas.length===1 ? `Nova resposta: ${novas[0].nome}` : `${novas.length} respostas novas`);
+    if(rota().v==="inicio" && !leadAberto) VIEWS.inicio(); }
+}
+// Mesma regra do servidor (site_proprio): rede social, WhatsApp ou Linktree no lugar do site não conta.
+const siteProprio = s => !!s && !["instagram.com","facebook.com","wa.me","whatsapp.com","linktr.ee"].some(h => s.includes(h));
+async function carregaLeads(){ try{ S.leads = await api("/api/leads"); S.map = Object.fromEntries(S.leads.map(l=>[l.id,l])); }catch{} }
+async function carregaBuscas(){
+  const antes = Object.fromEntries(S.buscas.map(b=>[b.id,b.estado]));
+  try{ S.buscas = await api("/api/buscas"); }catch{ return false; }
+  return S.buscas.some(b => antes[b.id] && antes[b.id]!==b.estado && b.estado==="concluida");
+}
+function upsertLead(l){ const p = {...l, n_hist:(l.historico||[]).length}; delete p.historico;
+  const ant = S.map[l.id]; if(ant && p.score===undefined){ p.score = ant.score; p.score_motivos = ant.score_motivos; p.sem_site = ant.sem_site; }
+  S.map[l.id] = p; const i = S.leads.findIndex(x=>x.id===l.id); if(i>=0) S.leads[i]=p; else S.leads.push(p); }
+
+// ═════════════ navegação ═════════════
+const NAV = [
+  ["sec","Visão geral"], ["inicio","Início","home"], ["clientes","Clientes","cash"],
+  ["sec","Prospecção"], ["nova","Nova busca","plus"], ["buscas","Buscas","hist"], ["leads","Leads","users"], ["funil","Funil de vendas","kanban"], ["aprovar","Aprovar envios","check"], ["envios","Mensagens","wa"], ["desempenho","Desempenho","trend"],
+  ["sec","Inteligência"], ["auditorias","Auditorias","lupa"], ["agente","Agente","spark"], ["nichos","Nichos","barras"], ["posts","Posts","mega"],
+  ["sec","Ajustes"], ["mensagens","Modelos","msg"], ["config","Configurações","gear"],
+];
+function rota(){ const h = location.hash.replace(/^#\/?/,"") || "inicio"; const [v, ...r] = h.split("/"); return {v, arg:r.join("/")}; }
+function renderNav(){
+  const {v} = rota(), ativas = S.buscas.filter(b=>b.estado==="rodando"||b.estado==="na_fila").length;
+  $("#nav").innerHTML = NAV.map(n => n[0]==="sec" ? `<div class="nav-sec">${n[1]}</div>` :
+    `<a href="#/${n[0]}" class="${v===n[0]?"on":""}">${ic(n[2])}${n[1]}
+      ${n[0]==="buscas"&&ativas?`<span class="badge pulse">${ativas}</span>`:""}
+      ${n[0]==="aprovar"&&S.nRasc?`<span class="badge">${fN(S.nRasc)}</span>`:""}
+      ${n[0]==="inicio"&&(S.nResp+S.nPed)?`<span class="badge pulse" title="Respostas e pedidos da landing para tratar">${fN(S.nResp+S.nPed)}</span>`:""}
+      ${n[0]==="leads"&&S.leads.length?`<span class="badge" style="background:var(--side-2);color:var(--muted)">${fN(S.leads.length)}</span>`:""}</a>`).join("");
+}
+function crumbs(parts){ $("#crumbs").innerHTML = parts.map((p,i)=> i<parts.length-1 ? (p[1]?`<a href="${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`)+`<span>/</span>` : `<b>${esc(p[0])}</b>`).join(""); }
+const VIEWS = {};
+function render(){
+  const {v, arg} = rota();
+  $("#side").classList.remove("open");
+  renderNav();
+  (VIEWS[v] || VIEWS.inicio)(arg);
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
+$("#hamb").onclick = () => $("#side").classList.toggle("open");
+$("#gq").addEventListener("keydown", e => { if(e.key==="Enter"){ FL.texto = e.target.value; ls.set("fl",FL); if(rota().v==="leads") render(); else location.hash="#/leads"; } });
+
+// ═════════════ INÍCIO ═════════════
+VIEWS.inicio = async () => {
+  crumbs([["Início"]]);
+  const primeira = !$("#ini");
+  if(primeira){
+    const h = new Date().getHours(), saud = h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+    $("#page").innerHTML = `<div class="ph fade"><div><h1>${saud}!</h1><p>Seu resumo de prospecção.</p></div>
+      <div class="acts"><a class="btn" href="#/funil">${ic("kanban")}Abrir funil</a><a class="btn pri" href="#/nova">${ic("plus")}Nova busca</a></div></div>
+      <div id="ini"><div class="empty">Carregando…</div></div>`;
+  }
+  let d; try{ d = await api("/api/inicio"); }catch{ return; }
+  if(rota().v!=="inicio" || !$("#ini")) return;
+  carregaResumo();
+  const ativas = S.buscas.filter(b=>b.estado==="rodando"||b.estado==="na_fila");
+  const blocoAtivas = ativas.length ? `<div class="card ${primeira?"fade":""}" style="margin-bottom:16px"><div class="card-b">${ativas.map(b=>`
+      <a href="#/buscas/${b.id}" style="color:inherit;text-decoration:none;display:block"><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="pill e-${b.estado}">${ESTADO[b.estado]}</span><b>${esc(b.parametros.nichos.join(", "))}</b><span class="muted sm">· ${esc(localB(b))}</span><span class="muted sm" style="margin-left:auto">${esc(b.etapa)}</span></div>${barraB(b)}</a>`).join('<div class="sep"></div>')}</div></div>` : "";
+  if(!d.total){
+    $("#ini").innerHTML = blocoAtivas + `<div class="card fade"><div class="empty" style="padding:70px 20px"><div class="ic">${ic("spark")}</div><b>Nenhum lead ainda</b>${ativas.length?"Sua primeira busca está rodando. Os leads aparecem aqui quando ela terminar.":"Faça sua primeira busca: escolha um nicho e uma cidade."}${ativas.length?"":`<div style="margin-top:16px"><a class="btn pri lg" href="#/nova">${ic("plus")}Fazer primeira busca</a></div>`}</div></div>`; return;
+  }
+  const st = d.por_status, trab = d.total - st.novo, F = primeira ? "fade" : "";
+  const kpi = (lab, n, sub, icn, cor, bg) => `<div class="card kpi"><div class="ico" style="background:${bg};color:${cor}">${ic(icn)}</div><div class="l">${lab}</div><div class="n num">${n}</div><div class="s">${sub}</div></div>`;
+  const etapas = ["contatado","respondeu","reuniao","proposta","fechado"];
+  const acum = s => etapas.slice(etapas.indexOf(s)).reduce((a,k)=>a+st[k],0); // quantos chegaram pelo menos até esta etapa
+  const hb = arr => arr.length ? `<div class="hb">${arr.map(([k,n])=>`<div class="hb-r"><div><div class="lab"><span>${esc(k)}</span></div><div class="bar"><i style="width:${n/arr[0][1]*100}%"></i></div></div><div class="num sm" style="text-align:right">${fN(n)}</div></div>`).join("")}</div>` : `<div class="muted sm">Sem dados.</div>`;
+  const icEv = {whatsapp:"wa",status:"flag",nota:"note",ligacao:"phone",email:"mail",resposta:"msg"};
+  $("#ini").innerHTML = blocoAtivas + `<div id="pedidos"></div><div id="tratar"></div><div id="hoje" style="margin-bottom:16px">${hojeHtml()}</div>
+    <div class="grid g4 ${F}">
+      ${kpi("Leads na base", fN(d.total), `+${fN(d.novos_semana)} nesta semana`, "users", "var(--accent)", "var(--accent-soft)")}
+      ${kpi("Com WhatsApp", fN(d.com_whatsapp), `${fPct(d.com_whatsapp,d.total)} da base`, "wa", "var(--wa)", "var(--green-soft)")}
+      ${kpi("Em negociação", fN(st.contatado+st.respondeu+st.reuniao+(st.proposta||0)), `${fN(d.contatos_semana)} contatos nesta semana`, "trend", "var(--warn)", "var(--yellow-soft)")}
+      ${kpi("Negócios fechados", fN(st.fechado), `conversão de ${fPct(st.fechado, trab)} dos trabalhados`, "check", "var(--green)", "var(--green-soft)")}
+    </div>
+    <div class="grid g-main" style="margin-top:16px">
+      <div class="card ${F}"><div class="card-h"><h3>Funil de vendas</h3><div class="sp"></div><a class="sm" href="#/funil">Ver quadro →</a></div>
+        <div class="card-b"><div class="fun">
+          <div class="fun-r"><span>Leads na base</span><div class="fun-b"><i style="width:100%;background:var(--muted);opacity:.3"></i></div><b class="num" style="text-align:right">${fN(d.total)}</b></div>
+          ${etapas.map(s=>`<div class="fun-r"><span>${NOME_ST[s]}</span><div class="fun-b"><i style="width:${acum(s)/d.total*100}%;background:${COR_ST[s]}"></i></div><div style="text-align:right"><b class="num">${fN(acum(s))}</b><div class="xs muted">${fPct(acum(s),d.total)}</div></div></div>`).join("")}
+        </div>
+        <div class="sep"></div>
+        <div class="row sm" style="flex-wrap:wrap;gap:18px"><span class="muted">Ainda não contatados: <b style="color:var(--ink)">${fN(st.novo)}</b></span><span class="muted">Descartados: <b style="color:var(--ink)">${fN(st.descartado)}</b></span><span class="muted">Sem site: <b style="color:var(--warn)">${fN(d.sem_site)}</b></span><span class="muted">Com e-mail: <b style="color:var(--ink)">${fN(d.com_email)}</b></span></div>
+        </div></div>
+      <div class="card ${F}"><div class="card-h"><h3>Atividade recente</h3></div><div class="card-b">
+        ${d.eventos.length?`<div class="tl">${d.eventos.map(e=>`<div class="tl-i"><div class="tl-d">${ic(icEv[e.tipo]||"note")}</div><div><div class="tl-t"><a href="#" data-lead="${esc(e.lead)}"><b>${esc(e.nome)}</b></a> — ${esc(rotuloEv(e))}</div><div class="tl-m">${fRel(e.t)}</div></div></div>`).join("")}</div>`
+          :`<div class="empty" style="padding:24px 10px"><b>Nada por aqui ainda</b>Quando você chamar alguém no WhatsApp ou mudar um status, aparece aqui.</div>`}
+      </div></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card ${F}"><div class="card-h"><h3>Cidades</h3></div><div class="card-b">${hb(d.cidades)}</div></div>
+      <div class="card ${F}"><div class="card-h"><h3>Bairros</h3></div><div class="card-b">${hb(d.bairros)}</div></div>
+      <div class="card ${F}"><div class="card-h"><h3>Categorias</h3></div><div class="card-b">${hb(d.categorias)}</div></div>
+    </div>`;
+  desenhaPedidos(); desenhaTratar();
+};
+function rotuloEv(e){ return e.tipo==="whatsapp" ? "chamado no WhatsApp" : e.tipo==="ligacao" ? "ligação registrada" : e.tipo==="email" ? "e-mail enviado" : e.tipo==="status" ? e.txt.replace("Status: ","→ ") : e.txt; }
+document.addEventListener("click", e => { const a = e.target.closest("[data-lead]"); if(a){ e.preventDefault(); abreLead(a.dataset.lead); } });
+
+// ═════════════ NOVA BUSCA ═════════════
+const SUGESTOES = ["clínicas odontológicas","clínicas de estética","academias","escritórios de advocacia","escritórios de contabilidade",
+  "imobiliárias","pet shops","salões de beleza","barbearias","restaurantes","oficinas mecânicas","lojas de material de construção",
+  "psicólogos","fisioterapia","autoescolas","escolas de idiomas","farmácias","óticas","clínicas veterinárias","nutricionistas"];
+const NB = { tamanho: ls.get("nb_tam","padrao"), cidade: ls.get("ultimaCidade", null) };
+VIEWS.nova = () => {
+  crumbs([["Prospecção","#/buscas"],["Nova busca"]]);
+  $("#page").innerHTML = `<div class="ph fade"><div><h1>Nova busca</h1><p>Encontre empresas no Google Maps com telefone, WhatsApp, e-mail e redes sociais.</p></div></div>
+  <div class="grid g-main fade">
+    <form class="card" id="fNova" autocomplete="off"><div class="card-b" style="padding:22px 24px 24px">
+      <label class="lbl" style="margin-top:0" for="nichos">O que você procura?</label>
+      <input class="in" id="nichos" placeholder="ex.: clínicas odontológicas, ortodontistas" value="${esc(ls.get("nb_nichos",""))}">
+      <div class="hint">Pode colocar mais de um, separados por vírgula. Escreva do jeito que um cliente buscaria no Google.</div>
+      <div class="chips" id="sug" style="margin-top:10px">${SUGESTOES.map(s=>`<span class="chip" data-s="${esc(s)}">${esc(s)}</span>`).join("")}</div>
+      <div class="grid g2" style="gap:14px">
+        <div><label class="lbl" for="cidade">Cidade</label>
+          <div class="ac"><input class="in" id="cidade" placeholder="Digite a cidade…" value="${NB.cidade?esc(NB.cidade.n+" - "+NB.cidade.uf):""}"><div class="ac-list" id="acList"></div></div></div>
+        <div><label class="lbl" for="bairro">Bairro <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <input class="in" id="bairro" placeholder="ex.: Centro, Moema, Savassi"></div>
+      </div>
+      <label class="lbl">Tamanho da busca</label>
+      <div class="tams" id="tams">${Object.entries(TAM).map(([k,[n,q,t]])=>`<div class="tam ${NB.tamanho===k?"on":""}" data-v="${k}"><b>${n}</b><div class="q num">${q}</div><small>empresas · ${t}</small></div>`).join("")}</div>
+      <div id="tamAviso" style="margin-top:10px"></div>
+      <div class="sep" style="margin:20px 0"></div>
+      <label class="switch"><input type="checkbox" id="redes" checked> Procurar Instagram, Facebook e LinkedIn nos sites das empresas</label>
+      <label class="switch"><input type="checkbox" id="sem_site" style="margin-right:8px"> <b class="warn">Só me interessa quem não tem site</b>
+        <span class="muted" style="font-weight:400">— empresas com site são marcadas como contatadas ao final</span></label>
+      <label class="switch" style="margin-top:6px"><input type="checkbox" id="repetir"> Repetir esta busca toda semana <span class="muted" style="font-weight:400">— traz empresas novas que aparecerem no Google</span></label>
+      <div id="agOpc" hidden style="margin:10px 0 0 4px">
+        <div class="chips" id="agDias">${DIAS_AG.map((d,i)=>`<span class="chip ${i===0?"on":""}" data-d="${i}">${d}</span>`).join("")}</div>
+        <div class="row" style="gap:8px;margin-top:10px;align-items:center"><label class="sm muted" for="agHora">Às</label><input class="in" type="time" id="agHora" value="09:00" style="width:120px"></div>
+        <div class="hint">A busca entra na fila no dia e hora marcados (se o computador estiver desligado, roda quando o painel subir no mesmo dia). Prefira o tamanho Rápida ou Padrão: buscas grandes repetidas podem fazer o Google limitar seu IP.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:22px;flex-wrap:wrap">
+        <button class="btn pri lg" type="submit" id="bGo">${ic("search")}Buscar empresas</button>
+        <span class="muted sm" id="filaInfo"></span>
+      </div>
+    </div></form>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h3>Como funciona</h3></div><div class="card-b"><div class="steps">
+        <div class="step"><div><b>Busca no Google Maps</b><span class="muted">Nome, telefone, endereço, nota e avaliações de cada empresa.</span></div></div>
+        <div class="step"><div><b>Visita os sites</b><span class="muted">Procura e-mail, WhatsApp e redes sociais, inclusive nas páginas de contato.</span></div></div>
+        <div class="step"><div><b>Organiza no seu CRM</b><span class="muted">Os leads entram na base sem duplicar. Status e anotações ficam guardados.</span></div></div>
+      </div></div></div>
+      <div class="note info">${ic("spark")}<span>As buscas rodam uma de cada vez, numa fila. Pode enfileirar várias e continuar trabalhando enquanto isso.</span></div>
+    </div>
+  </div>`;
+  const marca = () => { const at = $("#nichos").value.split(",").map(x=>x.trim()); $$("#sug .chip").forEach(c=>c.classList.toggle("on", at.includes(c.dataset.s))); };
+  marca();
+  $("#nichos").oninput = () => { ls.set("nb_nichos", $("#nichos").value); marca(); };
+  $("#sug").onclick = e => { const s=e.target.dataset.s; if(!s) return;
+    const at=$("#nichos").value.split(",").map(x=>x.trim()).filter(Boolean), i=at.indexOf(s); i>=0?at.splice(i,1):at.push(s);
+    $("#nichos").value = at.join(", "); ls.set("nb_nichos",$("#nichos").value); marca(); };
+  const avisoTam = () => $("#tamAviso").innerHTML = NB.tamanho==="cidade" ? `<div class="note">${ic("flag")}<span>Busca grande: divide a cidade em 9 regiões e roda uma por vez. Se você fizer várias assim no mesmo dia, o Google pode bloquear seu IP por algumas horas.</span></div>` : "";
+  avisoTam();
+  $("#tams").onclick = e => { const t=e.target.closest(".tam"); if(!t) return; NB.tamanho=t.dataset.v; ls.set("nb_tam",NB.tamanho); $$(".tam").forEach(x=>x.classList.toggle("on",x===t)); avisoTam(); };
+  const fila = S.buscas.filter(b=>b.estado==="rodando"||b.estado==="na_fila").length;
+  $("#filaInfo").textContent = fila ? `${fila} busca${fila>1?"s":""} na frente na fila` : "";
+  montaAutocomplete();
+  $("#repetir").onchange = e => { $("#agOpc").hidden = !e.target.checked; $("#bGo").innerHTML = e.target.checked ? `${ic("hist")}Agendar busca` : `${ic("search")}Buscar empresas`; };
+  $("#agDias").onclick = e => { const c = e.target.closest("[data-d]"); if(c) c.classList.toggle("on"); };
+  $("#fNova").onsubmit = async e => {
+    e.preventDefault();
+    const c = NB.cidade && $("#cidade").value === `${NB.cidade.n} - ${NB.cidade.uf}` ? NB.cidade : (() => { const m=$("#cidade").value.match(/^\s*(.+?)\s*[-,/]\s*([A-Za-z]{2})\s*$/); return m?{n:m[1],uf:m[2].toUpperCase()}:null; })();
+    if(!$("#nichos").value.trim()) return toast("Diga o que você procura (ex.: academias).");
+    if(!c) return toast("Escolha a cidade na lista.");
+    $("#bGo").disabled = true;
+    const corpo = {nichos:$("#nichos").value,cidade:c.n,uf:c.uf,bairro:$("#bairro").value,tamanho:NB.tamanho,redes:$("#redes").checked,sem_site:$("#sem_site").checked};
+    if($("#repetir").checked){
+      try{ await api("/api/agendas",{method:"POST",body:{...corpo, dias:$$("#agDias .chip.on").map(x=>+x.dataset.d), hora:$("#agHora").value}});
+        toast("Busca agendada"); location.hash = "#/buscas"; }
+      catch(err){ toast(err.message); $("#bGo").disabled=false; }
+      return;
+    }
+    try{ const b = await api("/api/buscas",{method:"POST",body:corpo});
+      await carregaBuscas(); toast("Busca adicionada à fila"); location.hash = `#/buscas/${b.id}`; }
+    catch(err){ toast(err.message); $("#bGo").disabled=false; }
+  };
+};
+async function montaAutocomplete(){
+  if(!S.municipios.length){ try{ S.municipios = (await api("/api/municipios")).map(m=>({...m,k:semAc(m.n)})); }catch{} }
+  let idx=-1; const inp=$("#cidade"), box=$("#acList"); if(!inp) return;
+  const draw = () => { const q=semAc(inp.value.split(/\s+-\s+|,/)[0].trim()); if(!q){box.style.display="none";return;}
+    const ini=[],meio=[]; for(const m of S.municipios){ if(m.k.startsWith(q)) ini.push(m); else if(m.k.includes(q)) meio.push(m); }
+    const pop=(a,b)=>(b.cap-a.cap)||a.n.length-b.n.length; const res=ini.sort(pop).concat(meio.sort(pop)).slice(0,12); idx=-1;
+    box.innerHTML = res.map((m,i)=>`<div data-i="${i}"><b style="font-weight:550">${esc(m.n)}</b><span>${m.uf} · DDD ${m.ddd}${m.cap?" · capital":""}</span></div>`).join("") || `<div style="cursor:default;color:var(--muted)">Nenhuma cidade encontrada</div>`;
+    box._r=res; box.style.display="block"; };
+  const pick = m => { NB.cidade=m; ls.set("ultimaCidade",m); inp.value=`${m.n} - ${m.uf}`; box.style.display="none"; };
+  inp.oninput = draw;
+  inp.onkeydown = e => { const it=$$("div[data-i]",box);
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!it.length) return; idx=(idx+(e.key==="ArrowDown"?1:-1)+it.length)%it.length; it.forEach((x,i)=>x.classList.toggle("sel",i===idx)); it[idx].scrollIntoView({block:"nearest"}); }
+    else if(e.key==="Enter"&&box.style.display==="block"&&it.length){ e.preventDefault(); pick(box._r[Math.max(idx,0)]); }
+    else if(e.key==="Escape") box.style.display="none"; };
+  box.onmousedown = e => { const d=e.target.closest("div[data-i]"); if(d) pick(box._r[+d.dataset.i]); };
+}
+document.addEventListener("click", e => { const box=$("#acList"); if(box && !e.target.closest(".ac")) box.style.display="none"; });
+
+// ═════════════ BUSCAS AGENDADAS ═════════════
+const DIAS_AG = ["seg","ter","qua","qui","sex","sáb","dom"];
+function agendasHtml(){
+  const ags = S.agendas || [];
+  if(!ags.length) return "";
+  return `<div class="card"><div class="card-h"><h3>Buscas agendadas</h3></div><div class="card-b sm">
+    ${ags.map(a=>`<div class="row" style="gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px"><b>${esc(a.parametros.nichos.join(", "))}</b> <span class="muted">· ${esc(localB(a))} · ${TAM[a.parametros.tamanho][0]}</span>
+        <div class="xs muted">${a.dias.map(d=>DIAS_AG[d]).join(", ")} às ${esc(a.hora)}${a.ultima?` · última vez: ${a.ultima.split("-").reverse().join("/")}`:""}</div></div>
+      <span class="pill nodot" style="${a.ativo?"":"opacity:.6"}">${a.ativo?"Ativa":"Pausada"}</span>
+      <button class="btn sm" data-agt="${a.id}" data-at="${a.ativo?0:1}">${a.ativo?"Pausar":"Retomar"}</button>
+      <button class="btn sm danger" data-agx="${a.id}">${ic("trash")}Apagar</button></div>`).join("")}
+  </div></div>`;
+}
+async function carregaAgendas(){
+  try{ S.agendas = await api("/api/agendas"); }catch{ return; }
+  const box = $("#agLista"); if(!box) return;
+  box.innerHTML = agendasHtml();
+  $$("[data-agt]").forEach(b => b.onclick = async () => { try{ await api(`/api/agendas/${b.dataset.agt}`,{method:"PATCH",body:{ativo:b.dataset.at==="1"}}); carregaAgendas(); }catch(err){ toast(err.message); } });
+  $$("[data-agx]").forEach(b => b.onclick = async () => { if(!confirma("agx"+b.dataset.agx,"Apagar esta busca agendada? As buscas já feitas continuam.")) return;
+    try{ await api(`/api/agendas/${b.dataset.agx}`,{method:"DELETE"}); toast("Agenda apagada"); carregaAgendas(); }catch(err){ toast(err.message); } });
+}
+
+// ═════════════ BUSCAS ═════════════
+const localB = b => `${b.parametros.bairro?b.parametros.bairro+", ":""}${b.parametros.cidade} - ${b.parametros.uf}`;
+function barraB(b){
+  if(b.estado!=="rodando") return b.estado==="na_fila" ? `<div class="bar"><i style="width:0"></i></div>` : "";
+  const p=b.progresso; if(p&&p.total){ const v = p.fase==="maps" ? p.atual/p.total*.8 : .8+p.atual/p.total*.2; return `<div class="bar"><i style="width:${Math.round(v*100)}%"></i></div>`; }
+  return `<div class="bar ind"><i></i></div>`;
+}
+VIEWS.buscas = arg => arg ? viewBusca(arg) : viewBuscas();
+function viewBuscas(){
+  crumbs([["Prospecção","#/buscas"],["Buscas"]]);
+  const bs = S.buscas;
+  $("#page").innerHTML = `<div class="ph"><div><h1>Buscas</h1><p>Histórico de todas as buscas, da mais recente para a mais antiga.</p></div><div class="acts"><a class="btn pri" href="#/nova">${ic("plus")}Nova busca</a></div></div>
+  <div class="card">${!bs.length?`<div class="empty" style="padding:60px 20px"><div class="ic">${ic("hist")}</div><b>Nenhuma busca ainda</b>Comece pela primeira.<div style="margin-top:14px"><a class="btn pri" href="#/nova">${ic("plus")}Nova busca</a></div></div>`:
+  `<div class="twrap"><table class="t"><thead><tr><th>Busca</th><th>Local</th><th>Tamanho</th><th>Quando</th><th>Situação</th><th style="text-align:right">Empresas</th><th style="text-align:right">WhatsApp</th><th style="text-align:right">E-mail</th></tr></thead><tbody>
+  ${bs.map(b=>`<tr data-b="${b.id}"><td><div class="lead-n">${esc(b.parametros.nichos.join(", "))}</div>${b.novos!=null&&b.estado==="concluida"?`<div class="lead-c">${fN(b.novos)} novos na base</div>`:""}</td>
+    <td>${esc(localB(b))}</td><td class="muted">${TAM[b.parametros.tamanho][0]}</td><td class="muted sm">${fData(b.criado_em)}</td>
+    <td style="min-width:170px"><span class="pill e-${b.estado}">${ESTADO[b.estado]}${b.posicao_fila>1?" · "+b.posicao_fila+"º":""}</span>${b.estado==="rodando"?`<div style="margin-top:6px">${barraB(b)}</div>`:""}${b.estado==="erro"?`<div class="xs" style="color:var(--err);margin-top:3px;max-width:240px">${esc(b.etapa)}</div>`:""}</td>
+    <td class="num" style="text-align:right;font-weight:600">${b.estado==="concluida"?fN(b.total):b.parcial?`<span class="muted">${fN(b.parcial)}…</span>`:"—"}</td>
+    <td class="num" style="text-align:right">${b.estado==="concluida"?`${fN(b.com_whatsapp)} <span class="muted xs">${fPct(b.com_whatsapp,b.total)}</span>`:"—"}</td>
+    <td class="num" style="text-align:right">${b.estado==="concluida"?`${fN(b.com_email)} <span class="muted xs">${fPct(b.com_email,b.total)}</span>`:"—"}</td></tr>`).join("")}
+  </tbody></table></div>`}</div>
+  <div id="agLista" style="margin-top:16px">${agendasHtml()}</div>`;
+  $$("tr[data-b]").forEach(tr => tr.onclick = () => location.hash = `#/buscas/${tr.dataset.b}`);
+  carregaAgendas();
+}
+function viewBusca(id){
+  const b = S.buscas.find(x=>x.id===id);
+  if(!b){ crumbs([["Buscas","#/buscas"],["Não encontrada"]]); $("#page").innerHTML = `<div class="card"><div class="empty"><b>Busca não encontrada</b><a href="#/buscas">Voltar para buscas</a></div></div>`; return; }
+  crumbs([["Buscas","#/buscas"],[b.parametros.nichos.join(", ")]]);
+  const rodando = b.estado==="rodando"||b.estado==="na_fila";
+  const mesma = viewBusca.ult===id+b.estado && $("#tbl");  // só atualiza o progresso, sem recriar a tabela
+  viewBusca.ult = id+b.estado;
+  const progresso = rodando?`<div class="card" style="margin-bottom:16px" id="prog"><div class="card-b"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><b>${b.estado==="na_fila"?"Aguardando na fila":"Em andamento"}</b><span class="muted sm">${esc(b.etapa)}</span>${b.parcial?`<span class="sm" style="margin-left:auto"><b class="num">${fN(b.parcial)}</b> empresas encontradas até agora</span>`:""}</div>${barraB(b)}
+      <div class="hint" style="margin-top:10px">Pode sair desta tela: a busca continua rodando e os leads aparecem sozinhos quando terminar.</div></div></div>`:"";
+  if(mesma && rodando && $("#prog")){ $("#prog").outerHTML = progresso; return; }
+  $("#page").innerHTML = `<div class="ph fade"><div><div class="row" style="margin-bottom:6px"><span class="pill e-${b.estado}">${ESTADO[b.estado]}</span><span class="muted sm">${TAM[b.parametros.tamanho][0]} · ${fData(b.criado_em)}</span></div><h1>${esc(b.parametros.nichos.join(", "))}</h1><p class="row">${ic("pin")} ${esc(localB(b))}</p></div>
+    <div class="acts">${b.estado==="concluida"?`<button class="btn" id="bExpB">${ic("down")}Exportar</button>`:""}${b.recuperavel?`<button class="btn pri" id="bRecup" title="Busca no motor o que já foi coletado antes do erro, sem rodar a busca de novo">${ic("down")}Recuperar resultados</button>`:""}${rodando?`<button class="btn" id="bCanc">${ic("x")}Cancelar</button>`:`<button class="btn" id="bRep">${ic("refresh")}Rodar de novo</button>`}<button class="btn danger" id="bDel">${ic("trash")}Excluir</button></div></div>
+    ${progresso}
+    ${b.estado==="erro"?`<div class="note err fade" style="margin-bottom:16px">${ic("flag")}<span><b>Deu erro:</b> ${esc(b.etapa)}${b.recuperavel?` O motor pode ter coletado parte das empresas antes do erro: clique em <b>Recuperar resultados</b> para trazer o que já existe, sem rodar a busca de novo.`:""}</span></div>`:""}
+    ${(b.avisos||[]).map(a=>`<div class="note" style="margin-bottom:10px">${esc(a)}</div>`).join("")}
+    ${b.total?`<div class="grid g4 fade" style="margin-bottom:16px">
+      <div class="card kpi"><div class="l">Empresas</div><div class="n num">${fN(b.total)}</div><div class="s">${fN(b.novos??b.total)} novas na base</div></div>
+      <div class="card kpi"><div class="l">Com WhatsApp</div><div class="n num" style="color:var(--wa)">${fN(b.com_whatsapp)}</div><div class="s">${fPct(b.com_whatsapp,b.total)}</div></div>
+      <div class="card kpi"><div class="l">Com e-mail</div><div class="n num">${fN(b.com_email)}</div><div class="s">${fPct(b.com_email,b.total)}</div></div>
+      <div class="card kpi"><div class="l">Sem site</div><div class="n num" style="color:var(--warn)">${fN(b.sem_site)}</div><div class="s">oportunidade para quem vende site</div></div></div>
+      <div class="card fade" id="tbl"></div>`:""}`;
+  $("#bCanc") && ($("#bCanc").onclick = async()=>{ await api(`/api/buscas/${id}/cancelar`,{method:"POST"}); await carregaBuscas(); render(); });
+  $("#bRecup") && ($("#bRecup").onclick = async()=>{ try{ await api(`/api/buscas/${id}/recuperar`,{method:"POST"}); toast("Recuperando do motor…"); await carregaBuscas(); render(); }catch(err){ toast(err.message); } });
+  $("#bRep") && ($("#bRep").onclick = async()=>{ if(!confirma("rep"+id,"Rodar esta busca de novo? Leads novos entram na base; status e anotações dos atuais são mantidos.")) return; await api(`/api/buscas/${id}/repetir`,{method:"POST"}); await carregaBuscas(); render(); });
+  $("#bDel").onclick = async()=>{ if(!confirma("del"+id,"Excluir esta busca? Leads que você já trabalhou (status ou anotação) continuam na base.")) return; await api(`/api/buscas/${id}`,{method:"DELETE"}); await Promise.all([carregaBuscas(),carregaLeads()]); toast("Busca excluída"); location.hash="#/buscas"; };
+  if($("#tbl")) api(`/api/buscas/${id}`).then(d => { const ids=new Set(d.lead_ids); const fonte = () => S.leads.filter(l=>ids.has(l.id));
+    $("#bExpB") && ($("#bExpB").onclick = () => exportaCsv(fonte(), semAc(b.parametros.nichos[0]).replace(/\W+/g,"-")+"_"+semAc(b.parametros.cidade).replace(/\W+/g,"-")));
+    tabelaLeads($("#tbl"), fonte, "b_"+id); });
+}
+
+// ═════════════ LEADS (tabela reutilizável) ═════════════
+const FL = ls.get("fl", {texto:"", wa:false, email:false, semsite:false, nota4:false, status:"", cidade:"", categoria:"", ocultarFechados:true, ocultarDescartados:false});
+const TB = {ordem:{c:"score",d:-1}, pag:0, sel:new Set()};
+// Pontuação 0 a 100 vem do servidor (score e score_motivos): sem site, WhatsApp, nota, avaliações e resposta real do nicho.
+const corScore = n => n>=70 ? "var(--green)" : n>=50 ? "var(--warn)" : "var(--muted)";
+const htmlScore = l => typeof l.score!=="number" ? "" :
+  `<span class="num" style="font-weight:700;color:${corScore(l.score)}" title="${esc((l.score_motivos||[]).join("\n"))}">${l.score}</span>`;
+const POR_PAG = 50;
+VIEWS.leads = () => {
+  crumbs([["Prospecção","#/buscas"],["Leads"]]);
+  $("#page").innerHTML = `<div class="ph fade"><div><h1>Leads</h1><p>Todas as empresas encontradas, sem repetição. Clique em uma para abrir a ficha.</p></div>
+    <div class="acts"><button class="btn pri" id="bNovoLead">${ic("plus")}Novo lead</button><button class="btn" id="bWaChk" title="Pergunta ao WhatsApp, sem mandar mensagem, se os números dos leads têm WhatsApp. Número sem WhatsApp não recebe rascunho; fixo com WhatsApp Business vira lead com WhatsApp.">${ic("wa")}Conferir WhatsApp</button><button class="btn" id="bSites" title="Abre os sites dos leads (um por vez) e anota se abrem, se têm WhatsApp e se sobrou texto do tema. Entra na pontuação.">${ic("spark")}Avaliar sites</button><button class="btn" id="bCopia">${ic("copy")}Copiar WhatsApps</button><button class="btn" id="bExp">${ic("down")}Exportar para Excel</button></div></div>
+    <div class="card fade" id="tbl"></div>`;
+  tabelaLeads($("#tbl"), () => S.leads, "todos", true);
+  $("#bNovoLead").onclick = novoLead;
+  const acompanha = async () => {
+    const b = $("#bSites"); if(!b) return;
+    let e; try{ e = await api("/api/sites/avaliar"); }catch{ return; }
+    if(e.rodando){ b.disabled = true; b.innerHTML = `${ic("spark")}Avaliando ${e.feitos} de ${e.total}…`; setTimeout(acompanha, 2000); return; }
+    b.disabled = !e.pendentes; b.innerHTML = `${ic("spark")}Avaliar sites${e.pendentes?` (${e.pendentes})`:""}`;
+    if(e.total && e.feitos === e.total){ await carregaLeads(); if($("#tbl")?._draw) $("#tbl")._draw(); }
+  };
+  const waPend = async () => { try{ const e = await api("/api/whatsapp/conferir"); const b = $("#bWaChk"); if(b){ b.disabled = !e.pendentes; b.innerHTML = `${ic("wa")}Conferir WhatsApp${e.pendentes?` (${e.pendentes})`:""}`; } }catch{} };
+  $("#bWaChk").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = `${ic("wa")}Conferindo…`;
+    try{ const r = await api("/api/whatsapp/conferir",{method:"POST",body:{n:50}});
+      toast(`${r.conferidos} conferidos: ${r.sem_whatsapp} sem WhatsApp, ${r.recuperados} fixos com WhatsApp`); await carregaLeads(); if($("#tbl")?._draw) $("#tbl")._draw(); }
+    catch(err){ toast(err.message); }
+    waPend();
+  };
+  waPend();
+  $("#bSites").onclick = async () => { try{ await api("/api/sites/avaliar",{method:"POST",body:{n:30}}); toast("Avaliando até 30 sites, um por vez"); acompanha(); }catch(err){ toast(err.message); } };
+  acompanha();
+};
+
+// Cadastro manual (indicação, teste com outro celular). Usa a mesma gaveta da ficha do lead.
+function novoLead(){
+  $("#drawer").innerHTML = `
+    <button class="btn ghost sm dr-x" id="drX" aria-label="Fechar">${ic("x")}</button>
+    <div class="dr-h"><h2>Novo lead</h2><div class="muted sm" style="margin-top:4px">Para indicações ou para testar o envio com outro celular. Entra como “Novo” e aparece na fila.</div></div>
+    <form class="dr-b" id="nlForm" autocomplete="off">
+      <label class="lbl" for="nlNome" style="margin-top:0">Nome da empresa ou pessoa *</label><input class="in" id="nlNome" required maxlength="200">
+      <label class="lbl" for="nlWa">WhatsApp com DDD *</label><input class="in" id="nlWa" required inputmode="tel" placeholder="(48) 99999-0000">
+      <div class="hint">Não use o número conectado na Evolution: a resposta sairia como sua e não seria registrada.</div>
+      <label class="lbl" for="nlCat">Categoria</label><input class="in" id="nlCat" maxlength="120" placeholder="Padaria, dentista…">
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) 90px">
+        <div><label class="lbl" for="nlCid">Cidade</label><input class="in" id="nlCid" maxlength="120"></div>
+        <div><label class="lbl" for="nlUf">UF</label><input class="in" id="nlUf" maxlength="2" style="text-transform:uppercase"></div>
+      </div>
+      <label class="lbl" for="nlBai">Bairro</label><input class="in" id="nlBai" maxlength="120">
+      <label class="lbl" for="nlObs">Observação</label><textarea class="in" id="nlObs" rows="3" maxlength="2000" placeholder="Ex.: indicação do João; lead de teste"></textarea>
+      <div id="nlErro"></div>
+      <div class="row" style="margin-top:16px;gap:8px"><button class="btn pri" type="submit" id="nlSalva">${ic("check")}Salvar lead</button><button class="btn" type="button" id="nlCancela">Cancelar</button></div>
+    </form>`;
+  $("#drawer").classList.add("on"); $("#ov").classList.add("on");
+  const fecha = () => fechaLead();
+  $("#drX").onclick = fecha; $("#nlCancela").onclick = fecha;
+  $("#nlNome").focus();
+  $("#nlForm").onsubmit = async e => {
+    e.preventDefault();
+    const b = $("#nlSalva"); b.disabled = true; $("#nlErro").innerHTML = "";
+    const v = id => $(id).value.trim();
+    try{
+      const l = await api("/api/leads", {method:"POST", body:{nome:v("#nlNome"), whatsapp:v("#nlWa"), categoria:v("#nlCat"),
+        cidade:v("#nlCid"), uf:v("#nlUf"), bairro:v("#nlBai"), obs:v("#nlObs")}});
+      upsertLead(l); toast("Lead cadastrado"); renderNav(); const t=$("#tbl"); if(t&&t._draw) t._draw();
+      abreLead(l.id);
+    }catch(err){ b.disabled = false; $("#nlErro").innerHTML = `<div class="note err" style="margin-top:12px">${esc(err.message)}</div>`; }
+  };
+}
+function filtra(rows){
+  const q = semAc(FL.texto);
+  return rows.filter(l => (!q || semAc(`${l.nome} ${l.categoria} ${l.bairro} ${l.cidade} ${l.obs} ${l.telefone}`).includes(q)) &&
+    (!FL.wa||l.whatsapp) && (!FL.email||l.email) && (!FL.semsite||(l.sem_site ?? !l.site)) && (!FL.nota4||l.nota>=4) && (!FL.top||l.score>=70) &&
+    (!FL.status||l.status===FL.status) && (!FL.cidade||l.cidade===FL.cidade) && (!FL.categoria||l.categoria===FL.categoria) &&
+    (!FL.ocultarFechados||!l.fechado) && (!FL.ocultarDescartados||l.status!=="descartado"));
+}
+function ordena(rows){ const {c,d} = TB.ordem;
+  return [...rows].sort((a,b)=>{ let x=a[c], y=b[c];
+    if(c==="contato"){ x=(!!a.whatsapp)*2+(!!a.email); y=(!!b.whatsapp)*2+(!!b.email); }
+    if(c==="status"){ x=STATUS.findIndex(s=>s[0]===a.status); y=STATUS.findIndex(s=>s[0]===b.status); }
+    if(c==="nota"&&x===y){ x=a.avaliacoes; y=b.avaliacoes; }
+    return d*(typeof x==="number"||typeof y==="number" ? (x||0)-(y||0) : String(x||"").localeCompare(String(y||""),"pt-BR")); }); }
+function tabelaLeads(el, fonte, chave, comAcoesTopo){
+  if(TB.chave!==chave){ TB.chave=chave; TB.pag=0; TB.sel.clear(); }
+  const opts = campo => [...new Set(fonte().map(l=>l[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const draw = () => {
+    const todos = fonte(), rows = ordena(filtra(todos)), pags = Math.max(1,Math.ceil(rows.length/POR_PAG));
+    if(TB.pag>=pags) TB.pag = pags-1;
+    const vis = rows.slice(TB.pag*POR_PAG, TB.pag*POR_PAG+POR_PAG);
+    const th = (c,t) => `<th data-o="${c}">${t}${TB.ordem.c===c?(TB.ordem.d>0?" ↑":" ↓"):""}</th>`;
+    const todosSel = vis.length && vis.every(l=>TB.sel.has(l.id));
+    el.innerHTML = `
+      <div class="tbar">
+        <input class="in" type="search" id="fq" placeholder="Filtrar por nome, bairro, telefone…" value="${esc(FL.texto)}">
+        <select class="in" id="fst"><option value="">Todos os status</option>${STATUS.map(([v,n])=>`<option value="${v}" ${FL.status===v?"selected":""}>${n}</option>`).join("")}</select>
+        <select class="in" id="fcid"><option value="">Todas as cidades</option>${opts("cidade").map(c=>`<option ${FL.cidade===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+        <select class="in" id="fcat"><option value="">Todas as categorias</option>${opts("categoria").map(c=>`<option ${FL.categoria===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+        <span class="chip ${FL.wa?"on":""}" data-f="wa">${ic("wa")}WhatsApp</span>
+        <span class="chip ${FL.email?"on":""}" data-f="email">${ic("mail")}E-mail</span>
+        <span class="chip ${FL.semsite?"on":""}" data-f="semsite" title="Ótimo para quem vende site, tráfego ou marketing">Sem site</span>
+        <span class="chip ${FL.nota4?"on":""}" data-f="nota4">★ 4+</span>
+        <span class="chip ${FL.top?"on":""}" data-f="top" title="Pontuação 70 ou mais: os melhores para abordar agora">Prioridade 70+</span>
+        <span class="chip ${FL.ocultarDescartados?"on":""}" data-f="ocultarDescartados">Ocultar descartados</span>
+      </div>
+      ${TB.sel.size?`<div class="bulk">${fN(TB.sel.size)} selecionado${TB.sel.size>1?"s":""}
+        <select class="in" id="bulkSt" style="padding:5px 26px 5px 10px"><option value="">Mudar status para…</option>${STATUS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select>
+        <button class="btn sm" id="bulkExp">${ic("down")}Exportar seleção</button><button class="btn sm ghost" id="bulkClr">Limpar seleção</button></div>`:""}
+      <div class="twrap"><table class="t"><thead><tr><th class="chk"><input type="checkbox" id="selAll" ${todosSel?"checked":""}></th>
+        ${th("score","Pontos")}${th("nome","Empresa")}${th("bairro","Local")}${th("telefone","Telefone")}${th("contato","Canais")}${th("nota","Nota")}${th("status","Status")}${th("atualizado_em","Atualizado")}</tr></thead>
+      <tbody>${vis.map(l=>`<tr data-id="${esc(l.id)}" class="${TB.sel.has(l.id)?"sel":""}">
+        <td class="chk"><input type="checkbox" data-sel="${esc(l.id)}" ${TB.sel.has(l.id)?"checked":""}></td>
+        <td style="text-align:center">${htmlScore(l)}</td>
+        <td><div class="lead-n">${esc(l.nome)}</div><div class="lead-c">${esc(l.categoria)}${l.fechado?' · <b style="color:var(--err)">fechado</b>':""}${l.auditoria?` · <span title="Nota da auditoria">Auditoria <b style="color:${corAud(l.auditoria.nota)}">${fAud(l.auditoria.nota)}</b></span>`:""}${l.origem==="landing"?" · landing":""}</div></td>
+        <td><div class="sm">${esc(l.bairro||"—")}</div><div class="lead-c">${esc([l.cidade,l.uf].filter(Boolean).join(" - "))}</div></td>
+        <td class="num sm" style="white-space:nowrap">${esc(l.telefone||"—")}</td>
+        <td><div class="ok-ico"><span class="wa ${l.whatsapp?"on":""}" title="WhatsApp">${ic("wa")}</span><span class="em ${l.email?"on":""}" title="E-mail">${ic("mail")}</span><span class="ws ${l.site?"on":""}" title="Site">${ic("globe")}</span><span class="ig ${l.instagram?"on":""}" title="Instagram">${ic("ig")}</span></div></td>
+        <td class="num" style="white-space:nowrap">${l.nota?`<span class="stars">★</span> ${fNota(l.nota)} <span class="muted xs">(${fN(l.avaliacoes)})</span>`:'<span class="muted">—</span>'}</td>
+        <td>${pillSt(l.status)}</td>
+        <td class="muted xs" style="white-space:nowrap">${fRel(l.atualizado_em)}</td></tr>`).join("")}</tbody></table>
+      ${!rows.length?`<div class="empty"><div class="ic">${ic("search")}</div><b>${todos.length?"Nenhum lead com esses filtros":"Nenhum lead ainda"}</b>${todos.length?"Tente tirar algum filtro.":`<a href="#/nova">Faça uma busca</a> para começar.`}</div>`:""}</div>
+      ${rows.length?`<div class="pag"><span>${fN(TB.pag*POR_PAG+1)}–${fN(TB.pag*POR_PAG+vis.length)} de ${fN(rows.length)} leads${rows.length!==todos.length?` (filtrados de ${fN(todos.length)})`:""}</span>
+        ${pags>1?`<span class="row"><button class="btn sm" id="pA" ${TB.pag?"":"disabled"}>← Anterior</button><span>Página ${TB.pag+1} de ${pags}</span><button class="btn sm" id="pP" ${TB.pag<pags-1?"":"disabled"}>Próxima →</button></span>`:""}</div>`:""}`;
+    const salva = () => { ls.set("fl",FL); TB.pag=0; draw(); };
+    $("#fq",el).oninput = e => { FL.texto=e.target.value; ls.set("fl",FL); TB.pag=0; clearTimeout(draw.t); draw.t=setTimeout(()=>{ const pos=e.target.selectionStart; draw(); const f=$("#fq",el); f.focus(); f.setSelectionRange(pos,pos); },200); };
+    $("#fst",el).onchange = e => { FL.status=e.target.value; salva(); };
+    $("#fcid",el).onchange = e => { FL.cidade=e.target.value; salva(); };
+    $("#fcat",el).onchange = e => { FL.categoria=e.target.value; salva(); };
+    $$("[data-f]",el).forEach(c => c.onclick = () => { FL[c.dataset.f]=!FL[c.dataset.f]; salva(); });
+    $$("th[data-o]",el).forEach(t => t.onclick = () => { const c=t.dataset.o; TB.ordem = {c, d: TB.ordem.c===c ? -TB.ordem.d : (["score","nota","atualizado_em","contato"].includes(c)?-1:1)}; draw(); });
+    $("#selAll",el).onchange = e => { vis.forEach(l=> e.target.checked ? TB.sel.add(l.id) : TB.sel.delete(l.id)); draw(); };
+    $$("tbody tr",el).forEach(tr => tr.onclick = e => {
+      if(e.target.matches("input[type=checkbox]")){ const id=e.target.dataset.sel; e.target.checked?TB.sel.add(id):TB.sel.delete(id); draw(); return; }
+      if(e.target.closest(".chk")) return;
+      abreLead(tr.dataset.id); });
+    $("#pA",el) && ($("#pA",el).onclick = () => { TB.pag--; draw(); });
+    $("#pP",el) && ($("#pP",el).onclick = () => { TB.pag++; draw(); });
+    $("#bulkClr",el) && ($("#bulkClr",el).onclick = () => { TB.sel.clear(); draw(); });
+    $("#bulkExp",el) && ($("#bulkExp",el).onclick = () => exportaCsv(ordena(fonte()).filter(l=>TB.sel.has(l.id)), "selecao"));
+    $("#bulkSt",el) && ($("#bulkSt",el).onchange = async e => { const st=e.target.value; if(!st) return;
+      const r = await api("/api/leads/lote",{method:"POST",body:{ids:[...TB.sel],status:st}}); await carregaLeads(); TB.sel.clear(); toast(`${fN(r.alterados)} leads → ${NOME_ST[st]}`); draw(); });
+    if(comAcoesTopo){
+      $("#bExp").onclick = () => exportaCsv(rows, "leads");
+      $("#bCopia").onclick = () => copiaWhats(rows);
+    }
+  };
+  el._draw = draw; draw();
+}
+
+// ═════════════ FICHA DO LEAD (gaveta lateral) ═════════════
+let leadAberto = null;
+// Mensagens de uma conversa do WhatsApp (as suas à direita).
+const fHora = t => new Date(t*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const htmlConversa = (ms, quem="Lead") => ms.map(x =>
+  `<div style="margin:4px 0;${x.de==="voce"?"text-align:right":""}"><span class="xs muted">${x.de==="voce"?(x.autor==="boole"?"Agente":"Você"):quem} · ${fHora(x.t)}</span><div style="white-space:pre-wrap">${esc(x.texto)}</div></div>`).join("");
+async function abreLead(id){
+  let l; try{ l = await api(`/api/leads/${encodeURIComponent(id)}`); }catch{ return toast("Lead não encontrado"); }
+  leadAberto = l; desenhaLead(); $("#drawer").classList.add("on"); $("#ov").classList.add("on");
+}
+VIEWS.lead = id => { history.replaceState(null, "", "#/leads"); render(); abreLead(decodeURIComponent(id)); };
+function fechaLead(){ $("#drawer").classList.remove("on"); $("#ov").classList.remove("on"); leadAberto=null;
+  const t=$("#tbl"); if(t&&t._draw) t._draw(); if(rota().v==="funil"&&VIEWS.funil._draw) VIEWS.funil._draw(); }
+$("#ov").onclick = fechaLead;
+document.addEventListener("keydown", e => { if(e.key==="Escape" && leadAberto) fechaLead(); });
+function desenhaLead(){
+  const l = leadAberto, tpls = S.config?.templates||[], tplSel = ls.get("tplSel", S.config?.padrao);
+  const icEv = {whatsapp:"wa",status:"flag",nota:"note",ligacao:"phone",email:"mail",resposta:"msg",criado:"spark",auditoria:"flag",qualificacao:"flag"};
+  const origemWa = {site:"encontrado no site da empresa", maps:"informado no Google Maps", telefone:"o telefone é celular", manual:"cadastrado manualmente", verificado:"o telefone tem WhatsApp (conferido)"}[l.whatsapp_origem]||"";
+  const wc = l.wa_check && l.wa_check.numero === (l.whatsapp||l.tel_digitos) ? l.wa_check : null;
+  const num = l.whatsapp || (l.tel_tipo==="fixo" ? l.tel_digitos : "");
+  $("#drawer").innerHTML = `
+    <button class="btn ghost sm dr-x" id="drX" aria-label="Fechar">${ic("x")}</button>
+    <div class="dr-h">
+      <div class="row" style="margin-bottom:8px">${pillSt(l.status)}${l.fechado?'<span class="pill s-descartado nodot">Fechado permanentemente</span>':""}</div>
+      <h2>${esc(l.nome)}</h2>
+      <div class="muted sm" style="margin-top:4px">${esc(l.categoria)}${l.nota?` · <span class="stars">★</span> ${fNota(l.nota)} (${fN(l.avaliacoes)} avaliações)`:""}</div>
+      ${(sc => typeof sc.score!=="number" ? "" : `<details class="sm" style="margin-top:10px"><summary>Pontuação <b style="color:${corScore(sc.score)}">${sc.score}</b> de 100</summary>
+        <ul style="margin:6px 0 0;padding-left:18px">${(sc.score_motivos||[]).map(m=>`<li>${esc(m)}</li>`).join("")}</ul></details>`)(typeof l.score==="number" ? l : (S.map[l.id]||{}))}
+      ${l.auditoria?`<div class="sm" style="margin-top:10px">Auditoria: nota <b style="color:${corAud(l.auditoria.nota)}">${fAud(l.auditoria.nota)}</b> de 10 <span class="muted xs">· ${fData(l.auditoria.gerada_em)}</span>
+        ${l.auditoria.resumo?`<div class="muted xs" style="margin-top:4px;white-space:pre-wrap">${esc(l.auditoria.resumo)}</div>`:""}
+        <a class="btn sm" style="margin-top:6px" href="${esc(l.auditoria.link)}" target="_blank" rel="noopener noreferrer">${ic("globe")}Ver auditoria</a></div>`:""}
+      ${l.origem==="landing"?'<div class="muted xs" style="margin-top:6px">Veio da landing page</div>':""}
+      ${l.qualificacao?`<div class="sm" style="margin-top:10px">Agente: <b>${esc({quente:"Quente",morno:"Morno",frio:"Frio"}[l.qualificacao.classe]||l.qualificacao.classe)}</b> <span class="muted xs">· ${fData(l.qualificacao.t)}</span>
+        ${l.qualificacao.motivo?`<div class="muted xs" style="margin-top:4px">${esc(l.qualificacao.motivo)}</div>`:""}
+        ${l.qualificacao.reuniao_em?`<div class="xs" style="margin-top:4px">Reunião: <b>${fData(Date.parse(l.qualificacao.reuniao_em)/1000)}</b></div>`:""}</div>`:""}
+      ${l.conversa_com==="boole"||l.qualificacao?`<div class="row sm" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+        <span>${l.conversa_com==="boole"?"Quem responde: <b>o agente do BOOLE</b>":"Quem responde: <b>você</b>"}</span>
+        <button class="btn sm" id="drConv">${l.conversa_com==="boole"?"Assumir a conversa":"Devolver ao agente"}</button></div>`:""}
+      <button class="btn sm" id="drEdit" style="margin-top:12px">${ic("note")}Editar dados</button>
+    </div>
+    <div class="dr-b">
+      ${l.bloqueado?`<div class="note err" style="margin-bottom:14px">${ic("flag")}<span><b>Número bloqueado.</b> Pediu para não receber mensagens. Para desbloquear, vá em Configurações.</span></div>`:""}
+      ${num&&!l.bloqueado?`<div class="row" style="gap:8px;margin-bottom:6px">
+          ${tpls.length?`<select class="in" id="tplSel" style="flex:1;min-width:0">${tpls.map(t=>`<option value="${esc(t.id)}" ${t.id===tplSel?"selected":""}>${esc(t.nome)}</option>`).join("")}</select>`:""}
+          <a class="btn wa" id="drWa" href="#" target="_blank" rel="noopener">${ic("wa")}${l.whatsapp?"Chamar no WhatsApp":"Tentar WhatsApp"}</a></div>
+        <div class="hint" style="margin:0 0 14px">${l.whatsapp?`${fTel(l.whatsapp)} · ${origemWa}`:"Telefone fixo: muitas empresas usam WhatsApp Business no fixo."}${wc?(wc.existe?` · <span style="color:var(--wa)">WhatsApp conferido em ${fData(wc.t)}</span>`:` · <b style="color:var(--err)">sem WhatsApp (conferido em ${fData(wc.t)})</b>`):""}</div>`:""}
+      <div class="acts-grid">
+        ${l.tel_digitos?`<a class="btn" href="tel:+${esc(l.tel_digitos)}" data-ev="ligacao">${ic("phone")}Ligar</a>`:`<button class="btn" disabled>${ic("phone")}Ligar</button>`}
+        ${l.email?`<a class="btn" href="mailto:${esc(l.email.split(",")[0].trim())}" data-ev="email">${ic("mail")}E-mail</a>`:`<button class="btn" disabled>${ic("mail")}E-mail</button>`}
+        ${l.maps?`<a class="btn" href="${esc(l.maps)}" target="_blank" rel="noopener">${ic("pin")}Maps</a>`:`<button class="btn" disabled>${ic("pin")}Maps</button>`}
+      </div>
+      <div class="sec-t">Etapa do funil</div>
+      <div class="stsel" id="stsel">${STATUS.map(([v,n])=>`<button data-st="${v}" class="${l.status===v?"on s-"+v:""}">${n}</button>`).join("")}</div>
+      ${["respondeu","reuniao","proposta"].includes(l.status)||l.proposta?`<div class="sec-t">Proposta</div>
+      ${l.proposta?`<div class="sm" style="margin-bottom:8px"><b>${fR(l.proposta.valor)}</b>${l.proposta.descricao?` · ${esc(l.proposta.descricao)}`:""} <span class="muted">· enviada em ${l.proposta.enviada_em.split("-").reverse().join("/")}</span></div>`:""}
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <input class="in num" id="ppValor" placeholder="Valor, ex.: 1.200,00" style="width:150px" aria-label="Valor da proposta" value="${l.proposta?esc((l.proposta.valor/100).toLocaleString("pt-BR",{minimumFractionDigits:2})):""}">
+        <input class="in" id="ppDesc" maxlength="200" placeholder="O que foi proposto, ex.: Site Profissional" style="flex:1;min-width:160px" aria-label="Descrição da proposta" value="${esc(l.proposta?.descricao||"")}">
+        <button class="btn sm pri" id="ppSalva">${ic("check")}${l.proposta?"Atualizar":"Registrar proposta enviada"}</button>${l.proposta?`<button class="btn sm" id="ppTira">Remover</button>`:""}
+      </div>
+      <div class="hint">Registrar leva o lead para "Proposta enviada". Sem resposta em 3 dias, ele aparece no Início para você pedir retorno.</div>`:""}
+      ${l.status!=="descartado"?`<div class="sec-t">Retomar a conversa em</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <input class="in" type="date" id="rtDia" value="${esc(l.retorno||"")}" style="width:170px" aria-label="Data do retorno">
+        <input class="in" id="rtNota" maxlength="200" value="${esc(l.retorno_nota||"")}" placeholder="Ex.: disse que vê durante a semana" style="flex:1;min-width:160px" aria-label="Nota do retorno">
+        <button class="btn sm pri" id="rtSalva">${ic("check")}Salvar</button>${l.retorno?`<button class="btn sm" id="rtLimpa">Desmarcar</button>`:""}
+      </div>
+      <div class="hint">No dia, o lead aparece no Início em "O que fazer agora". Sai sozinho quando você envia uma resposta a ele pelo painel.</div>`:""}
+      <div class="sec-t">Dados</div>
+      ${num&&!l.bloqueado?`<div id="bqBox" style="margin-bottom:12px"><button class="btn sm danger" id="bqBtn">${ic("flag")}Bloquear número</button></div>`:""}
+      <dl class="info">
+        <dt>Telefone</dt><dd class="num">${esc(l.telefone||"—")} ${l.tel_tipo?`<span class="pill nodot">${l.tel_tipo}</span>`:""}</dd>
+        ${l.whatsapp&&l.whatsapp!==l.tel_digitos?`<dt>WhatsApp</dt><dd class="num">${fTel(l.whatsapp)}</dd>`:""}
+        <dt>E-mail</dt><dd>${l.email?esc(l.email):'<span class="muted">não encontrado</span>'}</dd>
+        <dt>Site</dt><dd>${l.site?`<a href="${esc(l.site)}" target="_blank" rel="noopener">${esc(dominio(l.site))}</a>`:'<span style="color:var(--warn);font-weight:600">Não tem site</span>'}${siteProprio(l.site)?`
+          <div id="stBox" class="sm" style="margin-top:6px">${l.site_check?`<div class="xs muted">Avaliado em ${fData(l.site_check.t)}</div>${(l.site_check.problemas||[]).length?`<ul style="margin:4px 0;padding-left:18px">${l.site_check.problemas.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:`<div>Nada a apontar: abre, tem WhatsApp e está pronto para celular.</div>`}`:""}
+          <button class="btn sm" id="stAval" style="margin-top:4px">${ic("spark")}${l.site_check?"Avaliar de novo":"Avaliar site"}</button></div>`:""}</dd>
+        ${l.instagram?`<dt>Instagram</dt><dd><a href="${esc(l.instagram)}" target="_blank" rel="noopener">${esc(l.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//,"@").replace(/\/$/,""))}</a></dd>`:""}
+        ${l.facebook?`<dt>Facebook</dt><dd><a href="${esc(l.facebook)}" target="_blank" rel="noopener">${esc(l.facebook.replace(/^https?:\/\/(www\.|m\.)?facebook\.com\//,""))}</a></dd>`:""}
+        ${l.linkedin?`<dt>LinkedIn</dt><dd><a href="${esc(l.linkedin)}" target="_blank" rel="noopener">abrir perfil</a></dd>`:""}
+        <dt>Endereço</dt><dd>${esc(l.endereco||"—")}</dd>
+        <dt>Bairro</dt><dd>${esc(l.bairro||"—")}</dd>
+        <dt>Cidade</dt><dd>${esc([l.cidade,l.uf].filter(Boolean).join(" - ")||"—")}${l.cep?` · CEP ${esc(l.cep)}`:""}</dd>
+        <dt>Origem</dt><dd>${(l.buscas||[]).map(bid=>{ const b=S.buscas.find(x=>x.id===bid); return b?`<a href="#/buscas/${bid}">${esc(b.parametros.nichos.join(", "))}</a>`:""; }).filter(Boolean).join(", ")||esc(l.nicho||"—")}</dd>
+      </dl>
+      <div class="sec-t">Projetos e pagamentos</div>
+      <div id="pjBox" class="sm"></div>
+      ${l.whatsapp?`<div class="sec-t">Conversa no WhatsApp</div>
+      <div id="cvBox" class="sm"><button class="btn sm" id="cvVer">${ic("msg")}Ver conversa</button></div>`:""}
+      <div class="sec-t">Anotações e histórico</div>
+      <textarea class="in" id="nota" rows="2" placeholder="Ex.: falei com a recepcionista, retornar na segunda…"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm pri" id="bNota">${ic("note")}Adicionar anotação</button></div>
+      <div class="tl" style="margin-top:14px">${[...(l.historico||[])].reverse().map(e=>`<div class="tl-i"><div class="tl-d">${ic(icEv[e.tipo]||"note")}</div><div><div class="tl-t">${esc(e.tipo==="whatsapp"?"Chamado no WhatsApp":e.tipo==="ligacao"?"Ligação":e.tipo==="email"?"E-mail enviado":e.txt)}</div><div class="tl-m">${fData(e.t)}</div></div></div>`).join("")}</div>
+    </div>`;
+  $("#drX").onclick = fechaLead;
+  $("#drEdit").onclick = editaLead;
+  if($("#drConv")) $("#drConv").onclick = async () => {
+    try{ leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{conversa_com: l.conversa_com==="boole"?"patrick":"boole"}});
+      toast(leadAberto.conversa_com==="boole"?"Conversa devolvida ao agente":"Você assumiu a conversa"); desenhaLead(); }
+    catch(err){ toast(err.message); }
+  };
+  $("#stAval") && ($("#stAval").onclick = async e => {
+    e.target.disabled = true; e.target.textContent = "Abrindo o site…";
+    try{ await api(`/api/leads/${encodeURIComponent(l.id)}/site`,{method:"POST"}); leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`); upsertLead(leadAberto); desenhaLead(); }
+    catch(err){ toast(err.message); e.target.disabled = false; }
+  });
+  const salvaRetorno = async dia => {
+    try{ leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{retorno:dia, retorno_nota:$("#rtNota")?.value||""}});
+      toast(dia ? "Retorno marcado" : "Retorno desmarcado"); desenhaLead(); carregaResumo?.(); }
+    catch(err){ toast(err.message); }
+  };
+  $("#rtSalva") && ($("#rtSalva").onclick = () => $("#rtDia").value ? salvaRetorno($("#rtDia").value) : toast("Escolha a data do retorno"));
+  $("#rtLimpa") && ($("#rtLimpa").onclick = () => salvaRetorno(""));
+  const salvaProposta = async p => {
+    try{ leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{proposta:p}});
+      upsertLead(leadAberto); toast(p ? "Proposta registrada" : "Proposta removida"); desenhaLead(); carregaResumo(); }
+    catch(err){ toast(err.message); }
+  };
+  $("#ppSalva") && ($("#ppSalva").onclick = () => salvaProposta({valor:$("#ppValor").value, descricao:$("#ppDesc").value, enviada_em:l.proposta?.enviada_em}));
+  $("#ppTira") && ($("#ppTira").onclick = () => salvaProposta(null));
+  $("#cvVer") && ($("#cvVer").onclick = () => verConversa(l));
+  desenhaProjetos(l);
+  $("#bqBtn") && ($("#bqBtn").onclick = () => {
+    $("#bqBox").innerHTML = `<label class="lbl" for="bqMot" style="margin-top:0">Motivo do bloqueio</label>
+      <input class="in" id="bqMot" maxlength="300" value="Pediu para não receber mensagens">
+      <div class="hint">O número não recebe mais mensagens pela fila, mesmo que volte numa busca nova ou seja cadastrado à mão. O lead vai para Descartado.</div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm danger" id="bqOk">${ic("flag")}Confirmar bloqueio</button><button class="btn sm" id="bqNao">Cancelar</button></div>`;
+    $("#bqNao").onclick = desenhaLead;
+    $("#bqOk").onclick = async () => {
+      try{ const r = await api("/api/bloqueados",{method:"POST",body:{lead_id:l.id, motivo:$("#bqMot").value}});
+        leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`); upsertLead(leadAberto); desenhaLead(); toast("Número bloqueado"); }
+      catch(err){ toast(err.message); }
+    };
+  });
+  const wa = $("#drWa");
+  if(wa){
+    const atual = () => tpls.find(t=>t.id===($("#tplSel")?.value||tplSel)) || tpls[0];
+    const href = () => `https://wa.me/${num}?text=${encodeURIComponent(preencheTpl(atual()?.texto||"", l))}`;
+    wa.href = href();
+    $("#tplSel") && ($("#tplSel").onchange = e => { ls.set("tplSel", e.target.value); wa.href = href(); });
+    wa.onclick = () => { wa.href = href(); registraEv("whatsapp"); };
+  }
+  $$("[data-ev]", $("#drawer")).forEach(a => a.addEventListener("click", () => registraEv(a.dataset.ev)));
+  $("#stsel").onclick = async e => { const st=e.target.dataset.st; if(!st||st===l.status) return;
+    leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{status:st}}); upsertLead(leadAberto); desenhaLead(); toast(`→ ${NOME_ST[st]}`); };
+  $("#bNota").onclick = async () => { const t=$("#nota").value.trim(); if(!t) return;
+    leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo:"nota",txt:t}}); upsertLead(leadAberto); desenhaLead(); toast("Anotação salva"); };
+}
+// ═════════════ CLIENTES E PAGAMENTOS ═════════════
+// Projetos vendidos e parcelas. O lembrete de pagamento vira um rascunho em Aprovar envios: nada sai sem o seu clique.
+const fR = c => ((c||0)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fTam = b => b >= 1048576 ? `${(b/1048576).toLocaleString("pt-BR",{maximumFractionDigits:1})} MB` : `${Math.max(1, Math.round(b/1024))} KB`;
+const fDia = iso => iso ? iso.split("-").reverse().join("/") : "—";
+const hojeIso = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const SIT = { paga:["Paga","var(--green)"], atrasada:["Atrasada","var(--err)"], hoje:["Vence hoje","var(--warn)"], a_vencer:["A vencer","var(--muted)"] };
+function htmlProjeto(pr, comAcoes=true){
+  return `<div class="pj" data-pj="${pr.id}" style="padding:12px 0;border-top:1px solid var(--line-2)">
+    <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${esc(pr.descricao)}</b>
+      <div class="xs muted">${fR(pr.total)}${pr.parcelas.length>1?` em ${pr.parcelas.length}x`:""}${pr.entregue_em?` · entregue em ${fDia(pr.entregue_em)}`:""} · recebido ${fR(pr.pago)}${pr.em_aberto?` · falta ${fR(pr.em_aberto)}`:""}</div></div>
+      ${comAcoes&&pr.em_aberto?`<div class="row" style="gap:6px"><button class="btn sm" data-ac="lembrete">${ic("wa")}Lembrete</button><button class="btn sm" data-ac="reparcelar">Reparcelar</button></div>`:""}</div>
+    <table class="t" style="margin-top:8px"><tbody>${pr.parcelas.map(p=>`<tr style="cursor:default">
+      <td class="num" style="width:56px">${p.n}/${pr.parcelas.length}</td><td class="num">${fR(p.valor)}</td>
+      <td>${p.pago_em?`pago em ${fDia(p.pago_em)}`:`vence ${fDia(p.vencimento)}`}</td>
+      <td><span class="pill nodot" style="color:${SIT[p.situacao][1]}">${SIT[p.situacao][0]}</span></td>
+      <td style="text-align:right">${comAcoes?(p.pago_em?`<button class="btn sm ghost" data-ac="desfazer" data-n="${p.n}">Desfazer</button>`
+        :`<button class="btn sm pri" data-ac="pagar" data-n="${p.n}">${ic("check")}Recebido</button>`):""}</td></tr>`).join("")}</tbody></table>
+    <div class="pj-form"></div></div>`;
+}
+// Liga os botões de um bloco de projetos. `depois` redesenha quem chamou.
+function acoesProjetos(raiz, depois){
+  $$(".pj", raiz).forEach(el => {
+    const pid = el.dataset.pj, form = $(".pj-form", el);
+    $$("[data-ac]", el).forEach(b => b.onclick = async e => { e.stopPropagation();
+      const ac = b.dataset.ac;
+      try{
+        if(ac==="pagar"){
+          form.innerHTML = `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label class="sm">Recebido em <input class="in" type="date" id="pgD" value="${hojeIso()}" style="width:auto"></label>
+            <button class="btn sm pri" id="pgOk">Confirmar recebimento</button><button class="btn sm" id="pgNao">Cancelar</button></div>`;
+          $("#pgNao", form).onclick = () => form.innerHTML = "";
+          $("#pgOk", form).onclick = async () => { try{ await api(`/api/projetos/${pid}/parcelas/${b.dataset.n}/pagar`,{method:"POST",body:{pago_em:$("#pgD", form).value}}); toast("Pagamento registrado"); depois(); }catch(err){ toast(err.message); } };
+        } else if(ac==="desfazer"){
+          await api(`/api/projetos/${pid}/parcelas/${b.dataset.n}/desfazer`,{method:"POST",body:{}}); toast("Pagamento desfeito"); depois();
+        } else if(ac==="reparcelar"){
+          form.innerHTML = `<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:end">
+            <label class="sm">O que falta em <input class="in" type="number" id="rpN" min="1" max="24" value="3" style="width:70px"> vezes</label>
+            <label class="sm">1º vencimento <input class="in" type="date" id="rpD" value="${hojeIso()}" style="width:auto"></label>
+            <button class="btn sm pri" id="rpOk">Reparcelar</button><button class="btn sm" id="rpNao">Cancelar</button></div>
+            <div class="hint">As parcelas já pagas ficam como estão; o valor em aberto é dividido nas novas, mês a mês.</div>`;
+          $("#rpNao", form).onclick = () => form.innerHTML = "";
+          $("#rpOk", form).onclick = async () => { try{ await api(`/api/projetos/${pid}/reparcelar`,{method:"POST",body:{parcelas:+$("#rpN", form).value, primeiro_vencimento:$("#rpD", form).value}}); toast("Parcelas atualizadas"); depois(); }catch(err){ toast(err.message); } };
+        } else if(ac==="lembrete"){
+          await api(`/api/projetos/${pid}/lembrete`,{method:"POST",body:{}}); await carregaRasc(); renderNav();
+          toast("Lembrete pronto em Aprovar envios → Resposta"); location.hash = "#/aprovar";
+        }
+      }catch(err){ toast(err.message); }
+    });
+  });
+}
+VIEWS.clientes = async () => {
+  crumbs([["Clientes"]]);
+  let d; try{ d = await api("/api/clientes"); }catch(err){ $("#page").innerHTML = `<div class="card"><div class="empty"><b>Não consegui carregar</b>${esc(err.message)}</div></div>`; return; }
+  if(rota().v!=="clientes") return;
+  const t = d.totais;
+  const kpi = (lab, v, sub, cor) => `<div class="card kpi"><div class="l">${lab}</div><div class="n num" style="${cor?`color:${cor}`:""}">${v}</div><div class="s">${sub}</div></div>`;
+  $("#page").innerHTML = `<div class="ph"><div><h1>Clientes</h1><p>O que você vendeu, o que já recebeu e o que falta receber.</p></div></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      ${kpi("Recebido no mês", fR(t.recebido_mes), `${fR(t.recebido)} no total`)}
+      ${kpi("A receber", fR(t.a_receber), `${t.clientes} cliente${t.clientes===1?"":"s"}`)}
+      ${kpi("Atrasado", fR(t.atrasado), t.atrasado?"cobre com um lembrete educado":"nada atrasado", t.atrasado?"var(--err)":"")}
+      ${kpi("Hoje", fDia(d.hoje), "vencimentos comparados com hoje")}
+    </div>
+    ${d.clientes.length ? d.clientes.map(c=>`<div class="card fade" style="margin-bottom:12px"><div class="card-b" style="padding:16px 20px">
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div><a href="#/lead/${encodeURIComponent(c.lead.id)}" style="color:inherit"><b style="font-size:17px">${esc(c.lead.nome)}</b></a>
+        <div class="xs muted">${esc([c.lead.categoria, c.lead.cidade].filter(Boolean).join(" · "))}</div></div>
+        <div style="text-align:right"><div class="num">${fR(c.pago)} de ${fR(c.total)}</div>${c.atrasado?`<div class="xs" style="color:var(--err)">${fR(c.atrasado)} atrasado</div>`:""}</div></div>
+      ${c.projetos.map(pr=>htmlProjeto(pr)).join("")}</div></div>`).join("")
+    : `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("cash")}</div><b>Nenhum cliente ainda</b>Quando fechar um negócio, abra o lead e use <b>Projetos e pagamentos → Novo projeto</b>.</div></div>`}`;
+  acoesProjetos($("#page"), VIEWS.clientes);
+};
+// Seção "Projetos e pagamentos" da ficha do lead.
+function desenhaProjetos(l){
+  const box = $("#pjBox"); if(!box) return;
+  const hoje = hojeIso();   // mesmos cálculos do servidor (projeto_publico), para os projetos crus do lead
+  const prs = (l.projetos || []).map(pr => { const ps = pr.parcelas.map(p => ({...p, situacao: p.pago_em ? "paga" : p.vencimento < hoje ? "atrasada" : p.vencimento === hoje ? "hoje" : "a_vencer"}));
+    const soma = f => ps.filter(f).reduce((a,p)=>a+p.valor,0);
+    return {...pr, parcelas: ps, total: soma(()=>true), pago: soma(p=>p.pago_em), em_aberto: soma(p=>!p.pago_em)}; });
+  box.innerHTML = (prs.length ? prs.map(pr=>htmlProjeto(pr)).join("") : `<div class="muted sm" style="margin-bottom:8px">Nenhum projeto registrado.</div>`)
+    + `<button class="btn sm" id="pjNovo" style="margin-top:8px">${ic("plus")}Novo projeto</button><div id="pjForm"></div>`;
+  acoesProjetos(box, () => recarregaLead(l.id));
+  $("#pjNovo").onclick = () => {
+    $("#pjForm").innerHTML = `<div style="margin-top:10px">
+      <label class="lbl" for="pjDesc" style="margin-top:0">O que foi vendido</label><input class="in" id="pjDesc" maxlength="200" placeholder="Ex.: Site institucional">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <label class="sm" style="flex:1">Valor (R$)<input class="in" id="pjVal" inputmode="decimal" placeholder="700,00"></label>
+        <label class="sm" style="width:90px">Parcelas<input class="in" id="pjN" type="number" min="1" max="24" value="1"></label></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <label class="sm" style="flex:1">1º vencimento<input class="in" id="pjVenc" type="date" value="${hojeIso()}"></label>
+        <label class="sm" style="flex:1">Entregue em (opcional)<input class="in" id="pjEnt" type="date"></label></div>
+      ${l.status!=="fechado"?`<div class="hint">Se o negócio foi fechado, mude a etapa do funil para <b>Fechado</b> também.</div>`:""}
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm pri" id="pjOk">Salvar projeto</button><button class="btn sm" id="pjNao">Cancelar</button></div></div>`;
+    $("#pjNao").onclick = () => $("#pjForm").innerHTML = "";
+    $("#pjOk").onclick = async () => {
+      try{ await api(`/api/leads/${encodeURIComponent(l.id)}/projetos`,{method:"POST",body:{descricao:$("#pjDesc").value, valor:$("#pjVal").value,
+             parcelas:+$("#pjN").value, primeiro_vencimento:$("#pjVenc").value, entregue_em:$("#pjEnt").value||null}});
+        toast("Projeto salvo"); recarregaLead(l.id); }catch(err){ toast(err.message); }
+    };
+  };
+}
+async function recarregaLead(id){
+  try{ leadAberto = await api(`/api/leads/${encodeURIComponent(id)}`); upsertLead(leadAberto); desenhaLead(); }catch(err){ toast(err.message); }
+}
+// Conversa do lead no WhatsApp conectado. Quando o WhatsApp não informa o telefone da conversa,
+// o usuário escolhe qual é numa lista com prévia (uma vez só) e ela fica vinculada ao lead.
+async function verConversa(l){
+  const box = $("#cvBox"); if(!box) return;
+  box.innerHTML = `<span class="muted">Carregando a conversa…</span>`;
+  let c; try{ c = await api(`/api/leads/${encodeURIComponent(l.id)}/conversa?n=15`); }
+  catch(err){ box.innerHTML = `<span class="muted">Não consegui ler a conversa: ${esc(err.message)}</span>`; return; }
+  if(leadAberto?.id!==l.id) return;
+  box.innerHTML = c.mensagens.length
+    ? `<div style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;max-height:300px;overflow:auto">${htmlConversa(c.mensagens)}</div>
+       ${c.vinculada?`<div class="xs muted" style="margin-top:6px">Conversa vinculada à mão. <a href="#" id="cvDesv">Não é esta? Desvincular</a></div>`:""}`
+    : `<div class="muted" style="margin-bottom:8px">Não encontrei a conversa pelo número. Isso acontece quando o WhatsApp guarda a conversa sem o telefone.</div>
+       <button class="btn sm" id="cvEsc">Escolher a conversa</button>`;
+  $("#cvDesv") && ($("#cvDesv").onclick = async e => { e.preventDefault();
+    try{ leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}/conversa`,{method:"POST",body:{chat_lid:""}}); upsertLead(leadAberto); verConversa(leadAberto); toast("Conversa desvinculada"); }
+    catch(err){ toast(err.message); } });
+  $("#cvEsc") && ($("#cvEsc").onclick = () => escolheConversa(l));
+}
+async function escolheConversa(l){
+  const box = $("#cvBox"); if(!box) return;
+  box.innerHTML = `<span class="muted">Procurando conversas sem número…</span>`;
+  let cs; try{ cs = await api("/api/conversas/sem-numero"); }
+  catch(err){ box.innerHTML = `<span class="muted">Não consegui listar as conversas: ${esc(err.message)}</span>`; return; }
+  if(leadAberto?.id!==l.id) return;
+  box.innerHTML = `<div class="muted" style="margin-bottom:8px">Qual destas é a conversa com <b>${esc(l.nome)}</b>? Escolha pelas últimas mensagens.</div>
+    ${cs.length?cs.slice(0,30).map(c=>`<div style="padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px">
+      ${htmlConversa(c.previa,"Contato")}
+      <div class="row" style="justify-content:space-between;margin-top:6px"><span class="xs muted">${fN(c.n)} mensagens</span><button class="btn sm pri" data-jid="${esc(c.jid)}">É esta conversa</button></div></div>`).join("")
+      :`<div class="muted">Nenhuma conversa sem número encontrada.</div>`}
+    <button class="btn sm" id="cvVolta">Cancelar</button>`;
+  $("#cvVolta").onclick = () => verConversa(l);
+  $$("[data-jid]", box).forEach(b => b.onclick = async () => {
+    try{ leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}/conversa`,{method:"POST",body:{chat_lid:b.dataset.jid}});
+      upsertLead(leadAberto); toast("Conversa vinculada"); verConversa(leadAberto); }
+    catch(err){ toast(err.message); }
+  });
+}
+// Edição manual dos dados. Campos editados aqui não são sobrescritos por buscas futuras.
+const CAMPOS_ED = [["nome","Nome *",200],["categoria","Categoria",120],["whatsapp","WhatsApp com DDD",30],["email","E-mail",300],
+  ["site","Site",300],["instagram","Instagram",300],["endereco","Endereço",300],["bairro","Bairro",120],["cidade","Cidade",120],["uf","UF",2]];
+function editaLead(){
+  const l = leadAberto; if(!l) return;
+  const val = k => k==="whatsapp" ? (l.whatsapp ? fTel(l.whatsapp) : "") : (l[k] ?? "");
+  $("#drawer").innerHTML = `
+    <button class="btn ghost sm dr-x" id="drX" aria-label="Fechar">${ic("x")}</button>
+    <div class="dr-h"><h2>Editar dados</h2><div class="muted sm" style="margin-top:4px">${esc(l.nome)}. O que você corrigir aqui não é sobrescrito quando uma busca nova trouxer a mesma empresa.</div></div>
+    <form class="dr-b" id="edForm" autocomplete="off">
+      ${CAMPOS_ED.map(([k,r,max],i)=>`<label class="lbl" for="ed_${k}" ${i?"":'style="margin-top:0"'}>${r}</label><input class="in" id="ed_${k}" maxlength="${max}" value="${esc(val(k))}" ${k==="nome"?"required":""} ${k==="whatsapp"?'inputmode="tel" placeholder="(48) 99999-0000"':""} ${k==="uf"?'style="text-transform:uppercase;max-width:90px"':""}>`).join("")}
+      <div class="hint">Deixe o WhatsApp vazio se o lead não tiver. A troca de número fica registrada no histórico.</div>
+      <div id="edErro"></div>
+      <div class="row" style="margin-top:16px;gap:8px"><button class="btn pri" type="submit" id="edSalva">${ic("check")}Salvar</button><button class="btn" type="button" id="edCancela">Cancelar</button></div>
+    </form>`;
+  $("#drX").onclick = fechaLead;
+  $("#edCancela").onclick = desenhaLead;
+  $("#ed_nome").focus();
+  $("#edForm").onsubmit = async e => {
+    e.preventDefault();
+    const b = $("#edSalva"); b.disabled = true; $("#edErro").innerHTML = "";
+    const dados = {};
+    CAMPOS_ED.forEach(([k]) => { const v = $("#ed_"+k).value.trim(); if(v !== String(val(k))) dados[k] = v; });
+    if(!Object.keys(dados).length){ desenhaLead(); return; }
+    try{
+      leadAberto = await api(`/api/leads/${encodeURIComponent(l.id)}`, {method:"PATCH", body:{dados}});
+      upsertLead(leadAberto); desenhaLead(); toast("Dados salvos");
+    }catch(err){ b.disabled = false; $("#edErro").innerHTML = `<div class="note err" style="margin-top:12px">${esc(err.message)}</div>`; }
+  };
+}
+async function registraEv(tipo){
+  const l = leadAberto; if(!l) return;
+  try{ const novo = await api(`/api/leads/${encodeURIComponent(l.id)}/evento`,{method:"POST",body:{tipo}}); upsertLead(novo);
+    if(leadAberto && leadAberto.id===novo.id){ leadAberto = novo; setTimeout(desenhaLead, 300); } }catch{}
+}
+function preencheTpl(t, l){ return String(t||"").replace(/\{nome\}/g, l.nome||"").replace(/\{cidade\}/g, l.cidade||"")
+  .replace(/\{bairro\}/g, l.bairro||"").replace(/\{categoria\}/g, (l.categoria||"").toLowerCase()); }
+
+// ═════════════ FUNIL (quadro) ═════════════
+const FK = ls.get("fk", {busca:"", wa:false, texto:""});
+VIEWS.funil = () => {
+  crumbs([["Prospecção","#/buscas"],["Funil de vendas"]]);
+  $("#page").innerHTML = `<div class="ph fade"><div><h1>Funil de vendas</h1><p>Arraste os cartões entre as colunas para mudar a etapa. Clique para abrir a ficha.</p></div></div>
+    <div class="row fade" style="flex-wrap:wrap;margin-bottom:14px">
+      <input class="in" type="search" id="kq" placeholder="Filtrar…" style="max-width:240px" value="${esc(FK.texto)}">
+      <select class="in" id="kb"><option value="">Todas as buscas</option>${S.buscas.filter(b=>b.estado==="concluida").map(b=>`<option value="${b.id}" ${FK.busca===b.id?"selected":""}>${esc(b.parametros.nichos.join(", "))} · ${esc(b.parametros.cidade)}</option>`).join("")}</select>
+      <span class="chip ${FK.wa?"on":""}" id="kwa">${ic("wa")}Só com WhatsApp</span>
+    </div><div class="kb fade" id="kbd"></div>`;
+  const draw = () => {
+    if(!$("#kbd")) return;
+    const q = semAc(FK.texto);
+    const rows = S.leads.filter(l => (!FK.busca || (l.buscas||[]).includes(FK.busca)) && (!FK.wa||l.whatsapp) && (!q || semAc(l.nome+" "+l.bairro+" "+l.categoria).includes(q)));
+    $("#kbd").innerHTML = STATUS.map(([st,n]) => {
+      // "Novo": os mais promissores primeiro (nota ponderada pelo nº de avaliações); demais: mais recentes primeiro
+      const col = rows.filter(l=>l.status===st).sort((a,b)=> st==="novo" ? (b.nota*Math.log10(b.avaliacoes+1))-(a.nota*Math.log10(a.avaliacoes+1)) : (b.atualizado_em||0)-(a.atualizado_em||0));
+      const lim = st==="novo"||st==="descartado" ? 40 : 200;
+      return `<div class="kcol" data-st="${st}"><div class="kcol-h"><span class="dot" style="background:${COR_ST[st]};box-shadow:none"></span>${n}<span class="c num">${fN(col.length)}</span></div>
+        <div class="kcol-b">${col.slice(0,lim).map(l=>`<div class="kc" draggable="true" data-id="${esc(l.id)}"><div class="n">${esc(l.nome)}</div><div class="m">${esc(l.categoria)}${l.bairro?" · "+esc(l.bairro):""}</div>
+          <div class="f"><div class="ok-ico"><span class="wa ${l.whatsapp?"on":""}">${ic("wa")}</span><span class="em ${l.email?"on":""}">${ic("mail")}</span><span class="ws ${l.site?"on":""}">${ic("globe")}</span></div>${l.nota?`<span class="xs" style="margin-left:auto"><span class="stars">★</span> ${fNota(l.nota)}</span>`:""}</div></div>`).join("")}
+          ${col.length>lim?`<div class="kmore">+ ${fN(col.length-lim)} — use os filtros ou a tela de Leads</div>`:""}
+          ${!col.length?`<div class="kmore">Arraste para cá</div>`:""}</div></div>`; }).join("");
+    let arrastando = null;
+    $$(".kc").forEach(c => { c.ondragstart = e => { arrastando=c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed="move"; };
+      c.ondragend = () => c.classList.remove("drag"); c.onclick = () => abreLead(c.dataset.id); });
+    $$(".kcol").forEach(col => {
+      col.ondragover = e => { e.preventDefault(); col.classList.add("drop"); };
+      col.ondragleave = e => { if(!col.contains(e.relatedTarget)) col.classList.remove("drop"); };
+      col.ondrop = async e => { e.preventDefault(); col.classList.remove("drop"); const st=col.dataset.st, l=S.map[arrastando]; if(!l||l.status===st) return;
+        l.status=st; l.atualizado_em=Date.now()/1000; draw();
+        try{ upsertLead(await api(`/api/leads/${encodeURIComponent(l.id)}`,{method:"PATCH",body:{status:st}})); toast(`${l.nome} → ${NOME_ST[st]}`); }catch(err){ toast(err.message); } };
+    });
+  };
+  $("#kq").oninput = e => { FK.texto=e.target.value; ls.set("fk",FK); draw(); };
+  $("#kb").onchange = e => { FK.busca=e.target.value; ls.set("fk",FK); draw(); };
+  $("#kwa").onclick = e => { FK.wa=!FK.wa; ls.set("fk",FK); e.currentTarget.classList.toggle("on",FK.wa); draw(); };
+  VIEWS.funil._draw = draw;
+  draw();
+};
+
+// ═════════════ MENSAGENS (envios pela Evolution API) ═════════════
+const COR_MSG = {respondida:"var(--green)", incerta:"var(--warn)", erro:"var(--err)", enviando:"var(--muted)", enviada:"var(--muted)", entregue:"var(--blue)", lida:"var(--green)"};
+const pillMsg = m => `<span class="pill" style="color:${COR_MSG[m.rotulo]||"var(--muted)"}">${esc(m.rotulo)}</span>`;
+VIEWS.envios = async () => {
+  crumbs([["Prospecção","#/buscas"],["Mensagens"]]);
+  if(!$("#envBox")) $("#page").innerHTML = `<div class="ph"><div><h1>Mensagens</h1><p>Envios feitos pela fila e o que aconteceu depois: entregue, lida, respondida. Atualiza sozinho a cada 30 segundos.</p></div>
+    <div class="acts"><button class="btn" id="envAtu">${ic("refresh")}Verificar agora</button><a class="btn pri" href="/fila">${ic("wa")}Abrir fila de envio</a></div></div>
+    <div id="envBox"><div class="card"><div class="empty">Carregando…</div></div></div>`;
+  $("#envAtu").onclick = async () => { try{ await api("/api/mensagens/verificar",{method:"POST"}); toast("Verificando com o WhatsApp…"); setTimeout(()=>{ if(rota().v==="envios") VIEWS.envios(); }, 4000); }catch(err){ toast(err.message); } };
+  let ms; try{ ms = await api("/api/mensagens"); }catch(err){ $("#envBox").innerHTML = `<div class="card"><div class="empty"><b>Não consegui carregar</b>${esc(err.message)}</div></div>`; return; }
+  if(rota().v!=="envios" || !$("#envBox")) return;
+  const cont = f => ms.filter(f).length;
+  const pedidos = ms.filter(m => m.optout && m.lead.status!=="descartado");
+  const incertas = ms.filter(m => m.rotulo==="incerta");
+  const kpis = [["Enviadas", ms.length, "wa"], ["Entregues", cont(m=>["entregue","lida","respondida"].includes(m.rotulo)), "check"],
+    ["Lidas", cont(m=>["lida","respondida"].includes(m.rotulo)), "check"], ["Responderam", cont(m=>m.respostas.length), "msg"], ["Pediram para parar", cont(m=>m.optout), "flag"]];
+  $("#envBox").innerHTML = `
+    <div class="grid fade" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">${kpis.map(([l,n,i])=>`<div class="card kpi"><div class="l">${ic(i)}${l}</div><div class="n num">${fN(n)}</div>${l!=="Enviadas"&&ms.length?`<div class="s">${fPct(n,ms.length)}</div>`:""}</div>`).join("")}</div>
+    ${incertas.length?`<div class="card fade" style="margin-bottom:16px;border-color:var(--warn)"><div class="card-b"><b>${fN(incertas.length)} ${incertas.length>1?"envios ficaram":"envio ficou"} com resultado incerto.</b> A Evolution não respondeu a tempo. Confira no WhatsApp e marque se a mensagem saiu. Enquanto isso, o lead fica bloqueado para novo envio e o envio conta no limite do dia.</div></div>`:""}
+    ${pedidos.length?`<div class="card fade" style="margin-bottom:16px;border-color:var(--err)"><div class="card-b"><b>${fN(pedidos.length)} ${pedidos.length>1?"leads pediram":"lead pediu"} para não receber mais mensagens.</b> Confira a resposta e clique em <b>Descartar e bloquear</b>: o número não recebe mais mensagens, mesmo que volte numa busca nova.</div></div>`:""}
+    <div id="tratar"></div>
+    <div class="card fade">${!ms.length?`<div class="empty" style="padding:60px 20px"><div class="ic">${ic("msg")}</div><b>Nenhuma mensagem enviada pelo painel ainda</b>Os envios feitos pela fila aparecem aqui, com entrega, leitura e respostas.</div>`:
+    `<div class="twrap"><table class="t"><thead><tr><th>Lead</th><th>Mensagem</th><th>Enviada</th><th>Situação</th><th>Resposta</th><th></th></tr></thead><tbody>
+    ${ms.map(m=>{ const ult = m.respostas[m.respostas.length-1];
+      return `<tr data-l="${esc(m.lead_id)}"><td><div class="lead-n">${esc(m.lead.nome)}</div><div class="lead-c">${esc([m.lead.categoria,m.lead.bairro].filter(Boolean).join(" · "))}</div>${m.lead.status?`<div style="margin-top:4px">${pillSt(m.lead.status)}</div>`:""}</td>
+        <td class="sm" style="max-width:280px"><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(m.texto)}">${m.followup?`<b class="xs" style="color:var(--accent)">Follow-up · </b>`:""}${esc(m.texto)}</div>${m.anexo?`<a class="xs" href="/api/anexos/${esc(m.anexo.id)}" target="_blank" rel="noopener">${ic("clip")}${esc(m.anexo.nome)}</a>`:""}</td>
+        <td class="muted sm" title="${esc(fData(m.enviado_em))}">${fRel(m.enviado_em)}</td>
+        <td>${pillMsg(m)}${m.erro_consulta?`<div class="xs" style="color:var(--warn);margin-top:3px" title="${esc(m.erro_consulta)}">sem atualização</div>`:""}</td>
+        <td class="sm" style="max-width:300px">${ult?`<div title="${esc(m.respostas.map(r=>r.texto).join("\n"))}"><b>${esc(ult.texto)}</b></div><div class="xs muted">${fRel(ult.t)}${m.respostas.length>1?` · ${m.respostas.length} respostas`:""}</div>`:`<span class="muted">—</span>`}</td>
+        <td style="text-align:right;white-space:nowrap">${m.rotulo==="incerta"?`<button class="btn sm" data-inc="${esc(m.id)}" data-saiu="1">${ic("check")}Saiu</button> <button class="btn sm" data-inc="${esc(m.id)}" data-saiu="0">${ic("x")}Não saiu</button>`:""}${m.optout&&m.lead.status!=="descartado"?`<button class="btn sm danger" data-desc="${esc(m.id)}">${ic("x")}Descartar e bloquear</button>`:""}</td></tr>`; }).join("")}
+    </tbody></table></div>`}</div>`;
+  $$("tr[data-l]").forEach(tr => tr.onclick = e => { if(!e.target.closest("button")) abreLead(tr.dataset.l); });
+  desenhaTratar();
+  $$("[data-inc]").forEach(b => b.onclick = async () => {
+    const saiu = b.dataset.saiu==="1", m = ms.find(x=>x.id===b.dataset.inc); if(!m) return;
+    if(!confirma("inc"+m.id+saiu, saiu ? `Confirmar que a mensagem para ${m.lead.nome} saiu?` : `Confirmar que a mensagem para ${m.lead.nome} NÃO saiu? Ela deixa de contar no limite e o lead volta para a fila.`)) return;
+    try{ await api(`/api/mensagens/${encodeURIComponent(m.id)}/resolver`,{method:"POST",body:{saiu}}); await carregaLeads(); toast(saiu?"Registrado como enviado":"Envio removido; lead liberado"); VIEWS.envios(); }catch(err){ toast(err.message); }
+  });
+  $$("[data-desc]").forEach(b => b.onclick = async () => {
+    const m = ms.find(x=>x.id===b.dataset.desc); if(!m) return;
+    if(!confirma("desc"+m.id, `Descartar e bloquear ${m.lead.nome}?`)) return;
+    const ult = m.respostas[m.respostas.length-1]?.texto || "";
+    const motivo = `Pediu para não receber mensagens (WhatsApp): “${ult.slice(0,200)}”`;
+    try{ await api("/api/bloqueados",{method:"POST",body:{lead_id:m.lead_id, motivo}}); await carregaLeads(); toast(`${m.lead.nome} descartado e bloqueado`); VIEWS.envios(); }catch(err){ toast(err.message); }
+  });
+};
+setInterval(() => { if(!document.hidden && !leadAberto && rota().v==="envios") VIEWS.envios(); }, 15000);
+
+// ═════════════ HOJE (resumo do dia) ═════════════
+function hojeHtml(){
+  const r = S.resumo; if(!r) return "";
+  const n = (v, l) => `<div class="st"><div class="xs muted">${l}</div><div class="v num">${fN(v)}</div></div>`;
+  return `<div class="card hoje"><div class="card-h"><h3>Hoje</h3><span class="muted sm" style="margin-left:auto">${r.dia.split("-").reverse().join("/")}</span></div><div class="card-b">
+    <div class="sts" style="margin-bottom:${r.afazer.length?14:0}px">
+      ${n(r.enviados_hoje, `Enviados (de ${r.limite})`)}${n(r.respostas_hoje, "Respostas hoje")}${r.para_tratar?`<a href="#" class="st" data-ir-tratar title="Ver as respostas"><div class="xs muted">Para tratar ↑</div><div class="v num">${fN(r.para_tratar)}</div></a>`:n(0, "Para tratar")}${n(r.rascunhos_pendentes, "Rascunhos")}${n(r.followups_prontos, "Follow-ups prontos")}${r.followups_vencendo?n(r.followups_vencendo, "Follow-ups perto do prazo"):""}${n(r.novos_leads_hoje, "Leads novos hoje")}
+    </div>
+    ${r.propostas?.n?`<div class="sm" style="margin-bottom:10px">${ic("flag")} <b>${fR(r.propostas.total)}</b> em ${fN(r.propostas.n)} proposta${r.propostas.n>1?"s":""} aberta${r.propostas.n>1?"s":""} <a href="#/funil" class="xs">ver no funil →</a></div>`:""}
+    ${r.followups_perdidos_semana?`<div class="xs muted" style="margin-bottom:10px">${fN(r.followups_perdidos_semana)} follow-up${r.followups_perdidos_semana>1?"s perderam":" perdeu"} o prazo de 14 dias nesta semana sem ser enviado.</div>`:""}
+    ${r.afazer.length?`<div class="sm"><b>O que fazer agora</b><ol class="afazer">${r.afazer.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`:`<div class="muted sm">Nada pendente por agora.</div>`}
+  </div></div>`;
+}
+async function carregaResumo(){
+  try{ S.resumo = await api("/api/resumo"); }catch{ return; }
+  const box = $("#hoje"); if(box) box.innerHTML = hojeHtml();
+  $$("[data-ir-tratar]").forEach(a => a.onclick = e => { e.preventDefault(); $("#tratar")?.scrollIntoView({behavior:"smooth", block:"start"}); });
+}
+
+// ═════════════ PEDIDOS DA LANDING (de quem já estava na base) ═════════════
+async function desenhaPedidos(){
+  if(!$("#pedidos")) return;
+  let ps; try{ ps = await api("/api/pedidos-landing"); }catch{ return; }
+  const box = $("#pedidos"); if(!box) return;
+  S.nPed = ps.length; renderNav();
+  if(!ps.length){ box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="card fade" style="margin-bottom:16px;border-color:var(--mancha)"><div class="card-h"><h3>${ic("flag")} Pediram a análise pela landing (${ps.length})</h3></div>
+    <div class="card-b sm muted" style="padding-bottom:4px">Você já tinha esses leads na base e agora foram eles que procuraram a ASTRO. Vale chamar logo. O aviso sai quando você enviar pelo painel ou clicar em <b>Já tratei</b>.</div>
+    <div class="card-b sm" style="padding-top:0">${ps.map(p => `<div style="padding:12px 0;border-top:1px solid var(--line)">
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>${esc(p.nome)}</b><span class="pill nodot">${esc(NOME_ST[p.status]||p.status)}</span><span class="xs muted" style="margin-left:auto">${fData(p.t)}</span></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${p.whatsapp?`<a class="btn sm" href="https://wa.me/${esc(p.whatsapp)}" target="_blank" rel="noopener">${ic("wa")}Chamar no WhatsApp</a>`:""}
+        ${/^https:\/\//.test(p.link)?`<a class="btn sm" href="${esc(p.link)}" target="_blank" rel="noopener">Ver a análise</a>`:""}
+        <button class="btn sm" data-pficha="${esc(p.lead_id)}">Abrir ficha</button>
+        <button class="btn sm" data-pok="${esc(p.lead_id)}">${ic("check")}Já tratei</button>
+      </div></div>`).join("")}</div></div>`;
+  $$("[data-pficha]").forEach(b => b.onclick = () => abreLead(b.dataset.pficha));
+  $$("[data-pok]").forEach(b => b.onclick = async () => { b.disabled = true;
+    try{ await api(`/api/leads/${encodeURIComponent(b.dataset.pok)}/landing-tratado`,{method:"POST",body:{}}); toast("Pedido tratado"); desenhaPedidos(); carregaResumo(); carregaResp().then(renderNav); }
+    catch(err){ b.disabled = false; toast(err.message); } });
+}
+
+// ═════════════ RESPOSTAS PARA TRATAR ═════════════
+// Mídia sem texto chega como "[audioMessage]": mostra o tipo em português.
+const MIDIA = {audioMessage:"🎤 Áudio (ouça no WhatsApp)", stickerMessage:"Figurinha", imageMessage:"📷 Imagem", videoMessage:"🎬 Vídeo",
+  documentMessage:"📄 Documento", reactionMessage:"Reação", contactMessage:"Contato", locationMessage:"📍 Localização"};
+const fResp = t => { const m = /^\[(\w+)\]$/.exec(String(t||"").trim()); return m && MIDIA[m[1]] ? `<i>${MIDIA[m[1]]}</i>` : `“${esc(t)}”`; };
+async function desenhaTratar(){
+  const box = $("#tratar"); if(!box) return;
+  let rs; try{ rs = await api("/api/respostas"); }catch{ return; }
+  if(!$("#tratar")) return;
+  S.nResp = rs.length; renderNav();
+  if(!rs.length){ box.innerHTML = ""; return; }
+  rs.sort((a,b) => (b.classe==="parar") - (a.classe==="parar"));   // pedido de parar primeiro
+  const lidas = rs.filter(x => x.classe!=="parar").length;
+  box.innerHTML = `<div class="card fade" style="margin-bottom:16px;border-color:var(--accent)"><div class="card-h"><h3>${ic("msg")} Respostas para tratar (${rs.length})</h3>
+      ${lidas>1?`<button class="btn sm" id="trTodas" style="margin-left:auto" title="Tira da lista todas, menos os pedidos de parar. Não muda o funil.">${ic("check")}Marcar todas como lidas</button>`:""}</div>
+    <div class="card-b sm muted" style="padding-bottom:4px">Quem respondeu e ainda não teve retorno seu. Responda, mude a etapa ou clique em <b>Marcar como lida</b> quando não houver nada a fazer. A classificação é uma sugestão a partir do texto.</div>
+    <div class="card-b sm" style="padding-top:0">${rs.map(x => { const l = S.map[x.lead_id] || {}, parar = x.classe==="parar";
+      return `<div style="padding:12px 0;border-top:1px solid var(--line)">
+        <div class="row" style="gap:8px;flex-wrap:wrap"><b>${esc(x.nome)}</b><span class="pill nodot" ${parar?`style="color:var(--err);border-color:var(--err)"`:""}>${esc(x.rotulo)}</span><span class="xs muted" style="margin-left:auto">${fData(x.t)}</span></div>
+        <div style="margin:6px 0;white-space:pre-wrap">${fResp(x.resposta)}</div>
+        <div class="xs muted" style="margin-bottom:8px">${parar?"Pediu para não receber mais mensagens. Bloqueie o número: ele sai do funil e não recebe mais nada, nem se voltar numa busca nova.":esc(x.dica)}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          ${parar?`<button class="btn sm danger" data-bloq="${esc(x.lead_id)}">${ic("x")}Bloquear número</button>`:""}
+          ${!parar&&l.whatsapp?`<a class="btn sm" href="https://wa.me/${esc(l.whatsapp)}" target="_blank" rel="noopener">${ic("wa")}Responder no WhatsApp</a>`:""}
+          ${!parar&&!["ja_tem","recusa"].includes(x.classe)&&!["reuniao","proposta","fechado"].includes(x.status)?`<button class="btn sm" data-tr="${esc(x.lead_id)}" data-st="reuniao">Marcar Reunião</button>`:""}
+          ${["ja_tem","recusa"].includes(x.classe)?`<button class="btn sm danger" data-tr="${esc(x.lead_id)}" data-st="descartado">Descartar</button>`:""}
+          <button class="btn sm" data-ficha="${esc(x.lead_id)}">Abrir ficha</button>
+          ${parar?`<button class="btn sm ghost" data-ok="${esc(x.lead_id)}" data-forcar="1" title="Use só se a resposta não for um pedido para parar">Não é pedido para parar</button>`
+                 :`<button class="btn sm" data-ok="${esc(x.lead_id)}" title="Tira da lista sem mudar o funil. Se a pessoa mandar outra mensagem, ela volta.">${ic("check")}Marcar como lida</button>`}
+        </div>
+        <div class="row" data-okbox="${esc(x.lead_id)}" style="gap:6px;margin-top:8px;display:none">
+          <input class="in" style="flex:1;min-width:180px" maxlength="500" placeholder="Nota opcional, ex.: só se despediu" aria-label="Nota sobre a resposta">
+          <button class="btn sm pri" data-okenv="${esc(x.lead_id)}">Confirmar</button>
+        </div></div>`; }).join("")}</div></div>`;
+  const atualiza = () => { desenhaTratar(); carregaResumo(); carregaResp().then(renderNav); };
+  $$("[data-ficha]").forEach(b => b.onclick = () => abreLead(b.dataset.ficha));
+  const caixaOk = lid => $$("[data-okbox]").find(e => e.dataset.okbox === lid);
+  const forcar = new Set();
+  $$("[data-ok]").forEach(b => b.onclick = () => {
+    if(b.dataset.forcar) forcar.add(b.dataset.ok);
+    const box = caixaOk(b.dataset.ok); box.style.display = "flex"; box.querySelector("input").focus(); });
+  const tratar = async lid => {
+    const box = caixaOk(lid), bt = box.querySelector("button"); bt.disabled = true;
+    try{ await api(`/api/leads/${encodeURIComponent(lid)}/tratada`,{method:"POST",body:{nota:box.querySelector("input").value, forcar:forcar.has(lid)}});
+      toast("Marcada como lida"); atualiza(); }
+    catch(err){ bt.disabled = false; toast(err.message); }
+  };
+  $$("[data-okenv]").forEach(b => b.onclick = () => tratar(b.dataset.okenv));
+  $$("[data-okbox] input").forEach(i => i.onkeydown = e => { if(e.key==="Enter") tratar(i.closest("[data-okbox]").dataset.okbox); });
+  const todas = $("#trTodas");
+  if(todas) todas.onclick = async () => {
+    if(!todas.dataset.conf){ todas.dataset.conf = 1; todas.innerHTML = `${ic("check")}Confirmar: marcar ${lidas} como lidas`; return; }
+    todas.disabled = true;
+    const r = await Promise.allSettled(rs.filter(x => x.classe!=="parar").map(x =>
+      api(`/api/leads/${encodeURIComponent(x.lead_id)}/tratada`,{method:"POST",body:{}})));
+    const ok = r.filter(x => x.status==="fulfilled").length;
+    toast(ok===r.length ? `${ok} respostas marcadas como lidas` : `${ok} de ${r.length} marcadas; tente de novo as que faltaram`);
+    atualiza();
+  };
+  $$("[data-bloq]").forEach(b => b.onclick = async () => {
+    if(!b.dataset.conf){ b.dataset.conf = 1; b.innerHTML = `${ic("x")}Confirmar bloqueio`; return; }
+    b.disabled = true;
+    try{ await api("/api/bloqueados",{method:"POST",body:{lead_id:b.dataset.bloq, motivo:"Pediu para não receber mensagens"}});
+      await carregaLeads(); toast("Número bloqueado"); atualiza(); }
+    catch(err){ b.disabled = false; toast(err.message); }
+  });
+  $$("[data-tr]").forEach(b => b.onclick = async () => {
+    const st = b.dataset.st, lid = b.dataset.tr;
+    try{
+      await api(`/api/leads/${encodeURIComponent(lid)}`,{method:"PATCH",body:{status:st}});
+      if(st==="descartado") await api(`/api/leads/${encodeURIComponent(lid)}/evento`,{method:"POST",body:{tipo:"nota",txt:"Respondeu que já tem site ou fornecedor"}});
+      await carregaLeads(); toast(st==="reuniao"?"Movido para Reunião":"Lead descartado"); atualiza();
+    }catch(err){ toast(err.message); }
+  });
+}
+
+// ═════════════ APROVAR ENVIOS ═════════════
+// Rascunhos preparados pelo agente (API) ou pelo botão Gerar. Nada sai sem o clique em
+// "Aprovar e enviar" aqui: o servidor recusa envio que não venha desta página.
+const AP = { pulados: [], tick: null, filtro: "todos", foraOk: null };
+const TIPO_RASC = { primeiro: "Primeiro contato", followup: "Follow-up", resposta: "Resposta" };
+const DIA_CURTO = ["dom","seg","ter","qua","qui","sex","sáb"];
+const fPrazo = p => { const d = new Date(p.vence_dia+"T12:00"); return `${DIA_CURTO[d.getDay()]} ${p.vence_dia.slice(8)}/${p.vence_dia.slice(5,7)}`; };
+const pillPrazo = p => !p ? "" : `<span class="pill nodot" ${p.urgente?`style="color:var(--warn);border-color:var(--warn)"`:""} title="O follow-up só vale até 14 dias depois da primeira mensagem. Faltam ${p.uteis} dia${p.uteis===1?"":"s"} de envio.">${p.urgente?"Perto do prazo: ":"Prazo: "}${fPrazo(p)}</span>`;
+VIEWS.aprovar = async () => {
+  crumbs([["Prospecção","#/buscas"],["Aprovar envios"]]);
+  clearInterval(AP.tick);
+  let rs, env, wa;
+  try{ [rs, env, wa] = await Promise.all([api("/api/rascunhos"), api("/api/envio"), api("/api/whatsapp/estado").catch(()=>({conectado:false}))]); }
+  catch(err){ $("#page").innerHTML = `<div class="card"><div class="empty"><b>Não consegui carregar</b>${esc(err.message)}</div></div>`; return; }
+  if(rota().v!=="aprovar") return;
+  S.nRasc = rs.length; renderNav();
+  const nTipo = t => rs.filter(x => x.tipo===t).length;
+  if(AP.filtro!=="todos" && !nTipo(AP.filtro)) AP.filtro = "todos";
+  const filtros = `<div class="chips" id="apFiltro" style="margin-bottom:14px">${[["todos","Todos",rs.length],
+      ...Object.entries(TIPO_RASC).map(([t,n])=>[t,n,nTipo(t)])].filter(f=>f[0]==="todos"||f[2])
+      .map(([t,n,c])=>`<span class="chip ${AP.filtro===t?"on":""}" data-f="${t}">${n} (${c})</span>`).join("")}</div>`;
+  if(AP.filtro!=="todos") rs = rs.filter(x => x.tipo===AP.filtro);
+  const envEm = Date.now();
+  rs.sort((a,b) => AP.pulados.indexOf(a.id) - AP.pulados.indexOf(b.id));   // pulados vão para o fim
+  const r = rs[0], prox = rs.slice(1, 8);
+  const gerar = `<div class="row" style="gap:8px;flex-wrap:wrap">
+      <select class="in" id="gTipo" style="width:auto"><option value="primeiro">Primeiro contato</option><option value="followup" ${AP.filtro==="followup"?"selected":""}>Follow-up</option></select>
+      <select class="in" id="gSite" style="width:auto" aria-label="Quais leads"><option value="">Todos os leads</option><option value="sem_site">Só sem site</option><option value="com_site">Só com site</option></select>
+      <input class="in" id="gN" type="number" min="1" max="50" value="10" style="width:80px" aria-label="Quantos">
+      <button class="btn" id="gBtn">${ic("spark")}Gerar rascunhos</button></div>`;
+  $("#page").innerHTML = `<div class="ph"><div><h1>Aprovar envios</h1><p>Mensagens preparadas pelo agente ou pelos seus modelos. Cada uma só sai quando você aprova. Hoje: <b>${env.enviados_hoje} de ${env.limite}</b> envios de prospecção${env.respostas_enviadas_hoje?`, mais ${env.respostas_enviadas_hoje} ${env.respostas_enviadas_hoje>1?"respostas":"resposta"}`:""}. Respostas não entram no limite.</p></div>
+    <div class="acts">${gerar}</div></div>
+    ${!wa.conectado?`<div class="note err" style="margin-bottom:16px">${ic("flag")}<span><b>WhatsApp desconectado.</b> Conecte pela <a href="/fila">fila de envio</a> (botão Conectar WhatsApp) antes de aprovar.</span></div>`:""}
+    ${env.fora_horario&&rs.some(x=>x.tipo!=="resposta")?`<div class="note" style="margin-bottom:16px">${ic("flag")}<span><b>Fora do horário comercial.</b> ${esc(env.fora_horario)} Respostas a quem falou com você podem sair normalmente.</span></div>`:""}
+    ${S.nRasc ? filtros : ""}
+    ${!r ? `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("check")}</div><b>Nenhum rascunho esperando aprovação</b>Peça ao agente "monte a lista de hoje" ou use <b>Gerar rascunhos</b> acima: os leads com melhor chance recebem um texto a partir dos seus modelos, alternando entre eles.</div></div>` : `
+    <div class="grid" style="grid-template-columns:${innerWidth<900?"1fr":"minmax(0,1fr) 320px"};align-items:start">
+      <div class="card fade"><div class="card-b" style="padding:20px 22px">
+        <div class="xs muted" style="margin-bottom:6px">Rascunho 1 de ${rs.length}</div>
+        <h2 style="margin:0 0 2px;font-size:22px">${esc(r.lead.nome)}</h2>
+        <div class="muted sm" style="margin-bottom:10px">${esc([r.lead.categoria, r.lead.bairro, r.lead.cidade].filter(Boolean).join(" · "))}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:14px">
+          <span class="pill nodot">${TIPO_RASC[r.tipo]||r.tipo}</span>
+          <span class="pill nodot">${{agente:"Preparado pelo agente",boole:"Preparado pelo BOOLE"}[r.origem]||"Gerado pelo modelo"}</span>
+          ${r.lead.conversa_com==="boole"?`<span class="pill nodot">Conversa com o agente</span>`:""}
+          ${r.expira_em?`<span class="pill nodot" title="Depois disso o rascunho vence e sai da fila">Vence ${fData(r.expira_em)}</span>`:""}
+          ${r.motivo?`<span class="pill nodot">${esc(r.motivo)}</span>`:""}
+          ${pillPrazo(r.prazo)}
+          ${r.lead.maps?`<a class="pill nodot" href="${esc(r.lead.maps)}" target="_blank" rel="noopener">Ver no Maps</a>`:""}
+        </div>
+        ${r.invalido?`<div class="note err" style="margin-bottom:12px">${ic("flag")}<span><b>Este rascunho não pode mais ser enviado.</b> ${esc(r.invalido)} Descarte o rascunho.</span></div>`:""}
+        ${r.tipo==="resposta"?`<div id="apConversa" class="sm" style="margin-bottom:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto"><span class="muted">Carregando a conversa…</span></div>`:""}
+        <label class="lbl" for="apTxt" style="margin-top:0">Mensagem (edite à vontade antes de aprovar)</label>
+        <textarea class="in" id="apTxt" rows="6">${esc(r.texto)}</textarea>
+        ${r.tipo==="resposta"?`<div id="apAnx" style="margin-top:10px">${r.anexo
+          ? `<div class="row" style="gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:8px">
+              ${ic("clip")}<a href="/api/anexos/${esc(r.anexo.id)}" target="_blank" rel="noopener" title="Abrir para conferir antes de aprovar"><b>${esc(r.anexo.nome)}</b></a>
+              <span class="xs muted">${fTam(r.anexo.tamanho)} · vai junto, com a mensagem de legenda</span><span class="sp" style="flex:1"></span>
+              <button class="btn sm" id="apAnxTroca">Trocar</button><button class="btn sm" id="apAnxTira">${ic("x")}Remover</button></div>`
+          : `<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn sm" id="apAnxAdd">${ic("clip")}Anexar arquivo</button>
+              <span class="xs muted">PDF, JPG ou PNG, até 10 MB. Sai numa mensagem só, com o texto acima de legenda.</span></div>`}
+          <input type="file" id="apAnxIn" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden></div>`:""}
+        <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn pri" id="apEnv" ${r.invalido||!wa.conectado?"disabled":""}>${ic("wa")}Aprovar e enviar</button>
+          <button class="btn" id="apPula">Pular</button>
+          <button class="btn danger" id="apDesc">${ic("x")}Descartar rascunho</button>
+        </div>
+        <div class="xs muted" id="apAviso" style="margin-top:10px">Ao aprovar, ${r.anexo?`o arquivo <b>${esc(r.anexo.nome)}</b> e a mensagem saem`:"a mensagem sai"} pelo seu WhatsApp para ${esc(r.lead.nome)}. Descartar o rascunho não mexe no lead.</div>
+      </div></div>
+      <div class="card fade"><div class="card-h"><h3>Na fila (${rs.length})</h3></div><div class="card-b sm">
+        ${prox.length?prox.map(p=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(p.lead.nome)}</b>${p.anexo?` <span class="xs muted" title="${esc(p.anexo.nome)}">${ic("clip")}</span>`:""} <span class="xs muted">${p.tipo==="primeiro"?"":esc((TIPO_RASC[p.tipo]||"").toLowerCase())}</span>${p.prazo?.urgente?` <span class="xs" style="color:var(--warn)">prazo ${fPrazo(p.prazo)}</span>`:""}${p.invalido?` <span class="xs" style="color:var(--err)">inválido</span>`:""}<div class="xs muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.texto)}</div></div>`).join(""):`<span class="muted">Este é o último.</span>`}
+        ${rs.length>prox.length+1?`<div class="xs muted" style="margin-top:8px">e mais ${rs.length-prox.length-1}</div>`:""}
+      </div></div>
+    </div>`}`;
+
+  $("#gBtn").onclick = async e => {
+    e.target.disabled = true;
+    try{ const g = await api("/api/rascunhos/gerar",{method:"POST",body:{tipo:$("#gTipo").value, n:+$("#gN").value||10, sem_site:$("#gSite").value==="sem_site", com_site:$("#gSite").value==="com_site"}});
+      toast(g.criados.length ? `${g.criados.length} rascunhos criados` : (g.erros[0]?.erro || "Nenhum lead disponível para esse tipo agora")); }
+    catch(err){ toast(err.message); }
+    VIEWS.aprovar();
+  };
+  $$("#apFiltro .chip").forEach(c => c.onclick = () => { AP.filtro = c.dataset.f; VIEWS.aprovar(); });
+  if(!r) return;
+  if(r.tipo==="resposta") api(`/api/leads/${encodeURIComponent(r.lead_id)}/conversa?n=12`).then(c => {
+    const el = $("#apConversa"); if(!el) return;
+    el.innerHTML = `<div class="xs muted" style="margin-bottom:6px">Últimas mensagens da conversa</div>` + (c.mensagens.length ? htmlConversa(c.mensagens)
+      : `<span class="muted">Nenhuma mensagem encontrada no WhatsApp conectado. Abra o lead e use <b>Ver conversa → Escolher a conversa</b>.</span>`);
+  }).catch(err => { const el = $("#apConversa"); if(el) el.innerHTML = `<span class="muted">Não consegui ler a conversa: ${esc(err.message)}</span>`; });
+  const btn = $("#apEnv");
+  const foraPede = () => env.fora_horario && r.tipo !== "resposta" && AP.foraOk !== r.id;
+  const atualiza = () => {
+    if(!btn || r.invalido || !wa.conectado) return;
+    const falta = Math.ceil(env.espera - (Date.now()-envEm)/1000);
+    const livre = r.tipo === "resposta";   // responder conversa não entra no limite nem no intervalo
+    if(!livre && env.restante <= 0){ btn.disabled = true; btn.innerHTML = `${ic("wa")}Limite do dia atingido`; return; }
+    if(livre){ btn.disabled = false; btn.innerHTML = r.anexo ? `${ic("wa")}Aprovar e enviar com arquivo` : `${ic("wa")}Aprovar e enviar`; return; }
+    btn.disabled = falta > 0;
+    btn.innerHTML = falta > 0 ? `${ic("wa")}Aguarde ${falta}s` : AP.foraOk === r.id ? `${ic("wa")}Enviar mesmo assim` : `${ic("wa")}Aprovar e enviar`;
+  };
+  atualiza(); AP.tick = setInterval(() => rota().v==="aprovar" ? atualiza() : clearInterval(AP.tick), 1000);
+  btn.onclick = async () => {
+    if(foraPede()){   // fora do horário: um segundo clique, consciente, para primeiro contato e follow-up
+      AP.foraOk = r.id; atualiza();
+      $("#apAviso").innerHTML = `<span style="color:var(--err)">${esc(env.fora_horario)} Se quiser enviar mesmo assim, clique em <b>Enviar mesmo assim</b>.</span>`;
+      return;
+    }
+    btn.disabled = true; clearInterval(AP.tick); btn.innerHTML = `${ic("wa")}Enviando…`;
+    try{ await api(`/api/rascunhos/${r.id}/enviar`,{method:"POST",body:{confirmado:true, texto:$("#apTxt").value, fora_horario_ok: AP.foraOk === r.id}});
+      toast(`Enviado para ${r.lead.nome}`); await carregaLeads(); VIEWS.aprovar(); }
+    catch(err){
+      $("#apAviso").innerHTML = `<span style="color:var(--err)">${esc(err.message)}</span>`;
+      if(String(err.message).startsWith("Resultado incerto")){ setTimeout(VIEWS.aprovar, 4000); return; }  // saiu da fila; resolver na aba Mensagens
+      btn.disabled = false; btn.innerHTML = r.anexo ? `${ic("wa")}Aprovar e enviar com arquivo` : `${ic("wa")}Aprovar e enviar`;
+    }
+  };
+  // Anexo (só em resposta): guarda o texto editado antes, porque a tela é redesenhada depois
+  const salvaTexto = async () => { const t = $("#apTxt").value.trim();
+    if(t && t !== r.texto) await api(`/api/rascunhos/${r.id}`,{method:"PATCH",body:{texto:t}}); };
+  const escolhe = () => $("#apAnxIn").click();
+  $("#apAnxAdd") && ($("#apAnxAdd").onclick = escolhe);
+  $("#apAnxTroca") && ($("#apAnxTroca").onclick = escolhe);
+  $("#apAnxIn") && ($("#apAnxIn").onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    if(f.size > 10*1024*1024){ toast("O arquivo passa de 10 MB."); return; }
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try{ await salvaTexto(); await api(`/api/rascunhos/${r.id}/anexo`,{method:"POST",body:{nome:f.name, base64:rd.result}});
+        toast("Arquivo anexado"); VIEWS.aprovar(); }
+      catch(err){ toast(err.message); }
+    };
+    rd.readAsDataURL(f);
+  });
+  $("#apAnxTira") && ($("#apAnxTira").onclick = async () => {
+    try{ await salvaTexto(); await api(`/api/rascunhos/${r.id}/anexo`,{method:"DELETE"}); toast("Arquivo removido"); VIEWS.aprovar(); }
+    catch(err){ toast(err.message); }
+  });
+  $("#apPula").onclick = () => { AP.pulados = AP.pulados.filter(i=>i!==r.id).concat(r.id); VIEWS.aprovar(); };
+  $("#apDesc").onclick = async () => {
+    try{ await api(`/api/rascunhos/${r.id}/descartar`,{method:"POST"}); toast("Rascunho descartado"); VIEWS.aprovar(); }catch(err){ toast(err.message); }
+  };
+};
+
+// ═════════════ DESEMPENHO ═════════════
+// Taxa de resposta dos envios pela fila. Uma série só (taxa), uma cor só; o número vai sempre escrito.
+let DESEMP_DIAS = 30;
+const POUCOS = 10;   // abaixo disso a taxa oscila demais para comparar grupos
+VIEWS.desempenho = async () => {
+  crumbs([["Prospecção","#/buscas"],["Desempenho"]]);
+  $("#page").innerHTML = `<div class="ph"><div><h1>Desempenho</h1><p>Quanto cada modelo, categoria e cidade responde. Conta só os envios feitos pela fila, com entrega, leitura e respostas da aba Mensagens.</p></div>
+    <div class="acts"><select class="in" id="dPer" aria-label="Período">${[[7,"Últimos 7 dias"],[30,"Últimos 30 dias"],[90,"Últimos 90 dias"],[0,"Tudo"]].map(([v,n])=>`<option value="${v}" ${DESEMP_DIAS===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
+    <div id="dBox"><div class="card"><div class="empty">Carregando…</div></div></div>`;
+  $("#dPer").onchange = e => { DESEMP_DIAS = +e.target.value; VIEWS.desempenho(); };
+  let d; try{ d = await api(`/api/desempenho?dias=${DESEMP_DIAS}`); }catch(err){ $("#dBox").innerHTML = `<div class="card"><div class="empty"><b>Não consegui carregar</b>${esc(err.message)}</div></div>`; return; }
+  if(rota().v!=="desempenho" || !$("#dBox")) return;
+  const T = d.total;
+  if(!T.enviadas){ $("#dBox").innerHTML = `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("trend")}</div><b>Nenhum envio pela fila neste período</b>Os números aparecem aqui depois dos primeiros envios pela fila.</div></div>`; return; }
+  const kpis = [["Enviadas", T.enviadas, "wa"], ["Entregues", T.entregues, "check"], ["Lidas", T.lidas, "check"], ["Responderam", T.respondidas, "msg"], ["Pediram para parar", T.optout, "flag"]];
+  const barra = l => `<div style="display:flex;align-items:center;gap:10px" title="${l.respondidas} de ${l.enviadas} responderam (${fPct(l.respondidas,l.enviadas)})">
+      <div style="flex:1;min-width:60px;max-width:140px;height:6px;border-radius:3px;background:var(--line)"><div style="width:${Math.round(l.taxa*100)}%;height:100%;border-radius:3px;background:var(--accent)"></div></div>
+      <b class="num" style="min-width:38px;text-align:right;${l.enviadas<POUCOS?"color:var(--muted);font-weight:500":""}">${fPct(l.respondidas,l.enviadas)}</b></div>`;
+  const tabela = (titulo, sub, linhas, unid) => `<div class="card fade"><div class="card-h"><h3>${titulo}</h3></div>
+    <div class="card-b sm muted" style="padding-bottom:0">${sub}</div>
+    <div class="twrap"><table class="t"><thead><tr><th>${unid==="leads"?"Grupo":"Nome"}</th><th style="text-align:right">${unid==="leads"?"Leads":"Envios"}</th><th style="text-align:right">Entregues</th><th style="text-align:right">Lidas</th><th style="text-align:right">Responderam</th><th>Taxa de resposta</th></tr></thead><tbody>
+    ${linhas.map(l=>`<tr><td style="min-width:220px"><b>${esc(l.nome)}</b>${l.followup?` <span class="pill nodot">follow-up</span>`:""}${l.enviadas<POUCOS?`<div class="xs muted">poucos dados</div>`:""}${l.optout?`<div class="xs" style="color:var(--err)">${l.optout} ${l.optout>1?"pediram":"pediu"} para parar</div>`:""}</td>
+      <td class="num" style="text-align:right">${fN(l.enviadas)}</td><td class="num" style="text-align:right">${fN(l.entregues)}</td><td class="num" style="text-align:right">${fN(l.lidas)}</td><td class="num" style="text-align:right">${fN(l.respondidas)}</td><td>${barra(l)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  $("#dBox").innerHTML = `
+    <div class="grid fade" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px">${kpis.map(([l,n,i])=>`<div class="card kpi"><div class="l">${ic(i)}${l}</div><div class="n num">${fN(n)}</div>${l!=="Enviadas"?`<div class="s">${fPct(n,T.enviadas)} das enviadas</div>`:""}</div>`).join("")}</div>
+    ${T.enviadas<20?`<div class="note" style="margin-bottom:16px">${ic("flag")}<span><b>Ainda são poucos envios (${T.enviadas}).</b> Com menos de ${POUCOS} envios num grupo, uma resposta a mais muda a taxa em 10 pontos ou mais. Use os números para acompanhar, e compare grupos só quando tiverem volume.</span></div>`:""}
+    ${d.recentes?`<div class="note" style="margin-bottom:16px;background:transparent;color:var(--muted);border:1px solid var(--line)">${ic("hist")}<span>${d.recentes} ${d.recentes>1?"envios têm":"envio tem"} menos de 2 dias e ainda ${d.recentes>1?"podem":"pode"} receber resposta. As taxas tendem a subir um pouco.</span></div>`:""}
+    <div style="display:grid;gap:16px">
+      ${tabela("Primeiro contato × follow-up", "Cada envio conta uma vez. A resposta vale para a última mensagem antes dela.", d.por_tipo, "envios")}
+      ${tabela("Por modelo de mensagem", "Envios antigos sem registro do modelo foram identificados pelo texto.", d.por_modelo, "envios")}
+      ${tabela("Por categoria", `Por lead: ${fN(d.leads.enviadas)} leads contatados, ${fPct(d.leads.respondidas,d.leads.enviadas)} responderam.`, d.por_categoria, "leads")}
+      ${tabela("Por cidade", "Por lead, como na categoria.", d.por_cidade, "leads")}
+    </div>`;
+};
+
+// ═════════════ MODELOS DE MENSAGEM ═════════════
+let tplEd = null;
+VIEWS.mensagens = async () => {
+  crumbs([["Ajustes"],["Modelos de mensagem"]]);
+  if(!S.config) try{ S.config = await api("/api/config"); }catch{ return; }
+  const C = JSON.parse(JSON.stringify(S.config));
+  if(!tplEd || !C.templates.find(t=>t.id===tplEd)) tplEd = C.templates[0]?.id;
+  const ex = S.leads.find(l=>l.whatsapp) || {nome:"Clínica Sorriso", cidade:"Florianópolis", bairro:"Centro", categoria:"Dentista"};
+  const draw = () => {
+    const t = C.templates.find(x=>x.id===tplEd);
+    $("#page").innerHTML = `<div class="ph"><div><h1>Modelos de mensagem</h1><p>Modelos prontos para o WhatsApp. Na ficha do lead, você escolhe qual usar e a mensagem já vai escrita.</p></div>
+      <div class="acts"><button class="btn" id="tNovo">${ic("plus")}Novo modelo</button><button class="btn pri" id="tSalva">${ic("check")}Salvar alterações</button></div></div>
+      <div class="grid" style="grid-template-columns:${innerWidth<800?"1fr":"minmax(0,300px) minmax(0,1fr)"};align-items:start">
+        <div class="card tpl-list" style="overflow:hidden">${C.templates.map(x=>`<div class="it ${x.id===tplEd?"on":""}" data-t="${esc(x.id)}"><div class="row"><b>${esc(x.nome)}</b>${x.followup?'<span class="pill nodot" style="margin-left:auto">follow-up</span>':""}${tplPara(x)?`<span class="pill nodot" style="margin-left:${x.followup?"6px":"auto"}">${tplPara(x)==="com_site"?"tem site":"sem site"}</span>`:""}${C.padrao===x.id?`<span class="pill s-fechado nodot" style="margin-left:${x.followup?"6px":"auto"}">padrão</span>`:""}</div><p>${esc(x.texto)}</p></div>`).join("")}</div>
+        ${t?`<div class="card"><div class="card-b" style="padding:20px 22px">
+          <label class="lbl" style="margin-top:0">Nome do modelo</label><input class="in" id="tNome" value="${esc(t.nome)}">
+          <label class="lbl">Mensagem</label><textarea class="in" id="tTxt" rows="6">${esc(t.texto)}</textarea>
+          <div class="chips" style="margin-top:8px">${["nome","cidade","bairro","categoria"].map(v=>`<span class="chip" data-var="${v}">+ {${v}}</span>`).join("")}</div>
+          <div class="hint">Clique numa variável para inserir. Ela é trocada pelos dados de cada empresa.</div>
+          <label class="lbl">Prévia (com ${esc(ex.nome)})</label>
+          <div class="wa-prev"><div class="bubble" id="tPrev"></div></div>
+          <div class="sep"></div>
+          <div class="row" style="flex-wrap:wrap;gap:14px">
+            <label class="switch"><input type="checkbox" id="tPad" ${C.padrao===t.id?"checked":""}> Usar como padrão</label>
+            <label class="switch" title="A fila de follow-up alterna entre os modelos marcados aqui"><input type="checkbox" id="tFu" ${t.followup?"checked":""}> Usar no follow-up (2ª mensagem para quem não respondeu)</label>
+            <label class="switch" for="tPara">Para quem
+              <select class="in" id="tPara" style="width:auto;margin-left:6px">${[["","Todos"],["sem_site","Só quem não tem site"],["com_site","Só quem já tem site"]].map(([v,n])=>`<option value="${v}" ${tplPara(t)===v?"selected":""}>${n}</option>`).join("")}</select></label>
+            <button class="btn sm danger" id="tDel" style="margin-left:auto" ${C.templates.length<2?"disabled":""}>${ic("trash")}Excluir modelo</button>
+          </div>
+        </div></div>`:""}
+      </div>
+      <div class="card" style="margin-top:16px"><div class="card-b"><label class="switch"><input type="checkbox" id="tAuto" ${C.auto_contatado?"checked":""}> Quando eu clicar em WhatsApp, Ligar ou E-mail, mover o lead de “Novo” para “Contatado” automaticamente</label></div></div>`;
+    const prev = () => { $("#tPrev") && ($("#tPrev").innerHTML = esc(preencheTpl($("#tTxt").value, ex)) + `<small>${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})} ✓✓</small>`); };
+    prev();
+    $$(".tpl-list .it").forEach(it => it.onclick = () => { tplEd = it.dataset.t; draw(); });
+    if(t){
+      $("#tNome").oninput = e => t.nome = e.target.value;
+      $("#tTxt").oninput = e => { t.texto = e.target.value; prev(); };
+      $$("[data-var]").forEach(c => c.onclick = () => { const ta=$("#tTxt"), s=ta.selectionStart, v=`{${c.dataset.var}}`; ta.value=ta.value.slice(0,s)+v+ta.value.slice(ta.selectionEnd); t.texto=ta.value; ta.focus(); ta.setSelectionRange(s+v.length,s+v.length); prev(); });
+      $("#tPad").onchange = e => { if(e.target.checked) C.padrao=t.id; };
+      $("#tFu").onchange = e => { t.followup = e.target.checked; draw(); };
+      $("#tPara").onchange = e => { t.para = e.target.value; draw(); };
+      $("#tDel").onclick = () => { if(!confirma("tdel"+t.id,"Excluir este modelo?")) return; C.templates = C.templates.filter(x=>x.id!==t.id); if(C.padrao===t.id) C.padrao=C.templates[0].id; tplEd=C.templates[0].id; draw(); };
+    }
+    $("#tAuto").onchange = e => C.auto_contatado = e.target.checked;
+    $("#tNovo").onclick = () => { const id = Math.random().toString(36).slice(2,10); C.templates.push({id, nome:"Novo modelo", texto:"Olá! Vi a {nome} no Google Maps…"}); tplEd=id; draw(); $("#tNome").select(); };
+    $("#tSalva").onclick = async () => { try{ S.config = await api("/api/config",{method:"PUT",body:C}); toast("Mensagens salvas"); }catch(err){ toast(err.message); } };
+  };
+  draw();
+};
+
+// Para quem o modelo serve ("" = todos). Bases antigas: o id "sem_site…" vale como "só quem não tem site".
+const tplPara = t => ["","sem_site","com_site"].includes(t.para) ? t.para : (String(t.id||"").startsWith("sem_site") ? "sem_site" : "");
+
+// ═════════════ CONFIGURAÇÕES ═════════════
+VIEWS.config = async () => {
+  crumbs([["Ajustes"],["Configurações"]]);
+  let st = {motor:false}; try{ st = await api("/api/status"); }catch{}
+  if(rota().v!=="config") return;
+  $("#page").innerHTML = `<div class="ph fade"><div><h1>Configurações</h1><p>Motor de busca, seus dados e backup.</p></div></div>
+  <div class="grid g2 fade">
+    <div class="card"><div class="card-h"><h3>Motor de busca</h3></div><div class="card-b">
+      <div class="row" style="margin-bottom:12px"><span class="dot ${st.motor?"ok":"off"}"></span><b>${st.motor?"Ligado e respondendo":"Desligado"}</b></div>
+      ${st.motor?`<p class="muted sm" style="margin:0">O motor roda no Docker, em <code>localhost:8080</code>, e só aceita conexões do seu computador.</p>`:
+      `<div class="note err">${ic("flag")}<span>Abra o <b>Docker Desktop</b> e dê dois cliques no <b>Prospeccao.command</b> (na pasta do projeto). Ou no terminal: <code>docker compose up -d</code></span></div>`}
+      <div class="sep"></div>
+      <div class="sm"><b>Para abrir o sistema no dia a dia:</b> no Linux, instale uma vez o serviço com <code>scripts/painel-servico.sh instalar</code>; o painel passa a subir sozinho com a sua sessão. No macOS, dois cliques em <code>Prospeccao.command</code>.</div>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Seus dados</h3></div><div class="card-b">
+      <div class="grid g3" style="gap:10px;margin-bottom:14px">
+        <div><div class="xs muted">Leads</div><div style="font-size:20px;font-weight:700" class="num">${fN(S.leads.length)}</div></div>
+        <div><div class="xs muted">Buscas</div><div style="font-size:20px;font-weight:700" class="num">${fN(S.buscas.length)}</div></div>
+        <div><div class="xs muted">Trabalhados</div><div style="font-size:20px;font-weight:700" class="num">${fN(S.leads.filter(l=>l.status!=="novo").length)}</div></div>
+      </div>
+      <p class="muted sm" style="margin:0 0 12px">Tudo fica salvo só no seu computador, na pasta <code>painel/dados/</code>. Nada vai para a nuvem.</p>
+      <button class="btn" id="cExp">${ic("down")}Baixar base completa (Excel)</button>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Backup automático</h3></div><div class="card-b sm" id="bkBox"><span class="muted">Carregando…</span></div></div>
+    <div class="card"><div class="card-h"><h3>Horário de envio</h3></div><div class="card-b sm" id="hrBox"><span class="muted">Carregando…</span></div></div>
+    <div class="card"><div class="card-h"><h3>Agente do BOOLE</h3></div><div class="card-b sm" id="agBox"><span class="muted">Carregando…</span></div></div>
+    <div class="card"><div class="card-h"><h3>Boas práticas</h3></div><div class="card-b sm">
+      <div class="steps">
+        <div class="step"><div><b>Não exagere nas buscas grandes</b><span class="muted">Muitas buscas “Cidade inteira” seguidas podem fazer o Google bloquear seu IP por algumas horas.</span></div></div>
+        <div class="step"><div><b>Personalize a abordagem</b><span class="muted">Mensagens com o nome da empresa e o bairro têm muito mais resposta do que texto genérico.</span></div></div>
+        <div class="step"><div><b>Respeite a LGPD</b><span class="muted">Use os dados só para contato comercial com empresas, bloqueie o número de quem pedir para não ser contatado e não revenda a base.</span></div></div>
+      </div></div></div>
+    <div class="card"><div class="card-h"><h3>Números bloqueados</h3></div><div class="card-b sm" id="bqLista"><span class="muted">Carregando…</span></div></div>
+    <div class="card"><div class="card-h"><h3>Sobre</h3></div><div class="card-b sm muted">
+      <b style="color:var(--ink)">JUPITER${S.versao?` v${esc(S.versao)}`:""}</b> é o CRM de prospecção da ASTRO. O painel foi construído a partir do <b style="color:var(--ink)">Google Maps Scraper Kit</b>, criado por Mahan. Usa o motor de código aberto <code>gosom/google-maps-scraper</code>, de Georgios Komninos (licença MIT), e inclui uma fila própria para preparar mensagens de WhatsApp e registrar contatos após confirmação manual. Dados de municípios: IBGE.
+
+      <p style="margin:8px 0 0">Novidades: <code>CHANGELOG.md</code>, na pasta do projeto · Créditos e licenças: <a href="../CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a> · <a href="../LICENSE" target="_blank" rel="noopener">LICENSE</a></p>
+      <style>.card-b a{color:var(--accent)}</style>
+    </div></div>
+  </div>`;
+  $("#cExp").onclick = () => exportaCsv(S.leads, "base-completa");
+  desenhaBloqueados();
+  desenhaBackup();
+  desenhaHorario();
+  desenhaAgente();
+};
+// Chave do envio automático das respostas do agente. Primeiro contato e follow-up continuam com o seu clique.
+async function desenhaAgente(){
+  const box = $("#agBox"); if(!box) return;
+  let a; try{ a = await api("/api/agente"); }catch(err){ box.innerHTML = `<span class="muted">${esc(err.message)}</span>`; return; }
+  if(!$("#agBox")) return;
+  const pronto = a.conversas_teste >= a.meta_teste;
+  box.innerHTML = `
+    <p class="muted" style="margin:0 0 10px">O agente do BOOLE responde por você só nas conversas que ele começou (primeiro contato aprovado por você). Ligado, as respostas dele saem sozinhas, no horário de envio, até ${a.limite_dia} por dia e ${a.max_conversa} por conversa. Desligado, elas esperam em Aprovar envios. Se você responder pelo painel ou pelo celular, a conversa volta para você.</p>
+    <div class="row" style="margin-bottom:8px"><span class="dot ${a.ligado?"ok":"off"}"></span><b>${a.ligado?"Envio automático ligado":"Envio automático desligado"}</b></div>
+    ${!a.ligado&&a.motivo?`<div class="note err" style="margin-bottom:10px">${ic("flag")}<span>${esc(a.motivo)}${a.em?` (${fData(a.em)})`:""}</span></div>`:""}
+    <div class="hint" style="margin-bottom:10px">Teste: ${Math.min(a.conversas_teste,a.meta_teste)} de ${a.meta_teste} conversas com resposta do agente aprovada por você. Hoje: ${a.enviadas_hoje} de ${a.limite_dia} respostas do agente. Em conversa com o agente agora: ${a.em_conversa}.</div>
+    <button class="btn ${a.ligado?"danger":"pri"}" id="agChave" ${!a.ligado&&!pronto?"disabled":""}>${a.ligado?"Desligar o envio automático":"Ligar o envio automático"}</button>
+    ${!a.ligado&&!pronto?`<div class="xs muted" style="margin-top:6px">Libera depois das ${a.meta_teste} conversas de teste.</div>`:""}`;
+  $("#agChave").onclick = async () => {
+    try{ await api("/api/agente",{method:"PUT",body:{ligado:!a.ligado}}); toast(a.ligado?"Envio automático desligado":"Envio automático ligado"); }
+    catch(err){ toast(err.message); }
+    desenhaAgente();
+  };
+}
+// Dias e horas em que primeiro contato e follow-up saem sem confirmação extra. Respostas saem sempre.
+const DIAS_SEM = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+async function desenhaHorario(){
+  const box = $("#hrBox"); if(!box) return;
+  let e; try{ e = await api("/api/envio"); }catch(err){ box.innerHTML = `<span class="muted">${esc(err.message)}</span>`; return; }
+  if(!$("#hrBox")) return;
+  const h = e.horario, sel = new Set(h.dias);
+  box.innerHTML = `
+    <p class="muted" style="margin:0 0 12px">Fora desses dias e horas, o painel avisa e pede um clique a mais antes de enviar primeiro contato ou follow-up. Responder quem falou com você fica livre a qualquer hora.</p>
+    <div class="chips" id="hrDias" style="margin-bottom:12px">${DIAS_SEM.map((d,i)=>`<span class="chip ${sel.has(i)?"on":""}" data-d="${i}" role="checkbox" aria-checked="${sel.has(i)}" tabindex="0">${d}</span>`).join("")}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <label for="hrIni">Das</label><input class="in num" id="hrIni" type="number" min="0" max="23" value="${h.inicio}" style="width:76px">
+      <label for="hrFim">às</label><input class="in num" id="hrFim" type="number" min="1" max="24" value="${h.fim}" style="width:76px"><span>h</span>
+      <button class="btn pri" id="hrSalva" style="margin-left:auto">${ic("check")}Salvar</button>
+    </div>
+    <label for="hrFer" style="display:block;margin-top:14px">Feriados locais (municipais e estaduais)</label>
+    <input class="in" id="hrFer" style="width:100%" placeholder="Ex.: 08/09 (todo ano), 24/12/2026 (só esse dia)" value="${esc((h.feriados||[]).map(f => f.length===10 ? f.slice(8)+"/"+f.slice(5,7)+"/"+f.slice(0,4) : f.slice(3)+"/"+f.slice(0,2)).join(", "))}">
+    <div class="hint">Os feriados nacionais (Natal, Carnaval, Sexta-feira Santa, Corpus Christi…) já contam: neles o painel trata o dia como fora do horário e não conta no prazo do follow-up.${(e.proximos_feriados||[]).length?` Próximos: ${e.proximos_feriados.map(f => `${esc(f.nome)} em ${f.dia.slice(8)}/${f.dia.slice(5,7)}`).join(", ")}.`:""}</div>
+    <div class="hint" id="hrInfo">${e.fora_horario?`Agora: fora do horário.`:`Agora: dentro do horário.`}</div>`;
+  const alterna = c => { const i = +c.dataset.d; sel.has(i) ? sel.delete(i) : sel.add(i); c.classList.toggle("on"); c.setAttribute("aria-checked", sel.has(i)); };
+  $$("#hrDias .chip").forEach(c => { c.onclick = () => alterna(c); c.onkeydown = ev => { if(ev.key===" "||ev.key==="Enter"){ ev.preventDefault(); alterna(c); } }; });
+  $("#hrSalva").onclick = async () => {
+    try{ await api("/api/horario",{method:"PUT",body:{inicio:+$("#hrIni").value, fim:+$("#hrFim").value, dias:[...sel], feriados:$("#hrFer").value}});
+      toast("Horário de envio salvo"); desenhaHorario(); }
+    catch(err){ toast(err.message); }
+  };
+}
+async function desenhaBackup(){
+  const box = $("#bkBox"); if(!box) return;
+  let b; try{ b = await api("/api/backups"); }catch(err){ box.innerHTML = `<span class="muted">${esc(err.message)}</span>`; return; }
+  if(!$("#bkBox")) return;
+  const u = b.ultimo;
+  box.innerHTML = `
+    <div class="row" style="margin-bottom:10px"><span class="dot ${u && !b.erro?"ok":"off"}"></span><b>${u?`Último backup: ${fData(u.t)}`:"Nenhum backup ainda"}</b></div>
+    ${b.erro?`<div class="note err" style="margin-bottom:10px">${ic("flag")}<span><b>O último backup automático falhou.</b> ${esc(b.erro)}</span></div>`:""}
+    <p class="muted" style="margin:0 0 6px">Uma cópia de <code>painel/dados/</code> por dia, feita sozinha enquanto o painel está ligado. Ficam guardados os últimos ${b.manter} dias (${b.total} ${b.total===1?"backup":"backups"} agora${u?`, ${(u.tamanho/1024).toLocaleString("pt-BR",{maximumFractionDigits:0})} KB o mais recente`:""}).</p>
+    <p class="muted" style="margin:0 0 12px">Pasta: <code>${esc(b.pasta)}</code>. Para proteger contra perda do HD, aponte <code>PAINEL_BACKUP_DIR</code> no <code>.env</code> para outro disco ou pasta sincronizada.</p>
+    <button class="btn" id="bkAgora">${ic("down")}Fazer backup agora</button>`;
+  $("#bkAgora").onclick = async e => {
+    e.target.disabled = true;
+    try{ await api("/api/backups",{method:"POST"}); toast("Backup feito"); }catch(err){ toast(err.message); }
+    desenhaBackup();
+  };
+}
+async function desenhaBloqueados(){
+  const box = $("#bqLista"); if(!box) return;
+  let bs; try{ bs = await api("/api/bloqueados"); }catch(err){ box.innerHTML = `<span class="muted">${esc(err.message)}</span>`; return; }
+  if(!$("#bqLista")) return;
+  box.innerHTML = !bs.length ? `<p class="muted" style="margin:0">Nenhum número bloqueado. Quem pedir para não receber mensagens é bloqueado pela aba Mensagens ou pela ficha do lead.</p>` :
+    `<p class="muted" style="margin:0 0 10px">Estes números nunca recebem mensagens pela fila, mesmo que voltem numa busca ou sejam cadastrados à mão.</p>
+    ${bs.map(b=>`<div class="row" style="gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:flex-start">
+      <div style="flex:1;min-width:0"><b class="num">${esc(fTel(b.tel))}</b>${b.nome?` · ${esc(b.nome)}`:""}<div class="xs muted">${esc(b.motivo)} · ${fData(b.t)}</div></div>
+      <button class="btn sm" data-desbloq="${esc(b.chave)}">Desbloquear</button></div>`).join("")}`;
+  $$("[data-desbloq]").forEach(btn => btn.onclick = async () => {
+    if(!confirma("desbloq"+btn.dataset.desbloq, "Desbloquear este número? Ele volta a poder receber mensagens, mas o lead continua Descartado.")) return;
+    try{ await api(`/api/bloqueados/${btn.dataset.desbloq}`,{method:"DELETE"}); await carregaLeads(); toast("Número desbloqueado"); desenhaBloqueados(); }catch(err){ toast(err.message); }
+  });
+}
+
+// ═════════════ exportação ═════════════
+function exportaCsv(rows, nome){
+  if(!rows.length) return toast("Nada para exportar.");
+  const cols = [["Empresa","nome"],["Categoria","categoria"],["Telefone","telefone"],["Tipo de telefone","tel_tipo"],
+    ["WhatsApp",l=>l.whatsapp?fTel(l.whatsapp):""],["Link WhatsApp",l=>l.whatsapp?`https://wa.me/${l.whatsapp}`:""],
+    ["E-mail","email"],["Site","site"],["Instagram","instagram"],["Facebook","facebook"],["LinkedIn","linkedin"],
+    ["Endereço","endereco"],["Bairro","bairro"],["Cidade","cidade"],["UF","uf"],["CEP","cep"],
+    ["Nota",l=>l.nota?String(l.nota).replace(".",","):""],["Avaliações","avaliacoes"],["Google Maps","maps"],
+    ["Status",l=>NOME_ST[l.status]||l.status],["Anotações","obs"]];
+  const cel = v => { v=String(v??""); return /[;"\n\r]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+  // separador ; + BOM: abre certinho no Excel em português
+  const csv = "﻿" + [cols.map(c=>c[0]).join(";"), ...rows.map(l=>cols.map(([,k])=>cel(typeof k==="function"?k(l):l[k])).join(";"))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download = `prospecta_${nome}_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast(`${fN(rows.length)} leads exportados`);
+}
+
+// ═════════════ BOOLE: auditorias, agente, nichos e posts ═════════════
+const CLASSE_AG = {quente:["Quente","var(--mancha-txt)","var(--mancha-soft)"], morno:["Morno","var(--warn)","var(--warn-soft)"], frio:["Frio","var(--blue)","var(--blue-soft)"], coletando:["Conversando","var(--muted)","var(--line-2)"]};
+const pillCl = c => { const [n,cor,bg] = CLASSE_AG[c]||[c,"var(--muted)","var(--line-2)"]; return `<span class="pill" style="color:${cor};background:${bg}">${esc(n)}</span>`; };
+const fDiaBd = iso => String(iso).slice(0,10).split("-").reverse().slice(0,2).join("/");   // datas do banco, sem fuso
+const nomeLead = (l, reserva="Lead fora da base") => l ? `<a href="#" data-lead="${esc(l.id)}"><b>${esc(l.nome)}</b></a>` : `<b>${esc(reserva)}</b>`;
+const kpiB = (lab, n, sub, icn) => `<div class="card kpi"><div class="l">${ic(icn)}${lab}</div><div class="n num">${n}</div><div class="s">${sub}</div></div>`;
+// Cabeçalho + /api/boole + desenho. Um erro (banco parado) aparece na tela com o motivo e o botão de tentar de novo.
+async function telaBoole(v, titulo, sub, desenha, acts=""){
+  crumbs([["Inteligência"],[titulo]]);
+  $("#page").innerHTML = `<div class="ph fade"><div><h1>${titulo}</h1><p>${sub}</p></div>${acts?`<div class="acts">${acts}</div>`:""}</div><div id="bBox"><div class="card"><div class="empty">Carregando…</div></div></div>`;
+  let d, erro; try{ d = await api("/api/boole"); }catch(err){ erro = err; }
+  const box = $("#bBox"); if(rota().v!==v || !box) return;
+  if(erro){ box.innerHTML = `<div class="card"><div class="empty"><b>Não consegui carregar</b>${esc(erro.message)}<div style="margin-top:14px"><button class="btn" id="bDeNovo">${ic("refresh")}Tentar de novo</button></div></div></div>`;
+    $("#bDeNovo").onclick = () => VIEWS[v](); return; }
+  desenha(box, d);
+}
+
+const AUD = {q:"", f:"todas"};
+const AUD_F = {todas:["Todas",()=>true], abordar:["Ainda não abordadas",a=>a.lead&&a.lead.status==="novo"&&a.completa], andamento:["Em andamento",a=>a.lead&&!["novo","descartado"].includes(a.lead.status)],
+  incompletas:["Incompletas",a=>!a.completa], teste:["Sem lead",a=>!a.lead]};
+VIEWS.auditorias = () => telaBoole("auditorias", "Auditorias", "A nota de 0 a 10 que cada negócio recebeu e o que pesa contra ele. É o assunto do seu primeiro contato.", (box, d) => {
+  const A = d.auditorias;
+  if(!A.length){ box.innerHTML = `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("lupa")}</div><b>Nenhuma auditoria ainda</b>As auditorias são geradas de segunda a sexta, às 8h, para os leads com mais chance.</div></div>`; return; }
+  const media = A.reduce((s,a)=>s+a.nota,0)/A.length, max = Math.max(1,...d.problemas.map(p=>p[1])), prontas = A.filter(AUD_F.abordar[1]).length;
+  box.innerHTML = `<div class="grid g4 fade">
+      ${kpiB("Negócios auditados", fN(A.length), `${fN(d.semana.auditorias)} auditorias em 7 dias`, "lupa")}
+      ${kpiB("Nota média", fAud(media), "quanto menor, mais você tem a oferecer", "trend")}
+      ${kpiB("Ainda não abordados", fN(prontas), "com auditoria completa", "msg")}
+      ${kpiB("Pedidos na landing", fN(d.landing_total), `${fN(d.semana.landing)} em 7 dias`, "globe")}</div>
+    <div class="grid g-main fade" style="margin-top:16px;align-items:start">
+      <div class="card"><div class="tbar"><input class="in" type="search" id="audQ" placeholder="Filtrar por nome, cidade ou problema…" value="${esc(AUD.q)}" aria-label="Filtrar auditorias">
+        <div class="chips" id="audF">${Object.entries(AUD_F).map(([k,[n,f]])=>`<button type="button" class="chip ${AUD.f===k?"on":""}" data-f="${k}" aria-pressed="${AUD.f===k}">${n} <span class="num">${A.filter(f).length}</span></button>`).join("")}</div></div>
+        <div id="audL"></div></div>
+      <div class="card"><div class="card-h"><h3>O que mais aparece</h3></div><div class="card-b"><div class="hb hb1">${d.problemas.map(([n,q])=>`<div class="hb-r"><div><div class="lab"><span>${esc(n)}</span></div><div class="bar"><i style="width:${q/max*100}%"></i></div></div><div class="num sm" style="text-align:right">${fPct(q,A.length)}</div></div>`).join("")}</div>
+        <p class="hint" style="margin-top:14px">Parte dos negócios auditados com cada problema.</p></div></div></div>`;
+  const lista = () => {
+    const q = semAc(AUD.q), L = A.filter(AUD_F[AUD.f][1]).filter(a => !q || semAc([a.nome,a.lead&&a.lead.nome,a.cidade,a.lead&&a.lead.categoria,...a.problemas].join(" ")).includes(q));
+    $("#audL").innerHTML = L.length ? L.map(a=>`<div class="aud"><div class="aud-n num" style="color:${corAud(a.nota)}" title="Nota da auditoria, de 0 a 10">${fAud(a.nota)}</div>
+      <div class="aud-c"><div class="row" style="flex-wrap:wrap">${nomeLead(a.lead, a.nome||"Sem nome")}${a.lead?pillSt(a.lead.status):`<span class="pill nodot">Sem lead no CRM</span>`}${a.completa?"":`<span class="pill nodot" style="color:var(--warn);background:var(--warn-soft)" title="Alguma fonte não pôde ser verificada. Não vai para o lead.">Incompleta</span>`}</div>
+        <div class="muted sm">${esc(a.problemas.join(" · ")||"Nenhum problema apontado")}</div>
+        <div class="muted xs">${[a.lead&&a.lead.categoria, a.cidade||(a.lead&&a.lead.cidade), fRel(a.t)].filter(Boolean).map(esc).join(" · ")}</div></div>
+      ${a.link?`<a class="btn sm" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Ver auditoria</a>`:""}</div>`).join("")
+      : `<div class="empty"><b>Nada com esse filtro</b>Troque o filtro ou limpe a busca.</div>`; };
+  lista();
+  $("#audQ").oninput = e => { AUD.q = e.target.value; lista(); };
+  $$("#audF .chip").forEach(c => c.onclick = () => { AUD.f = c.dataset.f; $$("#audF .chip").forEach(x=>{ x.classList.toggle("on",x===c); x.setAttribute("aria-pressed",x===c); }); lista(); });
+});
+
+const COLETADO = {ramo:["Ramo",String], tem_site:["Tem site",v=>v===true?"sim":v===false?"não":String(v)], interesse:["Interesse",String], orcamento:["Orçamento",v=>typeof v==="number"?`R$ ${fN(v)}`:String(v)], prazo_dias:["Prazo",v=>`${v} dias`]};
+const ENVIO_AG = {pendente:["Esperando sua aprovação","var(--mancha-txt)"], enviado:["Enviada","var(--green)"], incerto:["Envio incerto","var(--warn)"], descartado:["Descartada","var(--muted)"], vencido:["Venceu","var(--muted)"]};
+VIEWS.agente = () => telaBoole("agente", "Agente", "Quem está conversando com o agente no WhatsApp, o que ele já descobriu e as reuniões que marcou.", async (box, d) => {
+  let ag = null; try{ ag = await api("/api/agente"); }catch{}
+  if(rota().v!=="agente" || !box.isConnected) return;
+  const agora = Date.now()/1000, prox = d.reunioes.filter(r=>r.estado==="confirmada"&&r.inicio>agora), C = d.conversas;
+  const pend = C.reduce((n,c)=>n+c.turnos.filter(t=>t.envio==="pendente").length,0);
+  box.innerHTML = `<div class="grid g4 fade">
+      ${kpiB("Agente", d.agente_ligado?"Ligado":"Desligado", ag?(ag.ligado?"respostas saem sozinhas":"você aprova cada resposta"):"modo de envio indisponível", "spark")}
+      ${kpiB("Em conversa agora", ag?fN(ag.em_conversa):"—", `${fN(C.length)} no total`, "msg")}
+      ${kpiB("Leads quentes", fN(C.filter(c=>c.classe==="quente").length), "classificados por regra, não pela IA", "trend")}
+      ${kpiB("Respostas hoje", ag?`${fN(ag.enviadas_hoje)} <span class="muted" style="font-size:16px">de ${fN(ag.limite_dia)}</span>`:"—", "limite diário do agente", "wa")}</div>
+    ${pend?`<a class="note pede" href="#/aprovar" style="margin-top:16px">${ic("check")}<span><b>${pend>1?`${pend} respostas do agente esperam`:"1 resposta do agente espera"} sua aprovação.</b> Abrir Aprovar envios</span></a>`:""}
+    <div class="grid g-main fade" style="margin-top:16px;align-items:start"><div style="display:grid;gap:16px">${C.length?C.map(c=>{
+      const col = Object.entries(COLETADO).filter(([k])=>k in c.coletado).map(([k,[n,f]])=>`<span class="pill nodot">${n}: ${esc(f(c.coletado[k]))}</span>`).join("");
+      return `<div class="card"><div class="card-b"><div class="row" style="flex-wrap:wrap">${nomeLead(c.lead)}${pillCl(c.classe)}${c.lead?pillSt(c.lead.status):""}<span class="muted xs" style="margin-left:auto">${fRel(c.t)}</span></div>
+        <div class="muted sm" style="margin-top:4px">${c.lead&&c.lead.conversa_com==="boole"?"O agente responde este lead.":c.fim?"O agente encerrou a conversa. Quem responde é você.":"Quem responde é você."}${c.motivo?` ${esc(c.motivo)}`:""}</div>
+        ${col?`<div class="chips" style="margin-top:10px">${col}</div>`:""}
+        ${c.turnos.length?`<details class="conv"><summary>Ver a conversa (${c.turnos.length} ${c.turnos.length>1?"trocas":"troca"})</summary><div class="falas">${c.turnos.map(t=>{ const e=ENVIO_AG[t.envio];
+          return `${t.lead?`<div class="fala"><small>Lead · ${fData(t.t)}</small>${esc(t.lead)}</div>`:""}${t.agente?`<div class="fala nossa"><small>Agente${e?` · <span style="color:${e[1]}">${e[0]}</span>`:""}</small>${esc(t.agente)}</div>`:""}${t.erro?`<div class="xs" style="color:var(--err)">Falha: ${esc(t.erro)}</div>`:""}`; }).join("")}</div></details>`:""}</div></div>`; }).join("")
+      :`<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("spark")}</div><b>Nenhuma conversa ainda</b>O agente entra quando um lead responde a um primeiro contato preparado pelo BOOLE.</div></div>`}</div>
+    <div style="display:grid;gap:16px"><div class="card"><div class="card-h"><h3>Próximas reuniões</h3></div><div class="card-b">${prox.length?prox.map(r=>`<div class="linha"><div>${nomeLead(r.lead)}<div class="muted sm">${fData(r.inicio)}</div></div>${r.google?`<span class="pill nodot">Google Agenda</span>`:""}</div>`).join(""):`<span class="muted sm">Nenhuma reunião marcada pelo agente.</span>`}</div></div>
+      <div class="card"><div class="card-h"><h3>Envio automático</h3></div><div class="card-b sm"><span class="muted">${!ag?"Não consegui ler o estado agora.":ag.ligado?"Ligado. O agente responde sozinho as conversas que já começaram, dentro dos limites.":ag.conversas_teste>=ag.meta_teste?"Desligado. Você já pode ligar.":`Desligado. Libera depois de ${ag.meta_teste} conversas aprovadas por você; foram ${ag.conversas_teste}.`}</span>
+        <div style="margin-top:12px"><a class="btn sm" href="#/config">${ic("gear")}Abrir Configurações</a></div></div></div></div></div>`;
+});
+
+VIEWS.nichos = () => telaBoole("nichos", "Nichos", "Onde sua abordagem funciona melhor, pelas últimas 8 semanas. Recalculado toda segunda, às 8h.", (box, d) => {
+  const R = d.ranking;
+  if(!R.length){ box.innerHTML = `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("barras")}</div><b>Ainda não há ranking</b>Ele aparece na primeira segunda-feira depois de você abordar algum lead.</div></div>`; return; }
+  const foco = R.find(r=>r.nicho===d.foco), taxa = r => r.abordados ? r.responderam/r.abordados : 0, max = Math.max(...R.filter(r=>!r.pequena).map(taxa), .01);
+  const horas = h => h==null ? "—" : h<48 ? `${Math.round(h)} h` : `${Math.round(h/24)} dias`;
+  box.innerHTML = `${foco?`<div class="card fade" style="margin-bottom:16px"><div class="card-b foco"><div><div class="muted sm">Foco da semana de ${fDiaBd(foco.semana)}</div><h2>${esc(foco.nicho)}</h2>
+      <p>${fN(foco.responderam)} de ${fN(foco.abordados)} responderam (${fPct(foco.responderam,foco.abordados)}), ${fN(foco.quentes_reuniao)} ${foco.quentes_reuniao===1?"virou quente ou reunião":"viraram quentes ou reuniões"}.</p></div>
+      <button class="btn pri" id="nBusca">${ic("search")}Buscar mais ${esc(foco.nicho)}</button></div></div>`
+    :`<div class="note info" style="margin-bottom:16px">${ic("flag")}<span>Nenhum nicho chegou a 10 abordados. Ainda não dá para recomendar um foco.</span></div>`}
+    <div class="card fade"><div class="twrap"><table class="t est"><thead><tr><th>#</th><th>Nicho</th><th class="dir">Abordados</th><th>Responderam</th><th class="dir">Quentes ou reunião</th><th class="dir">Fechados</th><th class="dir">Resposta em</th><th class="dir">Nota</th></tr></thead><tbody>
+    ${R.map(r=>`<tr class="${r.pequena?"fraco":""}"><td class="num">${r.pequena?"–":r.posicao}</td><td style="min-width:170px"><b>${esc(r.nicho)}</b>${r.pequena?`<div class="xs muted">amostra pequena</div>`:""}</td><td class="num dir">${fN(r.abordados)}</td>
+      <td><div class="row"><div class="bar" style="width:110px"><i style="width:${r.pequena?0:taxa(r)/max*100}%"></i></div><span class="num">${fN(r.responderam)} <span class="muted xs">${r.pequena?"":fPct(r.responderam,r.abordados)}</span></span></div></td>
+      <td class="num dir">${fN(r.quentes_reuniao)}</td><td class="num dir">${fN(r.fechados)}</td><td class="num dir">${horas(r.horas_resposta)}</td><td class="num dir"><b>${fAud(r.nota)}</b></td></tr>`).join("")}</tbody></table></div>
+      <div class="card-b hint">A nota soma respostas, conversas quentes, reuniões e fechamentos, e desconta quem tem poucos abordados. É só uma sugestão: as buscas e a abordagem não mudam sozinhas.</div></div>`;
+  if(foco) $("#nBusca").onclick = () => { ls.set("nb_nichos", foco.nicho.toLowerCase()); location.hash = "#/nova"; };
+});
+
+const FOCO_POST = {geral:"panorama geral", avaliacoes:"avaliações", site:"site", instagram:"Instagram"};
+VIEWS.posts = () => telaBoole("posts", "Posts", "Rascunhos prontos toda segunda, com os números das suas auditorias. Você revisa e publica.", (box, d) => {
+  const P = d.posts;
+  if(!P.length){ box.innerHTML = `<div class="card"><div class="empty" style="padding:60px 20px"><div class="ic">${ic("mega")}</div><b>Nenhum rascunho ainda</b>O próximo sai na segunda, às 8h30, se houver pelo menos 5 auditorias completas no nicho.</div></div>`; return; }
+  const sem = [...new Set(P.map(p=>p.semana))];
+  const post = p => { const i = P.indexOf(p); return `<div class="card"><div class="card-b post"><div class="arte"><b>${esc(p.card.titulo)}</b>${(p.card.numeros||[]).map(n=>`<div><strong>${esc(n.valor)}</strong><span>${esc(n.texto)}</span></div>`).join("")}<small>ASTRO</small></div>
+      <div style="min-width:0"><div class="row" style="flex-wrap:wrap"><h3>${esc(p.nicho)}</h3><span class="pill nodot">Foco: ${esc(FOCO_POST[p.foco]||p.foco)}</span></div>
+      ${(p.numeros_fora||[]).length?`<div class="note err" style="margin-top:10px">${ic("flag")}<span>Confira antes de publicar. Estes números não vieram das auditorias: ${esc(p.numeros_fora.join(", "))}</span></div>`:""}
+      ${[["instagram","Instagram e Facebook"],["linkedin","LinkedIn"]].map(([k,n])=>`<div class="texto"><div class="row"><b class="sm">${n}</b><button class="btn sm" style="margin-left:auto" data-copia="${i}:${k}" aria-label="Copiar texto para ${n}">${ic("copy")}Copiar</button></div><p>${esc(p[k])}</p></div>`).join("")}</div></div></div>`; };
+  box.innerHTML = `<div class="note info fade" style="margin-bottom:16px">${ic("globe")}<span>${d.landing_posts?`${fN(d.landing_posts)} ${d.landing_posts>1?"pedidos":"pedido"} de auditoria na landing ${d.landing_posts>1?"vieram":"veio"} de posts.`:"Nenhum pedido na landing veio de posts até agora."} O link de cada texto já conta de onde a pessoa veio.</span></div>`
+    + sem.map(s=>`<h2 class="sem">${s===sem[0]?"Mais recente, semana":"Semana"} de ${fDiaBd(s)}</h2><div style="display:grid;gap:16px">${P.filter(p=>p.semana===s).map(post).join("")}</div>`).join("");
+  $$("[data-copia]", box).forEach(b => b.onclick = async () => { const [i,k] = b.dataset.copia.split(":"); try{ await navigator.clipboard.writeText(P[+i][k]); toast("Texto copiado"); }catch{ toast("Não consegui copiar. Selecione o texto e copie."); } });
+});
+
+async function copiaWhats(rows){
+  const nums=[...new Set(rows.filter(l=>l.whatsapp && !l.bloqueado).map(l=>l.whatsapp))];   // bloqueados nunca saem
+  try{ await navigator.clipboard.writeText(nums.join("\n")); toast(`${fN(nums.length)} números copiados`); }catch{ toast("Não consegui copiar"); }
+}
+
+// ═════════════ status + atualização automática ═════════════
+async function status(){
+  try{ const s=await api("/api/status");
+    $("#dot").className="dot "+(s.motor?"ok":"off");
+    $("#motorTxt").textContent = s.motor?"Motor ligado":"Motor desligado";
+    if(s.versao){ S.versao = s.versao; $("#versao").textContent = `JUPITER v${s.versao}`; }
+    $("#motorSub").textContent = s.motor?"Roda 100% no seu computador":"Abra o Docker Desktop";
+  }catch{ $("#dot").className="dot off"; $("#motorTxt").textContent="Painel desconectado"; $("#motorSub").textContent="Reabra o Prospeccao.command"; }
+}
+async function tick(){
+  if(document.hidden) return;
+  const concluiu = await carregaBuscas();
+  if(concluiu){ await carregaLeads(); toast("Busca concluída! Leads novos na base."); }
+  renderNav();
+  if(leadAberto) return; // não mexe na tela com a ficha aberta
+  const {v, arg} = rota();
+  const ativa = S.buscas.some(b=>b.estado==="rodando"||b.estado==="na_fila");
+  if(v==="buscas" && (ativa || concluiu)) VIEWS.buscas(arg);
+  else if(v==="inicio" && (ativa || concluiu)) VIEWS.inicio();
+  else if(concluiu && (v==="leads" || v==="funil")) render();
+}
+(async () => {
+  await Promise.all([carregaBuscas(), carregaLeads(), status(), carregaRasc(), carregaResp(), api("/api/config").then(c=>S.config=c).catch(()=>{})]);
+  render();
+  setInterval(tick, 3000);
+  setInterval(status, 15000);
+  setInterval(async () => { await carregaResp(); if(!document.hidden) await carregaRasc(); renderNav(); }, 15000);
+})();
+</script>
+</body>
+</html>

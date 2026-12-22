@@ -1,0 +1,105 @@
+name: boole
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: boole-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  n8n:
+    image: n8nio/n8n:3.6.5
+    container_name: boole-n8n
+    restart: unless-stopped
+    # gmaps: rede do gmaps-scraper (outro projeto), só para a landing ler o Maps (autorizado pelo dono em 2026-12-17)
+    networks: [default, gmaps]
+    mem_limit: 768m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_HOST: ${N8N_HOST}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-https}
+      WEBHOOK_URL: ${N8N_WEBHOOK_URL}
+      N8N_PROXY_HOPS: 1
+      N8N_SECURE_COOKIE: "true"
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-America/Sao_Paulo}
+      TZ: ${GENERIC_TIMEZONE:-America/Sao_Paulo}
+      CRM_URL: ${CRM_URL:-http://172.30.0.1:8090}
+      WHATSAPP_CONTATO_PLACEHOLDER: ${WHATSAPP_CONTATO_PLACEHOLDER:-5500000000000}
+      N8N_PUBLIC_URL: ${N8N_WEBHOOK_URL}
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  # Evolution API do BOOLE adiada para o Passo 4.
+  # Motivo: RAM apertada (7,6 GiB) e WhatsApp fora do escopo do Passo 0.
+  # A instância existente aragon-evolution-api (porta 8081) não é tocada.
+  #
+  # evolution:
+  #   image: evoapicloud/evolution-api:v2.3.8
+  #   container_name: boole-evolution-api
+  #   restart: unless-stopped
+  #   mem_limit: 512m
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   ports:
+  #     - "127.0.0.1:${EVOLUTION_PORT:-8082}:8080"
+  #   environment:
+  #     SERVER_PORT: 8080
+  #     SERVER_URL: ${EVOLUTION_SERVER_URL:-http://localhost:8082}
+  #     AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
+  #     DATABASE_ENABLED: "true"
+  #     DATABASE_PROVIDER: postgresql
+  #     DATABASE_CONNECTION_URI: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/evolution?schema=public
+  #     DATABASE_SAVE_DATA_INSTANCE: "true"
+  #     DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+  #     DATABASE_SAVE_MESSAGE_UPDATE: "true"
+  #     DATABASE_SAVE_DATA_CONTACTS: "true"
+  #     DATABASE_SAVE_DATA_CHATS: "true"
+  #     CACHE_REDIS_ENABLED: "false"
+  #     CACHE_LOCAL_ENABLED: "true"
+  #     DEL_INSTANCE: "false"
+  #     TZ: ${GENERIC_TIMEZONE:-America/Sao_Paulo}
+  #   volumes:
+  #     - evolution_instances:/evolution/instances
+
+volumes:
+  postgres_data:
+  n8n_data:
+  # evolution_instances:
+
+networks:
+  default:
+    name: boole_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+  gmaps:
+    external: true
+    name: google-maps-claude-kit-sales_default

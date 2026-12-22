@@ -1,0 +1,3 @@
+#!/bin/sh
+# Trava contra dado pessoal: confere o que está entrando no commit. Detalhes em scripts/verificar_privacidade.py.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/verificar_privacidade.py" --staged

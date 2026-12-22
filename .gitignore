@@ -1,0 +1,35 @@
+# Secrets
+.env
+
+# Scrape outputs (may contain personal data — never commit)
+*.csv
+results-*.json
+out/
+output/
+gmaps-output/
+data/
+
+# Python build cruft
+__pycache__/
+*.pyc
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Painel: buscas e leads salvos localmente (dados pessoais — nunca commitar)
+painel/dados/
+painel/backups/
+
+# Sessões e chaves locais do WhatsApp
+.evolution/
+evolution_instances/
+*.session
+
+# Anotações locais de trabalho (não publicar)
+arquivo/
+handoff.md
+instrucoes.md
+
+# Lista local de valores privados da trava de privacidade (.githooks/)
+.githooks/privados.local

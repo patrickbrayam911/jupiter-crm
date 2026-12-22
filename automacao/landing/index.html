@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Análise grátis da presença do seu negócio no Google · ASTRO</title>
+<meta name="description" content="Descubra em poucos minutos o que faz clientes escolherem o concorrente no Google. Análise gratuita do seu perfil, site e Instagram, feita pela ASTRO, de Curitiba.">
+<meta name="theme-color" content="#15110e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://sua-landing.pages.dev/">
+<meta property="og:title" content="Análise grátis da presença do seu negócio no Google">
+<meta property="og:description" content="Veja em poucos minutos o que pesa contra você quando um cliente te procura no Google.">
+<meta property="og:image" content="https://sua-landing.pages.dev/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='30'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Cpath fill='%23f3dfbd' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23c98a52' d='M0 12q32 9 64 2v8q-32-6-64 0z'/%3E%3Cpath fill='%239c5530' d='M0 34q32 8 64 2v11q-32 6-64 0z'/%3E%3Cellipse cx='43' cy='41' rx='10' ry='6' fill='%23d8472b'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fontes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; src: url(fontes/bricolage-grotesque.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
+  @font-face { font-family: "Instrument Sans"; src: url(fontes/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  :root {
+    --noite: #15110e; --creme: #f3dfbd; --papel: #fff8ec; --ocre: #e6a565; --ferrugem: #8f5233; --mancha: #c43d23; --mancha-escura: #a8341d;
+    --tinta: #2a1a10; --texto: #54402f; --suave: #755f4b; --linha: #e0c9a4;
+    --claro: #f7eddd; --claro-2: #d3c3ae; --ok: #2f7a3d; --erro: #a62b17; --raio: 16px;
+    --titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 17px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--claro); background: var(--noite); }
+  h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; }
+  .pagina { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  :focus-visible { outline: 3px solid var(--ocre); outline-offset: 3px; }
+
+  .ceu { position: relative; overflow: hidden; overflow: clip; isolation: isolate; }   /* clip: com hidden, o scrollIntoView rola esta área por dentro */
+  .planeta { position: absolute; z-index: -1; width: 980px; height: 980px; left: calc(50% + 40px); top: 40px; }
+  header.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .logo { font: 800 22px/1 var(--titulo); letter-spacing: .04em; color: var(--claro); text-decoration: none; }
+  .topo a.zap { font-size: 15px; font-weight: 600; color: var(--claro); text-decoration: none; padding: 10px 16px; border: 1px solid rgba(247,237,221,.35); border-radius: 10px; background: var(--noite); white-space: nowrap; }
+  .hero { display: grid; gap: 36px; padding: 28px 0 90px; align-items: start; }
+  h1 { font-size: clamp(34px, 5.2vw, 58px); line-height: 1.04; font-weight: 700; margin: 0 0 20px; letter-spacing: -.025em; }
+  .sub { font-size: 19px; margin: 0; max-width: 27em; color: var(--claro-2); }
+  @media (min-width: 940px) { .hero { grid-template-columns: 1.08fr .92fr; gap: 64px; padding: 56px 0 130px; } .hero > div:first-child { padding-top: 28px; } }
+
+  .cartao { background: var(--papel); color: var(--texto); border-radius: 20px; padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,.45); scroll-margin-top: 16px; }
+  @media (max-width: 939px) { .cartao { position: relative; } .planeta { left: auto; right: -350px; top: 40px; width: 720px; height: 720px; } }
+  .cartao h2 { margin: 0 0 4px; font-size: 25px; line-height: 1.2; color: var(--tinta); }
+  .cartao .dica { margin: 0 0 18px; color: var(--suave); font-size: 15px; }
+  label { display: block; font-weight: 600; font-size: 15px; color: var(--tinta); margin: 14px 0 6px; }
+  label small { font-weight: 400; color: var(--suave); }
+  input[type=text], input[type=tel], input[type=url] {
+    width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #b99f7c; border-radius: 10px; background: #fff; color: var(--tinta);
+  }
+  input::placeholder { color: #8a7763; }
+  .cartao input:focus-visible { outline: 3px solid rgba(196,61,35,.3); outline-offset: 0; border-color: var(--mancha); }
+  input[aria-invalid] { border-color: var(--erro); }
+  .duas { display: grid; gap: 0 12px; }
+  @media (min-width: 480px) { .duas { grid-template-columns: 1fr 1fr; } }
+  .aceite { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--texto); margin-top: 18px; cursor: pointer; }
+  .aceite input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--mancha); }
+  .robo { margin-top: 16px; min-height: 65px; }
+  button.enviar, a.botao {
+    font: 700 18px/1.2 "Instrument Sans", system-ui, sans-serif; color: #fff; background: var(--mancha); border: 0; border-radius: 12px; padding: 16px 20px;
+    cursor: pointer; touch-action: manipulation; text-decoration: none; transition: background-color .15s ease, transform .1s ease;
+  }
+  button.enviar { width: 100%; margin-top: 14px; }
+  a.botao { display: inline-block; margin-top: 14px; }
+  @media (hover: hover) { button.enviar:hover, a.botao:hover { background: var(--mancha-escura); } }
+  button.enviar:active, a.botao:active { transform: scale(.98); }
+  button.enviar:disabled { opacity: .6; cursor: default; transform: none; }
+  button.outro { display: block; margin: 14px auto 0; padding: 10px 14px; font: inherit; font-size: 15px; color: var(--suave); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .aviso { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--erro); }
+  .aviso:empty { display: none; }
+  .privado { text-wrap: balance; margin: 12px 0 0; font-size: 13px; color: var(--suave); text-align: center; }
+
+  .progresso { text-align: center; padding: 12px 0 4px; }
+  .progresso h2 { overflow-wrap: anywhere; }
+  .barra { height: 10px; background: #ead6b4; border-radius: 99px; overflow: hidden; margin: 20px 0 16px; }
+  .barra i { display: block; height: 100%; width: 4%; background: var(--mancha); border-radius: 99px; transition: width .8s ease; }
+  .etapas { list-style: none; padding: 0; margin: 0; text-align: left; display: grid; gap: 10px; font-size: 16px; }
+  .etapas li { color: var(--suave); padding-left: 28px; position: relative; }
+  .etapas li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid #b99f7c; }
+  .etapas li.feita { color: var(--ok); }
+  .etapas li.feita::before { background: var(--ok); border-color: var(--ok); }
+  .etapas li.atual { color: var(--tinta); font-weight: 600; }
+  .etapas li.atual::before { border-color: var(--mancha); background: var(--mancha); }
+
+  .onda { display: block; width: 100%; height: clamp(28px, 5vw, 70px); }
+  .ceu .onda { position: absolute; bottom: -1px; left: 0; }
+  .faixa { background: var(--creme); color: var(--texto); padding: 48px 0 40px; }
+  .faixa h2, .fim h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 14px; }
+  .faixa h2, .faixa h3 { color: var(--tinta); }
+  .mostra { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 860px) { .mostra { grid-template-columns: 1fr 1fr; gap: 72px; } }
+  .itens { margin: 26px 0 0; }
+  .itens div { padding: 14px 0; border-top: 1px solid #cfae7f; }
+  .itens dt { font-weight: 700; color: var(--tinta); }
+  .itens dd { margin: 2px 0 0; }
+  .exemplo { margin: 0; background: var(--papel); border-radius: 20px; padding: 26px; box-shadow: 0 18px 40px rgba(95,55,25,.2); }
+  .exemplo figcaption { font-size: 14px; color: var(--suave); margin-bottom: 14px; }
+  .nota { display: flex; align-items: center; gap: 18px; padding-bottom: 18px; }
+  .nota b { font: 800 68px/.9 var(--titulo); letter-spacing: -.04em; color: var(--mancha); }
+  .nota span { line-height: 1.35; }
+  .nota strong { display: block; color: var(--tinta); font-size: 18px; }
+  .exemplo ol { list-style: none; margin: 0; padding: 0; }
+  .exemplo li { padding: 12px 0; border-top: 1px solid var(--linha); font-size: 16px; }
+  .exemplo li b { display: block; color: var(--tinta); }
+
+  .fundo-ferrugem { background: var(--creme); }
+  .como { background: var(--ferrugem); color: #fbeedb; padding: 40px 0 56px; }
+  .como h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 26px; }
+  .passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 26px; counter-reset: passo; }
+  @media (min-width: 760px) { .passos { grid-template-columns: repeat(3, 1fr); gap: 40px; } }
+  .passos li::before { counter-increment: passo; content: counter(passo); font: 800 44px/1 var(--titulo); color: var(--creme); }
+  .passos h3 { margin: 6px 0 4px; font-size: 21px; }
+  .passos p { margin: 0; }
+  .fundo-noite { background: var(--ferrugem); }
+  .fim { padding: 40px 0 56px; }
+  .fim p { max-width: 38em; margin: 0 0 10px; font-size: 19px; color: var(--claro-2); }
+  footer { padding: 24px 0 calc(36px + env(safe-area-inset-bottom)); color: #a8967f; font-size: 14px; border-top: 1px solid #3b3028; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="ceu">
+  <div class="pagina">
+    <header class="topo">
+      <a class="logo" href="#">ASTRO</a>
+      <a class="zap" data-zap href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+    </header>
+    <main class="hero">
+      <div>
+        <h1>Descubra por que clientes escolhem o concorrente quando procuram você no Google</h1>
+        <p class="sub">Analisamos de graça o seu perfil no Google, o seu site e o seu Instagram. Você recebe uma nota, o que mais pesa contra você e o que corrigir primeiro.</p>
+      </div>
+
+      <div class="cartao" id="cartao">
+      <svg class="planeta" viewBox="0 0 1000 1000" aria-hidden="true"><defs><clipPath id="disco"><circle cx="500" cy="500" r="498"/></clipPath><radialGradient id="noite" cx=".3" cy=".24" r=".86"><stop offset=".3" stop-color="#15110e" stop-opacity="0"/><stop offset="1" stop-color="#15110e" stop-opacity=".94"/></radialGradient></defs><g clip-path="url(#disco)"><path fill="#e9cfa6" d="M0 0h1000v1000H0z"/><path fill="#b98052" d="M0 96q250 52 500 12t500 10v92q-260-40-510 6T0 214z"/><path fill="#dcae78" d="M0 268q260-34 510 4t490-12v44q-250 38-500 2T0 322z"/><path fill="#8f5233" d="M0 378q230 58 480 16t520 12v140q-280 52-520 4T0 540z"/><path fill="#a9653f" d="M0 428q250 42 500 6t500 14v26q-250 30-500 0T0 464z"/><path fill="#7a4429" d="M0 500q200 26 420 6t580 10v14q-280 34-520 2T0 526z"/><path fill="#cf9a64" d="M0 620q280 42 520 10t480 0v66q-250 36-500 6T0 690z"/><path fill="#b57a4b" d="M0 655q260 26 510 4t490 6v14q-250 20-500 2T0 676z"/><path fill="#a06a45" d="M0 770q260 46 500 10t500 6v80q-250 32-500 2T0 850z"/><path fill="#c08a5b" d="M0 905q260 30 500 6t500 4v85H0z"/><ellipse cx="330" cy="545" rx="150" ry="80" fill="#ecd3ab"/><ellipse cx="330" cy="545" rx="120" ry="60" fill="#d8472b"/><ellipse cx="330" cy="545" rx="78" ry="35" fill="#e4694a"/><ellipse cx="330" cy="545" rx="36" ry="13" fill="#ee8a6a"/><path fill="url(#noite)" d="M0 0h1000v1000H0z"/></g></svg>
+      <form id="form" novalidate>
+        <h2>Receba sua análise grátis</h2>
+        <p class="dica">Leva 30 segundos para preencher.</p>
+        <label for="nome">Nome do negócio</label>
+        <input id="nome" name="nome" type="text" autocomplete="organization" placeholder="Como aparece no Google" required maxlength="120">
+        <div class="duas">
+          <div>
+            <label for="cidade">Cidade</label>
+            <input id="cidade" name="cidade" type="text" autocomplete="address-level2" placeholder="Ex.: Curitiba" required maxlength="80">
+          </div>
+          <div>
+            <label for="whatsapp">WhatsApp</label>
+            <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-0000" required maxlength="20">
+          </div>
+        </div>
+        <div class="duas">
+          <div>
+            <label for="ramo">Ramo <small>(opcional)</small></label>
+            <input id="ramo" name="ramo" type="text" placeholder="Ex.: Clínica, Advocacia" maxlength="80">
+          </div>
+          <div>
+            <label for="site">Site <small>(opcional)</small></label>
+            <input id="site" name="site" type="url" inputmode="url" autocapitalize="off" placeholder="seusite.com.br" maxlength="200">
+          </div>
+        </div>
+        <label for="instagram">Instagram <small>(opcional)</small></label>
+        <input id="instagram" name="instagram" type="text" autocapitalize="off" placeholder="@seunegocio" maxlength="120">
+        <label class="aceite"><input id="consentimento" type="checkbox"> Autorizo a ASTRO a analisar dados públicos do meu negócio e a me contatar pelo WhatsApp sobre o resultado.</label>
+        <div class="robo cf-turnstile" data-sitekey="1x00000000000000000000AA" data-language="pt-br" data-theme="light"></div>
+        <button class="enviar" type="submit">Gerar minha análise grátis</button>
+        <p class="aviso" id="aviso" role="alert"></p>
+        <p class="privado">Seus dados são usados só para gerar a análise e falar com você sobre ela.</p>
+      </form>
+
+      <div id="progresso" class="progresso" hidden>
+        <h2>Analisando <span id="pnome"></span>…</h2>
+        <div class="barra"><i id="barra"></i></div>
+        <ul class="etapas" id="etapas">
+          <li>Procurando o seu negócio no Google Maps</li>
+          <li>Conferindo nota, avaliações e contato</li>
+          <li>Testando o site no celular</li>
+          <li>Escrevendo a análise</li>
+        </ul>
+        <p class="dica" style="margin-top:16px">Pode levar de 1 a 3 minutos. Não feche esta página.</p>
+      </div>
+
+      <div id="pronto" class="progresso pronto" hidden>
+        <h2>Sua análise está pronta</h2>
+        <p>Também vamos te mandar o link pelo WhatsApp.</p>
+        <a class="botao" id="link" href="#" target="_blank" rel="noopener">Ver minha análise</a>
+        <button type="button" class="outro" data-outro>Analisar outro negócio</button>
+      </div>
+
+      <div id="falhou" class="progresso" hidden>
+        <h2>Não conseguimos terminar agora</h2>
+        <p>Recebemos o seu pedido e vamos te chamar no WhatsApp com a análise.</p>
+        <a class="botao" data-zap href="#" target="_blank" rel="noopener">Falar no WhatsApp agora</a>
+        <button type="button" class="outro" data-outro>Analisar outro negócio</button>
+      </div>
+      </div>
+    </main>
+  </div>
+  <svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#f3dfbd" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg>
+</div>
+
+<section class="faixa">
+  <div class="pagina mostra">
+    <div>
+      <h2>Você vê o que o seu cliente vê</h2>
+      <p style="margin:0">Quem procura um negócio decide em poucos segundos. A análise confere o que essa pessoa encontra.</p>
+      <dl class="itens">
+        <div><dt>Avaliações no Google</dt><dd>Quantas você tem e se a nota está afastando clientes.</dd></div>
+        <div><dt>Site</dt><dd>Se existe, se abre, se tem cadeado de segurança e se é rápido no celular.</dd></div>
+        <div><dt>Contato fácil</dt><dd>Se o cliente encontra o seu WhatsApp sem procurar.</dd></div>
+        <div><dt>Instagram</dt><dd>Se ele aparece para quem te encontra no Google.</dd></div>
+      </dl>
+    </div>
+    <figure class="exemplo">
+      <figcaption>Exemplo de análise, com um negócio fictício</figcaption>
+      <div class="nota"><b>4,2</b><span><strong>Clínica Exemplo</strong>nota de 0 a 10</span></div>
+      <ol>
+        <li><b>Sem site próprio</b>Quem pesquisa não acha serviços nem horários.</li>
+        <li><b>Só 6 avaliações no Google</b>Concorrentes com mais avaliações passam mais confiança.</li>
+        <li><b>Instagram fora do perfil do Google</b>O cliente não vê o seu trabalho antes de chamar.</li>
+      </ol>
+    </figure>
+  </div>
+</section>
+
+<div class="fundo-ferrugem"><svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f5233" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg></div>
+<section class="como">
+  <div class="pagina">
+    <h2>Como funciona</h2>
+    <ol class="passos">
+      <li><h3>Você preenche</h3><p>Nome do negócio, cidade e WhatsApp. Site e Instagram ajudam, mas são opcionais.</p></li>
+      <li><h3>Nós analisamos</h3><p>O perfil no Google Maps, o site no celular e os seus contatos. Leva de 1 a 3 minutos.</p></li>
+      <li><h3>Você recebe</h3><p>A nota e os pontos que mais pesam, com o que fazer em cada um, em linguagem simples.</p></li>
+    </ol>
+  </div>
+</section>
+
+<div class="fundo-noite"><svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#15110e" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg></div>
+<section class="fim">
+  <div class="pagina">
+    <h2>Quem faz</h2>
+    <p>Sou o Patrick, da ASTRO, aqui de Curitiba. Crio sites e automações para negócios locais. A análise é gratuita porque é a melhor forma de mostrar, com dados do seu negócio, onde dá para melhorar.</p>
+    <a class="botao" href="#cartao">Gerar minha análise grátis</a>
+  </div>
+</section>
+
+<div class="pagina"><footer>ASTRO · Curitiba, PR · Os dados informados são usados só para gerar a análise e para contato sobre ela, conforme a LGPD. Para pedir a exclusão, fale com a gente pelo WhatsApp.</footer></div>
+
+<script>
+(() => {
+  const API = 'https://seu-servidor.example.ts.net:8443/webhook';
+  const ZAP = '{{WHATSAPP}}';   // preenchido por infra/publicar-landing.sh
+  const zapLink = 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent('Oi, Patrick! Vim pela página da análise grátis.');
+  document.querySelectorAll('[data-zap]').forEach(a => a.href = zapLink);
+
+  const $ = id => document.getElementById(id);
+  const form = $('form'), aviso = $('aviso'), botao = form.querySelector('button');
+
+  $('whatsapp').addEventListener('input', e => {
+    // O preenchimento automático do celular manda +55 na frente: tira antes de limitar o tamanho.
+    let d = e.target.value.replace(/\D/g, '').replace(/^0+/, '');
+    if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+    d = d.slice(0, 11);
+    e.target.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+  });
+
+  function mostrar(qual) {
+    ['form', 'progresso', 'pronto', 'falhou'].forEach(id => $(id).hidden = id !== qual);
+    $('cartao').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function avancar(seg) {
+    const total = 90, p = Math.min(95, 4 + (seg / total) * 91);
+    $('barra').style.width = p + '%';
+    const lis = [...$('etapas').children], atual = Math.min(lis.length - 1, Math.floor(seg / 22));
+    lis.forEach((li, i) => li.className = i < atual ? 'feita' : i === atual ? 'atual' : '');
+  }
+
+  // Guarda o pedido no aparelho: se a página recarregar ou for fechada, o link volta.
+  const guardado = {
+    ler() { try { const g = JSON.parse(localStorage.getItem('pedido')); return g && Date.now() - g.em < 864e5 ? g : null; } catch (e) { return null; } },
+    gravar(g) { try { localStorage.setItem('pedido', JSON.stringify(g)); } catch (e) {} },
+    apagar() { try { localStorage.removeItem('pedido'); } catch (e) {} },
+  };
+
+  async function acompanhar(pedido, inicio = Date.now()) {
+    const relogio = setInterval(() => avancar((Date.now() - inicio) / 1000), 1000);
+    try {
+      // Conta consultas, não minutos: o celular pausa a página quando a pessoa troca de app.
+      for (let i = 0; i < 60; i++) {
+        if (i) await new Promise(r => setTimeout(r, 5000));
+        let r;
+        try { r = await (await fetch(API + '/landing-status?pedido=' + encodeURIComponent(pedido), { cache: 'no-store' })).json(); }
+        catch (e) { continue; }
+        if (r.estado === 'pronto' && r.link) {
+          $('barra').style.width = '100%';
+          $('link').href = r.link;
+          mostrar('pronto');
+          return;
+        }
+        if (r.estado === 'erro') break;
+      }
+      mostrar('falhou');
+    } finally { clearInterval(relogio); }
+  }
+
+  const faltou = (id, msg) => { aviso.textContent = msg; $(id).setAttribute('aria-invalid', 'true'); $(id).focus(); };
+  form.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    aviso.textContent = '';
+    const dados = {
+      nome: $('nome').value.trim(), cidade: $('cidade').value.trim(), whatsapp: $('whatsapp').value.trim(),
+      ramo: $('ramo').value.trim(), site: $('site').value.trim(), instagram: $('instagram').value.trim(),
+      consentimento: $('consentimento').checked,
+      turnstile: (form.querySelector('[name="cf-turnstile-response"]') || {}).value || '',
+      origem: new URLSearchParams(location.search).get('origem') || '',
+    };
+    if (dados.nome.length < 2) return faltou('nome', 'Informe o nome do seu negócio.');
+    if (dados.cidade.length < 2) return faltou('cidade', 'Informe a cidade.');
+    if (dados.whatsapp.replace(/\D/g, '').length < 10) return faltou('whatsapp', 'Informe um WhatsApp com DDD.');
+    if (/^\d{2}[^9]\d{8}$/.test(dados.whatsapp.replace(/\D/g, ''))) return faltou('whatsapp', 'Confira o WhatsApp: DDD e o número, sem o +55.');
+    if (!dados.consentimento) return faltou('consentimento', 'Para gerar a análise, marque a autorização.');
+    if (!dados.turnstile) return aviso.textContent = 'Aguarde a verificação de segurança terminar.';
+    botao.disabled = true; botao.textContent = 'Enviando…';
+    try {
+      // text/plain evita a consulta prévia de CORS; o n8n lê o JSON.
+      const r = await (await fetch(API + '/landing', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(dados) })).json();
+      if (!r.ok) throw new Error(r.erro || 'Não foi possível enviar agora.');
+      $('pnome').textContent = dados.nome;
+      mostrar('progresso');
+      guardado.gravar({ pedido: r.pedido, nome: dados.nome, em: Date.now() });
+      acompanhar(r.pedido);
+    } catch (err) {
+      aviso.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : 'Não conseguimos enviar agora. Tente de novo em instantes.';
+      if (window.turnstile) turnstile.reset();
+    } finally { botao.disabled = false; botao.textContent = 'Gerar minha análise grátis'; }
+  });
+
+  document.querySelectorAll('[data-outro]').forEach(b => b.addEventListener('click', () => {
+    guardado.apagar(); form.reset(); if (window.turnstile) turnstile.reset(); mostrar('form');
+  }));
+  const anterior = guardado.ler();
+  if (anterior) { $('pnome').textContent = anterior.nome; mostrar('progresso'); acompanhar(anterior.pedido, anterior.em); }
+})();
+</script>
+</body>
+</html>

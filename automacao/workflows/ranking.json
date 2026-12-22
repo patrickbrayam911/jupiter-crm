@@ -1,0 +1,208 @@
+{
+  "id": "boole-workflow-ranking",
+  "name": "Ranking de nichos",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "name": "Segunda 08h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "rnk-segunda08h"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ranking",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      },
+      "name": "Webhook teste",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "id": "rnk-webhookteste",
+      "webhookId": "boole-ranking-teste",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "auditoria-webhook-cred",
+          "name": "Auditoria Webhook Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT coalesce(jsonb_object_agg(lead_id, classificacao), '{}') AS classes FROM conversas_agente;",
+        "options": {}
+      },
+      "name": "Ler classificações",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        250,
+        100
+      ],
+      "id": "rnk-lerclassificações",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://172.30.0.1:8090/api/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "name": "Buscar leads no CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        100
+      ],
+      "id": "rnk-buscarleadsnocrm",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nicho: as buscas do scraping viram um nome curto; sem nicho, a categoria do Maps.\nconst NICHOS = [[/advog|advoc|jur[ií]dic/i, 'Advocacia'], [/est[eé]tica|sa[uú]de e beleza/i, 'Estética'], [/barbear/i, 'Barbearias'],\n  [/pilates|fisio/i, 'Pilates e fisioterapia'], [/odonto|dentist/i, 'Odontologia'], [/cl[ií]nica/i, 'Clínicas']];\nconst nicho = l => {\n  const s = (l.nicho || '') + ' ' + (l.categoria || '');\n  for (const [re, nome] of NICHOS) if (re.test(s)) return nome;\n  return (l.categoria || l.nicho || '').trim() || 'Sem nicho';\n};\nconst ORDEM = ['novo', 'contatado', 'respondeu', 'reuniao', 'proposta', 'fechado'];\nconst nivel = l => {\n  if (l.status === 'descartado') return l.ultimo_contato ? 1 : 0;\n  const i = ORDEM.indexOf(l.status); return i < 0 ? 0 : i;\n};\n\nconst classes = $('Ler classificações').first().json.classes || {};\nlet leads = null;\ntry { leads = JSON.parse($json.data); } catch (e) { leads = null; }\nif (!Array.isArray(leads)) throw new Error('O CRM não devolveu a lista de leads: ' + String($json.data || $json.error || '').slice(0, 200));\nconst desde = Date.now() / 1000 - 56 * 86400;\nconst por = {};\nfor (const l of leads) {\n  if (!l.ultimo_contato || l.ultimo_contato < desde || nivel(l) < 1) continue;\n  const k = nicho(l), n = nivel(l), c = classes[l.id];\n  const x = por[k] ||= { nicho: k, abordados: 0, responderam: 0, quentes_reuniao: 0, fechados: 0, horas: [] };\n  x.abordados++;\n  if (n >= 2 || c) x.responderam++;\n  if (n >= 3 || c === 'quente') x.quentes_reuniao++;\n  if (n >= 5) x.fechados++;\n  if (l.resposta_tratada && l.resposta_tratada > l.ultimo_contato) x.horas.push((l.resposta_tratada - l.ultimo_contato) / 3600);\n}\nconst linhas = Object.values(por).map(x => ({\n  nicho: x.nicho, abordados: x.abordados, responderam: x.responderam, quentes_reuniao: x.quentes_reuniao, fechados: x.fechados,\n  horas_resposta: x.horas.length ? Math.round(x.horas.reduce((a, b) => a + b, 0) / x.horas.length * 10) / 10 : null,\n  nota: Math.round((x.responderam + 2 * x.quentes_reuniao + 2 * x.fechados) / (x.abordados + 10) * 1000) / 10,\n})).sort((a, b) => (b.abordados >= 10) - (a.abordados >= 10) || b.nota - a.nota || b.abordados - a.abordados).map((x, i) => ({ ...x, posicao: i + 1 }));\nif (!linhas.length) throw new Error('Nenhum lead abordado nas últimas 8 semanas: nada para ranquear.');\nreturn [{ json: { linhas } }];\n"
+      },
+      "name": "Calcular ranking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        100
+      ],
+      "id": "rnk-calcularranking"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO ranking_nichos (semana, nicho, posicao, abordados, responderam, quentes_reuniao, fechados, horas_resposta, nota)\nSELECT date_trunc('week', now())::date, x.nicho, x.posicao, x.abordados, x.responderam, x.quentes_reuniao, x.fechados, x.horas_resposta, x.nota\nFROM jsonb_to_recordset($1::jsonb) AS x(nicho text, posicao int, abordados int, responderam int, quentes_reuniao int,\n                                        fechados int, horas_resposta numeric, nota numeric)\nON CONFLICT (semana, nicho) DO UPDATE SET posicao = EXCLUDED.posicao, abordados = EXCLUDED.abordados,\n  responderam = EXCLUDED.responderam, quentes_reuniao = EXCLUDED.quentes_reuniao, fechados = EXCLUDED.fechados,\n  horas_resposta = EXCLUDED.horas_resposta, nota = EXCLUDED.nota, criado_em = now()\nRETURNING nicho, posicao, nota;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.linhas)] }}"
+        }
+      },
+      "name": "Gravar ranking",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1000,
+        100
+      ],
+      "id": "rnk-gravarranking",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Segunda 08h": {
+      "main": [
+        [
+          {
+            "node": "Ler classificações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook teste": {
+      "main": [
+        [
+          {
+            "node": "Ler classificações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler classificações": {
+      "main": [
+        [
+          {
+            "node": "Buscar leads no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar leads no CRM": {
+      "main": [
+        [
+          {
+            "node": "Calcular ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular ranking": {
+      "main": [
+        [
+          {
+            "node": "Gravar ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {},
+  "staticData": null,
+  "tags": [],
+  "meta": null
+}

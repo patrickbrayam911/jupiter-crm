@@ -1,0 +1,424 @@
+{
+  "id": "boole-workflow-abordagem-link",
+  "name": "Link da auditoria",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "abordagem-link",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook POST Link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "abl-webhookpostlink",
+      "webhookId": "boole-abordagem-link-post",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "auditoria-webhook-cred",
+          "name": "Auditoria Webhook Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 8-19 * * 1-5"
+            }
+          ]
+        }
+      },
+      "name": "A cada 15 min (seg-sex 8h-19h)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "id": "abl-acada15minsegsex8h19h"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT a.id AS abordagem_id, a.lead_id, a.estado, au.token\nFROM abordagens a\nJOIN auditorias au ON au.id = a.auditoria_id\nWHERE a.tipo = 'primeiro'\n  AND a.estado IN ('rascunho', 'enviada')\n  AND NOT EXISTS (SELECT 1 FROM abordagens l WHERE l.lead_id = a.lead_id AND l.tipo = 'link')\nORDER BY a.id;",
+        "options": {}
+      },
+      "name": "Buscar primeiros contatos sem link",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        250,
+        100
+      ],
+      "id": "abl-buscarprimeiroscontatossemlink",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// A consulta sempre devolve pelo menos um item (alwaysOutputData). Sem pendentes, encerra aqui.\nreturn $input.all().filter(i => i.json && i.json.lead_id);"
+      },
+      "name": "Filtrar pendentes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        100
+      ],
+      "id": "abl-filtrarpendentes"
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "name": "Um lead por vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        750,
+        100
+      ],
+      "id": "abl-umleadporvez"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://172.30.0.1:8090/api/leads/' + encodeURIComponent($json.lead_id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Consultar lead no CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        200
+      ],
+      "id": "abl-consultarleadnocrm",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Roda uma vez por lead. $json é a resposta de GET /api/leads/<id>.\nconst LINK = 'https://seu-servidor.example.ts.net:8443/webhook/auditoria/';\nconst p = $('Um lead por vez').item.json;\nconst lead = $json || {};\nconst status = String(lead.status || '');\nconst marcarEnviada = p.estado === 'rascunho' && status !== '' && status !== 'novo';\nconst criarLink = status === 'respondeu' && lead.bloqueado !== true;\nreturn { json: {\n  abordagem_id: p.abordagem_id,\n  lead_id: p.lead_id,\n  token: p.token,\n  status_crm: status || '(sem resposta do CRM)',\n  marcar_enviada: marcarEnviada ? 'sim' : 'nao',\n  criar_link: criarLink,\n  texto: `Que bom que respondeu! Aqui está a análise que fiz do perfil de vocês no Google: ${LINK}${p.token}. Os pontos que mais pesam estão logo no começo. Se quiser, te explico em poucos minutos como eu resolveria.`,\n  motivo: 'Lead respondeu ao primeiro contato. Leia a resposta antes de aprovar: se pediu para parar ou não tem interesse, descarte.',\n  rascunho_id: '',\n  estado: 'rascunho',\n} };"
+      },
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1250,
+        200
+      ],
+      "id": "abl-decidir"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE abordagens SET estado = 'enviada'\nWHERE id = $1::bigint AND estado = 'rascunho' AND $2 = 'sim'\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$json.abordagem_id, $json.marcar_enviada] }}"
+        }
+      },
+      "name": "Marcar primeiro contato como enviado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1500,
+        200
+      ],
+      "id": "abl-marcarprimeirocontatocomoenvia",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Decidir').item.json.criar_link === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Lead respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1750,
+        200
+      ],
+      "id": "abl-leadrespondeu"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://172.30.0.1:8090/api/rascunhos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ itens: [{ lead_id: $('Decidir').item.json.lead_id, tipo: 'resposta', texto: $('Decidir').item.json.texto, motivo: $('Decidir').item.json.motivo }] }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Criar rascunho com o link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        100
+      ],
+      "id": "abl-criarrascunhocomolink",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "crm-aragon-token-cred",
+          "name": "CRM ARAGON Token"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Resposta do POST /api/rascunhos: {criados: [...], erros: [{lead_id, erro}]}.\nconst m = $('Decidir').item.json;\nconst r = $json || {};\nconst criado = (r.criados || [])[0];\nif (criado && criado.id) return { json: { ...m, rascunho_id: String(criado.id) } };\nconst erro = ((r.erros || [])[0] || {}).erro || r.erro || (r.error && r.error.message) || 'resposta inesperada do CRM';\nreturn { json: { ...m, estado: 'pulado', texto: '', motivo: ('CRM recusou o rascunho do link: ' + erro).slice(0, 300) } };"
+      },
+      "name": "Conferir rascunho",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2250,
+        100
+      ],
+      "id": "abl-conferirrascunho"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO abordagens (lead_id, auditoria_id, rascunho_id, tipo, estado, motivo, texto)\nVALUES ($1, (SELECT id FROM auditorias WHERE token = NULLIF($2, '')), NULLIF($3, ''), 'link', $4, $5, NULLIF($6, ''))\nON CONFLICT DO NOTHING\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$json.lead_id, $json.token, $json.rascunho_id, $json.estado, $json.motivo, $json.texto] }}"
+        }
+      },
+      "name": "Gravar link",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2500,
+        100
+      ],
+      "id": "abl-gravarlink",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Webhook POST Link": {
+      "main": [
+        [
+          {
+            "node": "Buscar primeiros contatos sem link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A cada 15 min (seg-sex 8h-19h)": {
+      "main": [
+        [
+          {
+            "node": "Buscar primeiros contatos sem link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar primeiros contatos sem link": {
+      "main": [
+        [
+          {
+            "node": "Filtrar pendentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar pendentes": {
+      "main": [
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Um lead por vez": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Consultar lead no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar lead no CRM": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "Marcar primeiro contato como enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar primeiro contato como enviado": {
+      "main": [
+        [
+          {
+            "node": "Lead respondeu?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead respondeu?": {
+      "main": [
+        [
+          {
+            "node": "Criar rascunho com o link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar rascunho com o link": {
+      "main": [
+        [
+          {
+            "node": "Conferir rascunho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir rascunho": {
+      "main": [
+        [
+          {
+            "node": "Gravar link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar link": {
+      "main": [
+        [
+          {
+            "node": "Um lead por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "staticData": null,
+  "tags": [],
+  "meta": null
+}

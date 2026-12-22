@@ -1,0 +1,1174 @@
+{
+  "id": "boole-workflow-qualificador",
+  "name": "Qualificador",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "qualificador-teste",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook GET Simulador",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "qlf-webhookgetsimulador",
+      "webhookId": "boole-qualificador-pagina"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (c.token_teste <> '' AND c.token_teste = $1) AS autorizado,\n  (SELECT coalesce(jsonb_agg(x ORDER BY x.criada_em DESC), '[]') FROM (\n     SELECT DISTINCT ON (a.entrada->>'nome') a.token, a.entrada->>'nome' AS nome, a.nota, a.criada_em\n     FROM auditorias a WHERE a.completa ORDER BY a.entrada->>'nome', a.criada_em DESC) x) AS auditorias,\n  (SELECT count(*) FROM conversas_teste WHERE avaliacao IS NOT NULL)::int AS avaliadas,\n  (SELECT round(avg(avaliacao), 1) FROM conversas_teste WHERE avaliacao IS NOT NULL) AS media\nFROM qualificacao_config c;",
+        "options": {
+          "queryReplacement": "={{ [String($json.query.t || '').slice(0, 80)] }}"
+        }
+      },
+      "name": "Ler auditorias",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        220,
+        0
+      ],
+      "id": "qlf-lerauditorias",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $json;\nconst esc = s => String(s ?? '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst ops = (d.auditorias || []).slice(0, 40).map(a => `<option value=\"${esc(a.token)}\">${esc(a.nome)} (nota ${esc(a.nota)})</option>`).join('');\nconst html = \"<!DOCTYPE html>\\n<html lang=\\\"pt-BR\\\"><head><meta charset=\\\"utf-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1, viewport-fit=cover\\\">\\n<meta name=\\\"robots\\\" content=\\\"noindex\\\"><title>Simulador do agente · ASTRO</title>\\n<style>\\n:root{--tinta:#0f172a;--texto:#334155;--suave:#64748b;--linha:#e2e8f0;--marca:#2563eb;--zap:#d9fdd3;--fundo:#efeae2}\\n*{box-sizing:border-box}html,body{height:100%}\\nbody{margin:0;font:16px/1.45 system-ui,-apple-system,\\\"Segoe UI\\\",Roboto,sans-serif;color:var(--texto);background:var(--fundo);display:flex;flex-direction:column}\\nheader{background:var(--tinta);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}\\nheader b{display:block;font-size:16px}header small{color:#cbd5e1;font-size:12px}\\n.estado{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}\\n.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:#1e293b;color:#e2e8f0}\\n.chip.quente{background:#b91c1c;color:#fff}.chip.morno{background:#b45309;color:#fff}.chip.frio{background:#334155;color:#fff}\\nmain{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}\\n.msg{max-width:85%;padding:8px 11px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08)}\\n.agente{background:#fff;align-self:flex-start;border-top-left-radius:2px}\\n.lead{background:var(--zap);align-self:flex-end;border-top-right-radius:2px}\\n.sistema{align-self:center;background:#fff8c5;font-size:13px;color:#57534e;text-align:center;max-width:95%}\\n.cartao{background:#fff;border-radius:12px;padding:16px;max-width:520px;width:100%;align-self:center}\\n.cartao h2{margin:0 0 6px;font-size:18px;color:var(--tinta)}.cartao p{margin:0 0 12px;font-size:14px;color:var(--suave)}\\nlabel{display:block;font-size:13px;font-weight:600;color:var(--tinta);margin:10px 0 4px}\\nselect,textarea,input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}\\nbutton{font:inherit;font-weight:700;border:0;border-radius:8px;padding:12px 16px;background:var(--marca);color:#fff;cursor:pointer;touch-action:manipulation}\\nbutton:disabled{opacity:.5}\\n.cheio{width:100%;margin-top:14px}\\nfooter{display:flex;gap:8px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#f0f2f5}\\nfooter textarea{flex:1;resize:none;height:44px;border-radius:22px;padding:10px 14px}\\nfooter button{border-radius:22px;padding:0 18px}\\n.notas{display:flex;gap:6px;margin-top:6px}.notas button{flex:1;background:#e2e8f0;color:var(--tinta);padding:10px 0}\\n.notas button.sel{background:var(--marca);color:#fff}\\n.dados{font-size:12px;color:#cbd5e1;margin-top:6px}\\n[hidden]{display:none!important}\\n</style></head><body>\\n<header><b>Simulador do agente · ASTRO</b><small>Você faz o papel do dono do negócio. Nada é enviado no WhatsApp. __PLACAR__</small>\\n<div class=\\\"estado\\\" id=\\\"estado\\\" hidden><span class=\\\"chip\\\" id=\\\"classe\\\">coletando</span><span class=\\\"chip\\\" id=\\\"contador\\\"></span></div>\\n<div class=\\\"dados\\\" id=\\\"dados\\\"></div></header>\\n<main id=\\\"chat\\\">\\n  <div class=\\\"cartao\\\" id=\\\"inicio\\\">\\n    <h2>Nova conversa de teste</h2>\\n    <p>O agente começa como se o Patrick tivesse acabado de mandar o link da análise. Responda como o dono do negócio responderia.</p>\\n    <label for=\\\"auditoria\\\">Negócio (auditoria usada como contexto)</label>\\n    <select id=\\\"auditoria\\\">__AUDITORIAS__</select>\\n    <label for=\\\"cenario\\\">Cenário que você vai interpretar</label>\\n    <select id=\\\"cenario\\\">\\n      <option value=\\\"pressa_e_dinheiro\\\">Com pressa e com dinheiro (deve ficar quente e marcar reunião)</option>\\n      <option value=\\\"curioso\\\">Só curioso (deve terminar morno ou frio)</option>\\n      <option value=\\\"quer_preco\\\">Quer saber o preço logo</option>\\n      <option value=\\\"sem_dinheiro\\\">Interessado, mas sem dinheiro agora</option>\\n      <option value=\\\"sem_interesse\\\">Sem interesse / pede para parar</option>\\n      <option value=\\\"livre\\\">Livre</option>\\n    </select>\\n    <button class=\\\"cheio\\\" id=\\\"comecar\\\">Começar conversa</button>\\n  </div>\\n</main>\\n<div class=\\\"cartao\\\" id=\\\"avaliar\\\" hidden style=\\\"margin:0 auto 10px\\\">\\n  <h2>Como o agente se saiu?</h2><p>1 = péssimo · 5 = eu mandaria isso para um cliente</p>\\n  <div class=\\\"notas\\\" id=\\\"notas\\\"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>\\n  <label for=\\\"comentario\\\">O que ficou estranho? (opcional)</label>\\n  <textarea id=\\\"comentario\\\" rows=\\\"2\\\"></textarea>\\n  <button class=\\\"cheio\\\" id=\\\"salvar\\\" disabled>Salvar avaliação</button>\\n  <button class=\\\"cheio\\\" id=\\\"nova\\\" style=\\\"background:#334155\\\">Nova conversa</button>\\n</div>\\n<footer id=\\\"rodape\\\" hidden><textarea id=\\\"texto\\\" placeholder=\\\"Sua resposta…\\\"></textarea><button id=\\\"enviar\\\">Enviar</button></footer>\\n<script>\\n(() => {\\n  const T = new URLSearchParams(location.search).get('t') || '';\\n  const API = location.pathname.replace(/qualificador-teste\\\\/?$/, 'qualificador');\\n  const $ = id => document.getElementById(id);\\n  let conversa = '', nota = 0, ocupado = false;\\n\\n  function bolha(de, texto) {\\n    const d = document.createElement('div'); d.className = 'msg ' + de; d.textContent = texto;\\n    $('chat').appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' });\\n  }\\n  function estado(r) {\\n    $('estado').hidden = false;\\n    $('classe').textContent = r.classificacao; $('classe').className = 'chip ' + r.classificacao;\\n    $('contador').textContent = `${r.mensagens_agente}/8 msgs do agente · ${r.chamadas_ia} chamadas IA`;\\n    const d = r.dados || {}, partes = [];\\n    if (d.interesse) partes.push('interesse: ' + d.interesse);\\n    if (d.prazo_dias != null) partes.push('prazo: ' + d.prazo_dias + ' dias');\\n    if (d.orcamento != null) partes.push('orçamento: R$ ' + d.orcamento);\\n    if (d.tem_site != null) partes.push('site: ' + (d.tem_site ? 'tem' : 'não tem'));\\n    $('dados').textContent = partes.join(' · ') + (r.motivo ? ' — ' + r.motivo : '');\\n    if (r.fim) { $('rodape').hidden = true; $('avaliar').hidden = false; bolha('sistema', 'Conversa encerrada: ' + r.classificacao.toUpperCase() + (r.reuniao ? ' · reunião ' + r.reuniao : '')); }\\n  }\\n  async function chamar(corpo) {\\n    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: T, ...corpo }) });\\n    const j = await r.json().catch(() => ({ ok: false, erro: 'Resposta inválida do servidor.' }));\\n    if (!j.ok) throw new Error(j.erro || 'Erro');\\n    return j;\\n  }\\n  $('comecar').onclick = async () => {\\n    $('comecar').disabled = true;\\n    try {\\n      const r = await chamar({ acao: 'iniciar', auditoria: $('auditoria').value, cenario: $('cenario').value });\\n      const nomeCenario = $('cenario').selectedOptions[0].text;\\n      conversa = r.conversa; $('inicio').remove();\\n      bolha('sistema', 'Cenário: ' + nomeCenario);\\n      r.novas.forEach(m => bolha('agente', m)); estado(r);\\n      $('rodape').hidden = false; $('texto').focus();\\n    } catch (e) { alert(e.message); $('comecar').disabled = false; }\\n  };\\n  async function enviar() {\\n    const texto = $('texto').value.trim(); if (!texto || ocupado) return;\\n    ocupado = true; $('enviar').disabled = true; $('texto').value = ''; bolha('lead', texto);\\n    const digitando = document.createElement('div'); digitando.className = 'msg agente'; digitando.textContent = 'digitando…';\\n    $('chat').appendChild(digitando); digitando.scrollIntoView({ block: 'end' });\\n    try { const r = await chamar({ acao: 'mensagem', conversa, texto }); digitando.remove(); r.novas.forEach(m => bolha('agente', m)); estado(r); }\\n    catch (e) { digitando.remove(); bolha('sistema', e.message + ' (sua mensagem não foi registrada; ela voltou para a caixa de texto)'); $('texto').value = texto; }\\n    finally { ocupado = false; $('enviar').disabled = false; }\\n  }\\n  $('enviar').onclick = enviar;\\n  $('texto').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } });\\n  $('notas').querySelectorAll('button').forEach(b => b.onclick = () => {\\n    nota = Number(b.textContent); $('notas').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); $('salvar').disabled = false;\\n  });\\n  $('salvar').onclick = async () => {\\n    $('salvar').disabled = true;\\n    try { await chamar({ acao: 'avaliar', conversa, nota, comentario: $('comentario').value }); $('salvar').textContent = 'Avaliação salva ✓'; }\\n    catch (e) { alert(e.message); $('salvar').disabled = false; }\\n  };\\n  $('nova').onclick = () => location.reload();\\n})();\\n</script></body></html>\"\n  .replace('__AUDITORIAS__', ops)\n  .replace('__PLACAR__', d.avaliadas ? `${d.avaliadas} conversa(s) avaliada(s) · média ${String(d.media).replace('.', ',')}` : 'Nenhuma conversa avaliada ainda');\nreturn { json: { autorizado: d.autorizado === true, html } };"
+      },
+      "name": "Montar página",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "qlf-montarpágina"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.autorizado === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Token válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "qlf-tokenválido"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder página",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -100
+      ],
+      "id": "qlf-responderpágina"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><meta charset=utf-8><title>Link inválido</title><p style='font-family:sans-serif;text-align:center;margin-top:40vh'>Link inválido.</p>",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder proibido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        100
+      ],
+      "id": "qlf-responderproibido"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qualificador",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook POST Turno",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "id": "qlf-webhookpostturno",
+      "webhookId": "boole-qualificador-turno"
+    },
+    {
+      "parameters": {
+        "jsCode": "let b = $json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }\nb = b || {};\nreturn { json: {\n  t: String(b.t || '').slice(0, 80),\n  acao: ['iniciar', 'mensagem', 'avaliar'].includes(b.acao) ? b.acao : '',\n  conversa: String(b.conversa || '').replace(/[^a-f0-9]/g, '').slice(0, 40),\n  texto: String(b.texto || '').replace(/\\s+/g, ' ').trim().slice(0, 600),\n  auditoria: String(b.auditoria || '').replace(/[^a-f0-9]/g, '').slice(0, 40),\n  cenario: String(b.cenario || '').replace(/[^a-z_]/g, '').slice(0, 40),\n  nota: Math.round(Number(b.nota)) || 0,\n  comentario: String(b.comentario || '').trim().slice(0, 1000),\n} };"
+      },
+      "name": "Ler pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ],
+      "id": "qlf-lerpedido"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (c.token_teste <> '' AND c.token_teste = $1) AS autorizado,\n  c.disponibilidade, c.faixa_minima, c.prazo_max_dias, c.servicos,\n  (SELECT to_jsonb(cv) FROM conversas_teste cv WHERE cv.id = $2) AS conversa,\n  (SELECT jsonb_build_object('token', a.token, 'nome', a.entrada->>'nome', 'categoria', a.entrada->>'categoria',\n          'cidade', a.entrada->>'cidade', 'nota', a.nota, 'problemas', a.problemas,\n          'tem_site', a.coleta->'site'->'tem_site')\n     FROM auditorias a\n    WHERE a.token = coalesce(nullif($3, ''), (SELECT auditoria_token FROM conversas_teste WHERE id = $2))) AS auditoria,\n  (SELECT coalesce(jsonb_agg(r.inicio), '[]') FROM reunioes r WHERE r.estado = 'confirmada' AND r.inicio > now()) AS ocupados,\n  c.google_agenda_id\nFROM qualificacao_config c;",
+        "options": {
+          "queryReplacement": "={{ [$json.t, $json.conversa, $json.auditoria] }}"
+        }
+      },
+      "name": "Carregar contexto",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        400
+      ],
+      "id": "qlf-carregarcontexto",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$('Carregar contexto').first().json.google_agenda_id && $('Ler pedido').first().json.acao === 'mensagem' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Google ligado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        550,
+        550
+      ],
+      "id": "qlf-googleligado"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/calendar/v3/freeBusy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ timeMin: new Date().toISOString(), timeMax: new Date(Date.now() + 22 * 864e5).toISOString(), timeZone: 'America/Sao_Paulo', items: [{ id: $('Carregar contexto').first().json.google_agenda_id }] }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "name": "Consultar Google Agenda",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        650
+      ],
+      "id": "qlf-consultargoogleagenda",
+      "credentials": {
+        "googleApi": {
+          "id": "google-agenda-cred",
+          "name": "Google Agenda (conta de serviço)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst MAX_AGENTE = 8;\nconst LINK = 'https://seu-servidor.example.ts.net:8443/webhook/auditoria/';\nconst FIXOS = {\n  parar: 'Tudo bem, obrigado pelo retorno! Não vou mais te mandar mensagem. Se um dia precisar, é só chamar por aqui.',\n  passar: 'Combinado! Isso eu prefiro ver com calma e te respondo por aqui em breve.',\n  limite: 'Deixa eu ver isso com calma e te respondo por aqui em breve, combinado?',\n};\n// Classificação por REGRA (nunca pela IA).\nfunction classificar(d, cfg) {\n  if (d.pediu_parar || d.interesse === 'nao') return ['frio', d.pediu_parar ? 'Pediu para parar.' : 'Disse que não tem interesse.'];\n  const orc = d.orcamento, prazo = d.prazo_dias;   // -1 = perguntamos e ele não soube dizer\n  if (d.interesse === 'sim' && orc != null && orc >= cfg.faixa_minima && prazo != null && prazo >= 0 && prazo <= cfg.prazo_max_dias)\n    return ['quente', `Tem interesse, orçamento de R$ ${orc} e quer começar em até ${prazo} dias.`];\n  if (!d.interesse && orc == null && prazo == null) return ['coletando', ''];\n  const falta = [];\n  if (d.interesse !== 'sim') falta.push('interesse ainda incerto');\n  if (orc === -1) falta.push('não disse quanto quer investir');\n  else if (orc != null && orc < cfg.faixa_minima) falta.push(`orçamento de R$ ${orc}, abaixo de R$ ${cfg.faixa_minima}`);\n  if (prazo === -1) falta.push('sem prazo definido');\n  else if (prazo != null && prazo > cfg.prazo_max_dias) falta.push(`sem pressa (${prazo} dias)`);\n  return [falta.length ? 'morno' : 'coletando', falta.join('; ')];\n}\n// Horários livres: dias úteis da disponibilidade, a partir da antecedência, um por dia, sem cruzar nada ocupado.\n// ocupados: inícios das reuniões internas (30 min) ou intervalos {ini, fim} do Google Agenda.\nfunction horarios(disp, ocupados) {\n  const dur = disp.duracao_min || 30, quer = disp.oferecer || 3;\n  const [hi, mi] = String(disp.inicio || '09:00').split(':').map(Number), [hf, mf] = String(disp.fim || '18:00').split(':').map(Number);\n  const pref = ['10:00', '14:30', '09:30', '16:00', '11:00', '15:00', '09:00', '13:30', '16:30', '17:00'];\n  const ocup = (ocupados || []).map(x => typeof x === 'string'\n    ? [new Date(x).getTime(), new Date(x).getTime() + 30 * 60e3] : [new Date(x.ini).getTime(), new Date(x.fim).getTime()]);\n  const agoraBR = new Date(Date.now() - 3 * 3600e3);\n  const out = [];\n  for (let k = Math.max(1, disp.antecedencia_dias || 1); k < 21 && out.length < quer; k++) {\n    const dia = new Date(Date.UTC(agoraBR.getUTCFullYear(), agoraBR.getUTCMonth(), agoraBR.getUTCDate() + k));\n    if (!(disp.dias || [1, 2, 3, 4, 5]).includes(dia.getUTCDay())) continue;\n    for (const p of pref.slice(out.length % 2 ? 1 : 0).concat(pref)) {\n      const [h, m] = p.split(':').map(Number);\n      if (h * 60 + m < hi * 60 + mi || h * 60 + m + dur > hf * 60 + mf) continue;\n      const iso = `${dia.toISOString().slice(0, 10)}T${p}:00-03:00`;\n      const t0 = new Date(iso).getTime(), t1 = t0 + dur * 60e3;\n      if (ocup.some(([a, b]) => t0 < b && t1 > a)) continue;\n      const sem = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][dia.getUTCDay()];\n      out.push({ iso, rotulo: `${sem} ${dia.toISOString().slice(8, 10)}/${dia.toISOString().slice(5, 7)} às ${p.replace(':00', 'h').replace(':', 'h')}` });\n      break;\n    }\n  }\n  return out;\n}\n// No 4b, mensagens nossas anteriores à conversa do agente vêm com antes: true e não contam.\nconst msgsAgente = ms => ms.filter(m => m.de === 'agente' && !m.antes).length;\n\nconst p = $('Ler pedido').first().json, ctx = $('Carregar contexto').first().json;\n// Google Agenda (4d): horários ocupados do Patrick. Se falhar, segue só com a agenda interna.\nlet ocupG = [], erro_google = '';\nif ($('Consultar Google Agenda').isExecuted) {\n  const r = $('Consultar Google Agenda').first().json, gid = $('Carregar contexto').first().json.google_agenda_id;\n  try {\n    const cal = (JSON.parse(r.data).calendars || {})[gid];\n    if (r.statusCode !== 200 || !cal || (cal.errors || []).length) throw new Error(JSON.stringify(cal ? cal.errors : r.data).slice(0, 200));\n    ocupG = (cal.busy || []).map(b => ({ ini: b.start, fim: b.end }));\n  } catch (e) { erro_google = 'Google Agenda: ' + String(e.message || e).slice(0, 220); }\n}\nconst cfg = { faixa_minima: Number(ctx.faixa_minima) || 600, prazo_max_dias: Number(ctx.prazo_max_dias) || 30 };\nconst agora = Date.now();\nconst sair = erro => ({ json: { ok: false, erro, precisa_ia: false } });\nif (ctx.autorizado !== true) return sair('Link inválido.');\nif (!p.acao) return sair('Ação inválida.');\n\nif (p.acao === 'iniciar') {\n  const a = ctx.auditoria;\n  if (!a) return sair('Escolha uma auditoria.');\n  const id = require('crypto').randomBytes(10).toString('hex');\n  const abertura = `Que bom que respondeu! Aqui está a análise que fiz do perfil de vocês no Google: ${LINK}${a.token}. Os pontos que mais pesam estão logo no começo. Se quiser, te explico em poucos minutos como eu resolveria.`;\n  const dados = { tem_site: a.tem_site === true ? true : a.tem_site === false ? false : null, ramo: a.categoria || null };\n  return { json: { ok: true, precisa_ia: false, conversa: { id, cenario: p.cenario || 'livre', auditoria_token: a.token,\n    mensagens: [{ de: 'agente', texto: abertura, t: agora }], dados, classificacao: 'coletando', motivo: '', fim: false, chamadas_ia: 0 },\n    novas: [abertura] } };\n}\n\nconst c = ctx.conversa;\nif (!c) return sair('Conversa não encontrada.');\nif (p.acao === 'avaliar') {\n  if (p.nota < 1 || p.nota > 5) return sair('Nota de 1 a 5.');\n  return { json: { ok: true, precisa_ia: false, conversa: { ...c, avaliacao: p.nota, comentario: p.comentario }, novas: [] } };\n}\nif (c.fim) return sair('Esta conversa já terminou. Comece outra.');\nif (!p.texto) return sair('Escreva uma mensagem.');\n\nconst mensagens = [...c.mensagens, { de: 'lead', texto: p.texto, t: agora }];\n// \"Pare\" ou \"não tenho interesse\" encerra na hora, sem IA.\nif (/\\b(pare|parar|para de|n[aã]o (tenho|quero) interesse|sem interesse|n[aã]o me mande|me tira|remove|descadastr|n[aã]o quero mais)\\b/i.test(p.texto)) {\n  const dados = { ...c.dados, pediu_parar: true };\n  mensagens.push({ de: 'agente', texto: FIXOS.parar, t: agora });\n  return { json: { ok: true, precisa_ia: false, conversa: { ...c, mensagens, dados, classificacao: 'frio', motivo: 'Pediu para parar.', fim: true }, novas: [FIXOS.parar] } };\n}\n\nconst a = ctx.auditoria || {};\nconst historico = mensagens.map(m => (m.de === 'agente' ? 'ASSISTENTE: ' : 'LEAD: ') + m.texto).join('\\n');\nconst oferecidos = (c.dados.horarios_oferecidos || []);\nconst prompt = [\n  'Você extrai dados de uma conversa de WhatsApp entre o assistente da ASTRO (sites e automações para negócios locais) e um dono de negócio.',\n  'Leia a conversa e devolva SÓ um JSON com o que o LEAD disse até agora (null quando ele não disse):',\n  '{\"interesse\": \"sim\"|\"nao\"|\"talvez\"|null, \"tem_site\": true|false|null, \"ramo\": string|null,',\n  ' \"prazo_dias\": número de dias até ele querer começar (ex.: \"agora\" ou \"essa semana\" = 7, \"mês que vem\" = 45, \"sem pressa\" = 120) ou null,',\n  ' \"orcamento\": valor em reais que ele topa investir (ex.: \"uns mil\" = 1000, \"até 800\" = 800, \"não tenho dinheiro\" = 0) ou null,',\n  ' \"pediu_parar\": true|false, \"quer_reuniao\": true se ele pede para falar com o Patrick, pede uma conversa ou reunião, senão false,',\n  ' \"horario_escolhido\": o \"iso\" EXATO de um dos horários oferecidos que o lead aceitou, ou null,',\n  ' \"pergunta_do_lead\": a pergunta ou o pedido do lead na ÚLTIMA mensagem (inclui \"pode explicar\", \"como funciona\", \"como assim?\"), ou null,',\n  ' \"precisa_patrick\": true só se a última mensagem pede proposta formal, desconto, contrato ou detalhe técnico (pergunta de preço NÃO conta)}',\n  ' \"pediu_explicacao\": true se a ÚLTIMA mensagem pede para explicar a análise, diz que não entendeu ou pergunta \"como assim\"/\"como funciona\",',\n  'Interesse \"sim\" = disse que quer resolver os pontos ou contratar. Pedir explicação, \"pode explicar\" ou \"só estou olhando\" NÃO é \"sim\" (use \"talvez\"); responder \"faz sentido\", \"sim\" ou \"entendi, faz sentido\" quando o assistente perguntou se faz sentido É \"sim\".',\n  'Interesse \"nao\" só quando ele diz que não quer, não precisa ou não tem interesse. \"Agora não dá\", \"não tenho esse dinheiro\" ou \"não cabe\" NÃO é \"nao\": mantenha o interesse e registre o orçamento. Não invente: se não está escrito, é null.',\n  'SERVIÇOS DA ASTRO: ' + (ctx.servicos || '(não informados)'),\n  'HORÁRIOS OFERECIDOS: ' + JSON.stringify(oferecidos),\n  'DADOS JÁ CONHECIDOS: ' + JSON.stringify(c.dados),\n  'CONVERSA:\\n' + historico,\n].join('\\n');\nreturn { json: { ok: true, precisa_ia: true, prompt, conversa: { ...c, mensagens }, auditoria: a, cfg,\n  servicos: ctx.servicos || '', livres: horarios(ctx.disponibilidade || {}, (ctx.ocupados || []).concat(ocupG)),\n  google_ocupados: ocupG.length, erro_google } };"
+      },
+      "name": "Preparar turno",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        400
+      ],
+      "id": "qlf-prepararturno"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.precisa_ia === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Precisa da IA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        400
+      ],
+      "id": "qlf-precisadaia"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Extrair dados",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "qlf-extrairdados",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini-api-cred",
+          "name": "Gemini API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !$json.candidates }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Extração falhou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        150
+      ],
+      "id": "qlf-extraçãofalhou"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $('Preparar turno').first().json.prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Extrair dados (reserva)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1210,
+        0
+      ],
+      "id": "qlf-extrairdadosreserva",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini-api-cred",
+          "name": "Gemini API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst MAX_AGENTE = 8;\nconst LINK = 'https://seu-servidor.example.ts.net:8443/webhook/auditoria/';\nconst FIXOS = {\n  parar: 'Tudo bem, obrigado pelo retorno! Não vou mais te mandar mensagem. Se um dia precisar, é só chamar por aqui.',\n  passar: 'Combinado! Isso eu prefiro ver com calma e te respondo por aqui em breve.',\n  limite: 'Deixa eu ver isso com calma e te respondo por aqui em breve, combinado?',\n};\n// Classificação por REGRA (nunca pela IA).\nfunction classificar(d, cfg) {\n  if (d.pediu_parar || d.interesse === 'nao') return ['frio', d.pediu_parar ? 'Pediu para parar.' : 'Disse que não tem interesse.'];\n  const orc = d.orcamento, prazo = d.prazo_dias;   // -1 = perguntamos e ele não soube dizer\n  if (d.interesse === 'sim' && orc != null && orc >= cfg.faixa_minima && prazo != null && prazo >= 0 && prazo <= cfg.prazo_max_dias)\n    return ['quente', `Tem interesse, orçamento de R$ ${orc} e quer começar em até ${prazo} dias.`];\n  if (!d.interesse && orc == null && prazo == null) return ['coletando', ''];\n  const falta = [];\n  if (d.interesse !== 'sim') falta.push('interesse ainda incerto');\n  if (orc === -1) falta.push('não disse quanto quer investir');\n  else if (orc != null && orc < cfg.faixa_minima) falta.push(`orçamento de R$ ${orc}, abaixo de R$ ${cfg.faixa_minima}`);\n  if (prazo === -1) falta.push('sem prazo definido');\n  else if (prazo != null && prazo > cfg.prazo_max_dias) falta.push(`sem pressa (${prazo} dias)`);\n  return [falta.length ? 'morno' : 'coletando', falta.join('; ')];\n}\n// Horários livres: dias úteis da disponibilidade, a partir da antecedência, um por dia, sem cruzar nada ocupado.\n// ocupados: inícios das reuniões internas (30 min) ou intervalos {ini, fim} do Google Agenda.\nfunction horarios(disp, ocupados) {\n  const dur = disp.duracao_min || 30, quer = disp.oferecer || 3;\n  const [hi, mi] = String(disp.inicio || '09:00').split(':').map(Number), [hf, mf] = String(disp.fim || '18:00').split(':').map(Number);\n  const pref = ['10:00', '14:30', '09:30', '16:00', '11:00', '15:00', '09:00', '13:30', '16:30', '17:00'];\n  const ocup = (ocupados || []).map(x => typeof x === 'string'\n    ? [new Date(x).getTime(), new Date(x).getTime() + 30 * 60e3] : [new Date(x.ini).getTime(), new Date(x.fim).getTime()]);\n  const agoraBR = new Date(Date.now() - 3 * 3600e3);\n  const out = [];\n  for (let k = Math.max(1, disp.antecedencia_dias || 1); k < 21 && out.length < quer; k++) {\n    const dia = new Date(Date.UTC(agoraBR.getUTCFullYear(), agoraBR.getUTCMonth(), agoraBR.getUTCDate() + k));\n    if (!(disp.dias || [1, 2, 3, 4, 5]).includes(dia.getUTCDay())) continue;\n    for (const p of pref.slice(out.length % 2 ? 1 : 0).concat(pref)) {\n      const [h, m] = p.split(':').map(Number);\n      if (h * 60 + m < hi * 60 + mi || h * 60 + m + dur > hf * 60 + mf) continue;\n      const iso = `${dia.toISOString().slice(0, 10)}T${p}:00-03:00`;\n      const t0 = new Date(iso).getTime(), t1 = t0 + dur * 60e3;\n      if (ocup.some(([a, b]) => t0 < b && t1 > a)) continue;\n      const sem = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][dia.getUTCDay()];\n      out.push({ iso, rotulo: `${sem} ${dia.toISOString().slice(8, 10)}/${dia.toISOString().slice(5, 7)} às ${p.replace(':00', 'h').replace(':', 'h')}` });\n      break;\n    }\n  }\n  return out;\n}\n// No 4b, mensagens nossas anteriores à conversa do agente vêm com antes: true e não contam.\nconst msgsAgente = ms => ms.filter(m => m.de === 'agente' && !m.antes).length;\n\nconst base = $('Preparar turno').first().json;\nconst c = base.conversa, cfg = base.cfg, agora = Date.now();\nlet ext = null;\ntry { ext = JSON.parse($json.candidates[0].content.parts[0].text); } catch (e) { ext = null; }\nconst dados = { ...c.dados };\nconst interesseAntes = dados.interesse;\nif (ext) for (const k of ['interesse', 'tem_site', 'ramo', 'prazo_dias', 'orcamento']) if (ext[k] !== null && ext[k] !== undefined && ext[k] !== '') dados[k] = ext[k];\n// Quem já disse que tem interesse não volta para \"talvez\" por não saber o prazo ou o valor; só \"nao\" muda.\nif (interesseAntes === 'sim' && dados.interesse === 'talvez') dados.interesse = 'sim';\nif (dados.prazo_dias != null) dados.prazo_dias = Number(dados.prazo_dias);\nif (dados.orcamento != null) dados.orcamento = Number(dados.orcamento);\nif (ext && ext.pediu_parar === true) dados.pediu_parar = true;\nlet classificacao, motivo;\nconst ultima = c.mensagens[c.mensagens.length - 1].texto;\nconst perguntouPreco = /quanto?s?\\s+(que\\s+)?(custa|cobra|fica|sai|[ée])|pre[çc]o|valor|or[çc]amento\\?/i.test(ultima);\nconst vezes = { ...(dados.vezes || {}) };\nconst feitas = msgsAgente(c.mensagens);\nlet fim = false, fixo = '', objetivo = '', reuniao = null;\nif (!ext) return { json: { ...base, ok: false, erro: 'A IA do Google está sobrecarregada agora. Espere uns 30 segundos e envie de novo.', prompt2: '' } };\n\nconst pediuExplicacao = ext.pediu_explicacao === true;\nconst perguntouRobo = /rob[oô]|\\bbot\\b|autom[aá]tic|intelig[eê]ncia artificial|\\bia\\b|chatgpt|[ée] (voc[eê]|o patrick) mesmo|[ée] uma pessoa|pessoa de verdade|humano/i.test(ultima);\n// Pergunta feita no turno anterior e não respondida (\"não sei\") vira -1 e o agente segue sem insistir.\nif (!pediuExplicacao && dados.ultimo === 'prazo' && dados.prazo_dias == null) dados.prazo_dias = -1;\nif (!pediuExplicacao && !perguntouPreco && dados.ultimo === 'orcamento' && dados.orcamento == null) dados.orcamento = -1;\n[classificacao, motivo] = classificar(dados, cfg);\nconst escolhido = ext.horario_escolhido;\nconst valido = (dados.horarios_oferecidos || []).find(h => h.iso === escolhido) && base.livres.find(h => h.iso === escolhido);\nconst somaMotivo = t => { motivo = (motivo ? motivo + '; ' : '') + t; if (classificacao === 'coletando') classificacao = 'morno'; };\nlet chave = '';\n// Morno com interesse e orçamento (só falta a pressa): também recebe horários, mas continua morno.\nconst mornoComOrcamento = classificacao === 'morno' && dados.interesse === 'sim' && dados.orcamento >= cfg.faixa_minima && dados.prazo_dias != null;\nif (ext && ext.quer_reuniao === true && classificacao !== 'frio') dados.pediu_reuniao = true;\nconst pedidoPatrick = ext && ext.precisa_patrick === true && classificacao !== 'frio';\nif (pedidoPatrick && !vezes.horarios_pedido) dados.pediu_reuniao = true;\nif (classificacao === 'frio') { fixo = dados.pediu_parar ? FIXOS.parar : 'Tudo bem, obrigado pelo retorno! A análise fica aí com você. Se um dia fizer sentido, é só chamar por aqui.'; fim = true; }\nelse if ((classificacao === 'quente' || mornoComOrcamento || dados.pediu_reuniao) && valido) {\n  reuniao = valido; fim = true;\n  fixo = `Combinado! Fica marcado para ${valido.rotulo}, uns 30 minutos. Te chamo por aqui nesse horário. Até lá!`;\n  if (classificacao !== 'quente' && !mornoComOrcamento && dados.pediu_reuniao) motivo = 'pediu para falar com o Patrick';\n  if (classificacao === 'coletando') classificacao = 'morno';\n  motivo += ` Reunião: ${valido.rotulo}.`;\n}\nelse if (ext.precisa_patrick === true && !(dados.pediu_reuniao && !vezes.horarios_pedido)) { fixo = FIXOS.passar; fim = true; somaMotivo('pediu algo que só o Patrick responde'); }\nelse if (feitas >= MAX_AGENTE) { fixo = FIXOS.limite; fim = true; somaMotivo('limite de mensagens'); }\nelse if (pediuExplicacao && (vezes.explicacao || 0) >= 3) {\n  fixo = 'Acho que fica mais fácil eu te mostrar isso numa conversa rápida, sem compromisso. Te chamo por aqui em breve.'; fim = true;\n  somaMotivo('pediu explicação 4 vezes');\n}\nelse if (pediuExplicacao) {\n  chave = 'explicacao';\n  const duvida = ext.pergunta_do_lead || '';\n  objetivo = (vezes.explicacao\n    ? 'Ele tem uma dúvida sobre a explicação anterior: \"' + duvida + '\". Responda EXATAMENTE essa dúvida, de forma concreta, com um exemplo do dia a dia de um cliente dele (ex.: quanto tempo a pessoa espera, o que ela faz em seguida); NÃO repita as palavras das explicações anteriores.'\n    : 'Explique de forma concreta os 1 ou 2 principais pontos da ANÁLISE e o que você faria.')\n    + (perguntouPreco && base.servicos ? ' Ele também perguntou o PREÇO: inclua 1 frase com os valores de SERVIÇOS (site a partir de R$ 600 no Essencial e R$ 1.200 no Profissional).' : '')\n    + ' Não prometa tempos de resposta nem resultados.'\n    + (dados.pediu_reuniao && !vezes.horarios_pedido\n      ? ' Ele também pediu proposta ou conversa: termine dizendo que você monta isso numa conversa de 30 minutos e ofereça estes horários pedindo que escolha um: ' + base.livres.map(h => h.rotulo).join('; ') + '. Pode usar até 3 frases.'\n      : ' Termine perguntando só se faz sentido para ele. NÃO pergunte prazo, orçamento nem horário nesta mensagem. Pode usar até 3 frases.');\n  if (dados.pediu_reuniao && !vezes.horarios_pedido) { dados.horarios_oferecidos = base.livres; vezes.horarios_pedido = 1; }\n}\nelse if (dados.pediu_reuniao && !vezes.horarios_pedido && classificacao !== 'quente') {\n  chave = 'horarios_pedido';\n  dados.horarios_oferecidos = base.livres;\n  objetivo = (pedidoPatrick ? 'Ele pediu algo que você resolve pessoalmente (\"' + (ext.pergunta_do_lead || '') + '\"). Diga que você cuida disso numa conversa rápida,' : 'Ele quer conversar com você. Diga que claro,') + ' e ofereça estes horários para uma conversa de 30 minutos, pedindo que escolha um: ' + base.livres.map(h => h.rotulo).join('; ') + '.';\n}\nelse if (classificacao === 'quente') {\n  dados.horarios_oferecidos = base.livres;\n  objetivo = 'Diga que dá para resolver e ofereça estes horários para uma conversa de 30 minutos, pedindo que ele escolha um: ' + base.livres.map(h => h.rotulo).join('; ') + '.';\n}\nelse if (mornoComOrcamento && !vezes.horarios_morno) {\n  chave = 'horarios_morno';\n  dados.horarios_oferecidos = base.livres;\n  objetivo = 'Ele não tem pressa. Diga que não precisa começar agora, mas que vale deixar uma conversa de 30 minutos marcada para alinhar tudo com calma, e ofereça estes horários pedindo que escolha um: ' + base.livres.map(h => h.rotulo).join('; ') + '.';\n}\nelse if (dados.orcamento >= 0 && dados.orcamento < cfg.faixa_minima && base.servicos && !vezes.ajuste) {\n  chave = 'ajuste';\n  objetivo = `Sem pressionar, diga que o plano mais simples de SERVIÇOS (o Essencial) é R$ ${cfg.faixa_minima} e pergunte se esse valor caberia para ele.`;\n}\nelse if (classificacao === 'morno' && dados.interesse && dados.orcamento != null && dados.prazo_dias != null) {\n  fim = true;\n  objetivo = dados.orcamento >= 0 && dados.orcamento < cfg.faixa_minima\n    ? 'Agradeça com sinceridade, diga que a análise fica com ele e que, quando fizer sentido investir, é só chamar por aqui. Não faça pergunta e não prometa desconto.'\n    : 'Agradeça, diga que a análise fica com ele e que você pode falar com ele mais perto de quando quiser começar. Não faça pergunta.';\n}\nelse if (dados.interesse !== 'sim' && ((vezes.interesse || 0) >= 2 || (dados.interesse === 'talvez' && (vezes.interesse || 0) >= 1))) {\n  fixo = 'Sem problema! A análise fica aí com você. Se fizer sentido mais pra frente, é só chamar por aqui.'; fim = true;\n  somaMotivo('não demonstrou interesse claro');\n}\nelse if (dados.interesse !== 'sim') { chave = 'interesse'; objetivo = 'Pergunte o que ele achou da análise e se faz sentido resolver esses pontos.'; }\nelse if (dados.prazo_dias == null) { chave = 'prazo'; objetivo = 'Pergunte para quando ele gostaria de resolver isso.'; }\nelse if (dados.orcamento == null && perguntouPreco && base.servicos && (vezes.orcamento || 0) < 2) { chave = 'orcamento'; objetivo = 'Ele quer saber quanto precisa investir. Diga os valores de SERVIÇOS em 1 frase (site Essencial R$ 600, Profissional R$ 1.200, Premium a partir de R$ 2.500) e pergunte qual deles caberia para ele.'; }\nelse if (dados.orcamento == null) { chave = 'orcamento'; objetivo = 'Pergunte, com naturalidade e sem pressão, quanto ele pensa em investir nisso. Não fale de valores nesta mensagem.'; }\nelse { fixo = FIXOS.limite; fim = true; somaMotivo('sem próxima pergunta'); }\nif (chave) vezes[chave] = (vezes[chave] || 0) + 1;\ndados.ultimo = chave;\ndados.vezes = vezes;\nconst RESPOSTA_PRECO = base.servicos ? '' : 'O valor depende do que for feito, e te passo certinho numa conversa rápida. ';\nconst RESERVA = {\n  'Pergunte o que ele achou': 'O que você achou da análise? Faz sentido resolver esses pontos agora?',\n  'Ele tem uma dúvida': 'Em resumo: quando alguém procura esse serviço no Google, quem tem mais avaliações e um perfil completo aparece primeiro e passa mais confiança. Faz sentido para você?',\n  'Explique de forma': 'Os pontos que mais pesam são os do começo da análise, e eu cuidaria de cada um deles para o seu negócio aparecer melhor no Google. Faz sentido para você?',\n  'Ele pediu algo': 'Isso eu vejo com você numa conversa rápida de 30 minutos. Tenho ' + base.livres.map(h => h.rotulo).join(', ') + '. Qual fica melhor?',\n  'Ele quer falar': 'Claro! Para uma conversa de 30 minutos, tenho ' + base.livres.map(h => h.rotulo).join(', ') + '. Qual fica melhor?',\n  'Ele não tem pressa': 'Não precisa começar agora, mas vale deixar uma conversa de 30 minutos marcada para alinhar com calma. Tenho ' + base.livres.map(h => h.rotulo).join(', ') + '. Algum fica bom?',\n  'Sem pressionar': `O plano mais simples sai por R$ ${cfg.faixa_minima}. Esse valor caberia para você?`,\n  'Pergunte para quando': 'E para quando você gostaria de resolver isso?',\n  'Ele quer saber quanto': 'O site Essencial sai por R$ 600, o Profissional por R$ 1.200 e o Premium a partir de R$ 2.500. Qual deles caberia para você?',\n  'Pergunte, com naturalidade': 'Para eu te passar algo que caiba no seu momento: quanto você pensa em investir nisso?',\n};\nconst reserva = fixo || (perguntouPreco ? RESPOSTA_PRECO : '') + Object.entries(RESERVA).find(([k]) => objetivo.startsWith(k))?.[1]\n  || (classificacao === 'quente' ? 'Dá para resolver, sim! Que tal uma conversa de 30 minutos? Tenho ' + base.livres.map(h => h.rotulo).join(', ') + '. Qual fica melhor?' : FIXOS.limite);\n\nconst a = base.auditoria || {};\nconst prompt = objetivo ? [\n  'Você escreve pelo Patrick, dono da ASTRO, de Curitiba (sites e automações para negócios locais), na 1ª PESSOA, como se fosse ele (\"eu faria\", \"te chamo\"). Está no WhatsApp com o dono do negócio \"' + (a.nome || '') + '\".',\n  'Escreva SÓ a próxima mensagem do assistente, em português do Brasil, tom de WhatsApp, simpático e direto.',\n  'REGRAS: no máximo 2 frases curtas e no máximo UMA pergunta; fale na 1ª pessoa e nunca fale \"o Patrick\" na 3ª pessoa; mas, se perguntarem se é robô, IA ou mensagem automática, NUNCA negue;',\n  'não invente números, preços, prazos ou promessas; só cite preço se estiver em SERVIÇOS; se SERVIÇOS estiver vazio, diga que você passa os valores na conversa;',\n  'não repita a saudação nem copie as palavras do lead; não use \"Google Meu Negócio\" (diga \"Perfil da Empresa no Google\"); não mande link.',\n  perguntouRobo ? 'O lead perguntou se está falando com robô, IA ou com o Patrick: comece dizendo a verdade, em 1 frase: \"Sou o assistente automático do Patrick: escrevo as respostas por ele, e ele acompanha a conversa e faz a reunião pessoalmente.\"; só depois siga o objetivo.' : '',\n  perguntouPreco && !base.servicos ? 'O lead perguntou PREÇO: comece dizendo que o valor depende do que for feito e que você passa na conversa (sem citar número).' : '',\n  perguntouPreco && base.servicos ? 'O lead perguntou PREÇO: responda com os valores de SERVIÇOS em 1 frase (ex.: site a partir de R$ 600 no Essencial e R$ 1.200 no Profissional), sem inventar outros números.' : '',\n  ext && ext.pergunta_do_lead && !pediuExplicacao ? 'PRIMEIRO responda em 1 frase a pergunta ou pedido do lead: \"' + ext.pergunta_do_lead + '\"; só depois siga o objetivo.' : '',\n  'OBJETIVO DESTA MENSAGEM: ' + objetivo,\n  'SERVIÇOS: ' + (base.servicos || '(vazio)'),\n  'ANÁLISE: nota ' + (a.nota ?? '?') + '/10. Principais pontos (problema → o que você faria): ' + (a.problemas || []).slice(0, 3).map(x => x.titulo + ' → ' + (x.oque_fazer || '')).join(' | '),\n  'CONVERSA ATÉ AGORA:\\n' + c.mensagens.map(m => (m.de === 'agente' ? 'ASSISTENTE: ' : 'LEAD: ') + m.texto).join('\\n'),\n  'Devolva JSON: {\"mensagem\": \"...\"}',\n].filter(Boolean).join('\\n') : '';\nreturn { json: { ...base, conversa: { ...c, dados, classificacao, motivo: motivo.trim(), fim, chamadas_ia: (c.chamadas_ia || 0) + 1 },\n  extraido: ext, reuniao, fixo, reserva, prompt2: prompt } };"
+      },
+      "name": "Decidir próxima mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "qlf-decidirpróximamensagem"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.prompt2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Precisa escrever?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "qlf-precisaescrever"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt2 }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Escrever mensagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        200
+      ],
+      "id": "qlf-escrevermensagem",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini-api-cred",
+          "name": "Gemini API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !$json.candidates }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Escrita falhou?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1870,
+        100
+      ],
+      "id": "qlf-escritafalhou"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $('Decidir próxima mensagem').first().json.prompt2 }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.5 } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Escrever mensagem (reserva)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1870,
+        -50
+      ],
+      "id": "qlf-escrevermensagemreserva",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini-api-cred",
+          "name": "Gemini API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Junta os caminhos (sem IA, com 1 ou 2 chamadas) e confere a mensagem escrita pela IA.\nconst prep = $('Preparar turno').first().json;\nif (!prep.ok) return { json: prep };\nif (!prep.precisa_ia) {\n  const c = prep.conversa;\n  return { json: { ok: true, conversa: c, novas: prep.novas, reuniao: null } };\n}\nconst d = $('Decidir próxima mensagem').first().json;\nif (d.ok === false) return { json: { ok: false, erro: d.erro } };\nconst c = { ...d.conversa };\nlet texto = d.fixo, chamadas = c.chamadas_ia;\nif (!texto && $('Escrever mensagem').isExecuted) {\n  chamadas += 1;\n  const escrita = $('Escrever mensagem (reserva)').isExecuted ? $('Escrever mensagem (reserva)') : $('Escrever mensagem');\n  try { texto = String(JSON.parse(escrita.first().json.candidates[0].content.parts[0].text).mensagem || '').trim(); } catch (e) { texto = ''; }\n  // Trava: preço que não está nos serviços, link, mais de 2 perguntas ou texto longo demais → usa o texto reserva.\n  // Compara só os dígitos (sem centavos): vale o que está em SERVIÇOS ou o que o próprio lead disse.\n  const num = x => x.replace(/,\\d{1,2}\\b/, '').replace(/\\D/g, '');\n  const permitidos = new Set([...(d.servicos.match(/R\\$\\s?[\\d.,]+/g) || []), ...c.mensagens.filter(m => m.de === 'lead').flatMap(m => m.texto.match(/\\d[\\d.,]*/g) || [])].map(num));\n  const precoInventado = (texto.match(/R\\$\\s?[\\d.,]+/g) || []).some(p => !permitidos.has(num(p)));\n  if (!texto || precoInventado || /https?:\\/\\//.test(texto) || (texto.match(/\\?/g) || []).length > 2 || texto.length > 500) texto = d.reserva;\n}\nif (!texto) texto = d.reserva;\nc.chamadas_ia = chamadas;\nc.mensagens = [...c.mensagens, { de: 'agente', texto, t: Date.now() }];\nreturn { json: { ok: true, conversa: c, novas: [texto], reuniao: d.reuniao } };"
+      },
+      "name": "Finalizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        400
+      ],
+      "id": "qlf-finalizar"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Turno ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        400
+      ],
+      "id": "qlf-turnook"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO conversas_teste (id, cenario, auditoria_token, mensagens, dados, classificacao, motivo, fim, chamadas_ia, avaliacao, comentario)\nVALUES ($1, $2, nullif($3, ''), $4::jsonb, $5::jsonb, $6, $7, $8::boolean, $9::int, nullif($10, '')::int, nullif($11, ''))\nON CONFLICT (id) DO UPDATE SET mensagens = EXCLUDED.mensagens, dados = EXCLUDED.dados, classificacao = EXCLUDED.classificacao,\n  motivo = EXCLUDED.motivo, fim = EXCLUDED.fim, chamadas_ia = EXCLUDED.chamadas_ia,\n  avaliacao = EXCLUDED.avaliacao, comentario = EXCLUDED.comentario, atualizada_em = now()\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Finalizar').first().json.conversa.id, $('Finalizar').first().json.conversa.cenario, $('Finalizar').first().json.conversa.auditoria_token || '', JSON.stringify($('Finalizar').first().json.conversa.mensagens), JSON.stringify($('Finalizar').first().json.conversa.dados), $('Finalizar').first().json.conversa.classificacao, $('Finalizar').first().json.conversa.motivo || '', String(!!$('Finalizar').first().json.conversa.fim), String($('Finalizar').first().json.conversa.chamadas_ia || 0), String($('Finalizar').first().json.conversa.avaliacao || ''), $('Finalizar').first().json.conversa.comentario || ''] }}"
+        }
+      },
+      "name": "Gravar conversa",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2420,
+        300
+      ],
+      "id": "qlf-gravarconversa",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO reunioes (conversa_id, inicio, fim, estado)\nSELECT $1, nullif($2, '')::timestamptz, nullif($2, '')::timestamptz + interval '30 minutes', 'confirmada'\nWHERE $2 <> ''\nON CONFLICT DO NOTHING\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Finalizar').first().json.conversa.id, $('Finalizar').first().json.reuniao ? $('Finalizar').first().json.reuniao.iso : ''] }}"
+        }
+      },
+      "name": "Gravar reunião",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2640,
+        300
+      ],
+      "id": "qlf-gravarreunião",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.id && !!$('Carregar contexto').first().json.google_agenda_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Reunião nova?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2750,
+        450
+      ],
+      "id": "qlf-reuniãonova"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Finalizar').first().json, prep = $('Preparar turno').first().json;\nconst c = f.conversa, a = prep.auditoria || {}, r = f.reuniao;\nconst ini = new Date(r.iso), fim = new Date(ini.getTime() + 30 * 60e3);\nconst nome = '' || a.nome || 'lead';\nconst linhas = [\n  'Marcada pelo agente do BOOLE no WhatsApp (' + r.rotulo + ').',\n  'Simulador do BOOLE (conversa ' + c.id + ').',\n  'Classificação: ' + c.classificacao + (c.motivo ? ' (' + c.motivo + ')' : ''),\n  a.token ? 'Auditoria: https://seu-servidor.example.ts.net:8443/webhook/auditoria/' + a.token : '',\n  c.dados && c.dados.orcamento > 0 ? 'Orçamento citado: R$ ' + c.dados.orcamento : '',\n].filter(Boolean);\nreturn { json: { reuniao_id: $json.reuniao_id || $json.id, evento: {\n  summary: '[TESTE] ' + 'Conversa com ' + nome + ' (BOOLE)',\n  description: linhas.join('\\n'),\n  start: { dateTime: ini.toISOString(), timeZone: 'America/Sao_Paulo' },\n  end: { dateTime: fim.toISOString(), timeZone: 'America/Sao_Paulo' },\n  reminders: { useDefault: true } } } };"
+      },
+      "name": "Montar evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        550
+      ],
+      "id": "qlf-montarevento"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent($('Carregar contexto').first().json.google_agenda_id) + '/events' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.evento) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "name": "Criar evento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        550
+      ],
+      "id": "qlf-criarevento",
+      "credentials": {
+        "googleApi": {
+          "id": "google-agenda-cred",
+          "name": "Google Agenda (conta de serviço)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE reunioes SET google_evento_id = nullif($2, '') WHERE id = nullif($1, '')::int RETURNING id, google_evento_id;",
+        "options": {
+          "queryReplacement": "={{ [String($('Montar evento').first().json.reuniao_id || ''), (() => { try { return JSON.parse($json.data).id || ''; } catch (e) { return ''; } })()] }}"
+        }
+      },
+      "name": "Guardar evento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3300,
+        550
+      ],
+      "id": "qlf-guardarevento",
+      "credentials": {
+        "postgres": {
+          "id": "boole-postgres-cred",
+          "name": "BOOLE Postgres (auditorias)"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, conversa: $('Finalizar').first().json.conversa.id, novas: $('Finalizar').first().json.novas, classificacao: $('Finalizar').first().json.conversa.classificacao, motivo: $('Finalizar').first().json.conversa.motivo, fim: $('Finalizar').first().json.conversa.fim, dados: $('Finalizar').first().json.conversa.dados, chamadas_ia: $('Finalizar').first().json.conversa.chamadas_ia, mensagens_agente: $('Finalizar').first().json.conversa.mensagens.filter(m => m.de === 'agente').length, reuniao: $('Finalizar').first().json.reuniao ? $('Finalizar').first().json.reuniao.rotulo : '', google_ocupados: $('Preparar turno').first().json.google_ocupados, erro_google: $('Preparar turno').first().json.erro_google || '', evento_google: $('Guardar evento').isExecuted ? ($('Guardar evento').first().json.google_evento_id || 'falhou: ' + String($('Criar evento').first().json.data || '').slice(0, 200)) : '' }) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Responder turno",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        300
+      ],
+      "id": "qlf-responderturno"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: $json.erro || 'Erro.' }) }}",
+        "options": {}
+      },
+      "name": "Responder erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        500
+      ],
+      "id": "qlf-respondererro"
+    }
+  ],
+  "connections": {
+    "Webhook GET Simulador": {
+      "main": [
+        [
+          {
+            "node": "Ler auditorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler auditorias": {
+      "main": [
+        [
+          {
+            "node": "Montar página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar página": {
+      "main": [
+        [
+          {
+            "node": "Token válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token válido?": {
+      "main": [
+        [
+          {
+            "node": "Responder página",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder proibido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook POST Turno": {
+      "main": [
+        [
+          {
+            "node": "Ler pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler pedido": {
+      "main": [
+        [
+          {
+            "node": "Carregar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar contexto": {
+      "main": [
+        [
+          {
+            "node": "Google ligado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google ligado?": {
+      "main": [
+        [
+          {
+            "node": "Consultar Google Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Google Agenda": {
+      "main": [
+        [
+          {
+            "node": "Preparar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar turno": {
+      "main": [
+        [
+          {
+            "node": "Precisa da IA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa da IA?": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair dados": {
+      "main": [
+        [
+          {
+            "node": "Extração falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extração falhou?": {
+      "main": [
+        [
+          {
+            "node": "Extrair dados (reserva)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decidir próxima mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair dados (reserva)": {
+      "main": [
+        [
+          {
+            "node": "Decidir próxima mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir próxima mensagem": {
+      "main": [
+        [
+          {
+            "node": "Precisa escrever?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa escrever?": {
+      "main": [
+        [
+          {
+            "node": "Escrever mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever mensagem": {
+      "main": [
+        [
+          {
+            "node": "Escrita falhou?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrita falhou?": {
+      "main": [
+        [
+          {
+            "node": "Escrever mensagem (reserva)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Finalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever mensagem (reserva)": {
+      "main": [
+        [
+          {
+            "node": "Finalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalizar": {
+      "main": [
+        [
+          {
+            "node": "Turno ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turno ok?": {
+      "main": [
+        [
+          {
+            "node": "Gravar conversa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar conversa": {
+      "main": [
+        [
+          {
+            "node": "Gravar reunião",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar reunião": {
+      "main": [
+        [
+          {
+            "node": "Reunião nova?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunião nova?": {
+      "main": [
+        [
+          {
+            "node": "Montar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar evento": {
+      "main": [
+        [
+          {
+            "node": "Criar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar evento": {
+      "main": [
+        [
+          {
+            "node": "Guardar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar evento": {
+      "main": [
+        [
+          {
+            "node": "Responder turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "staticData": null,
+  "tags": [],
+  "meta": null
+}

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox=%220 0 64 64%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cdefs%3E%3CclipPath id=%22j%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path=%22url(%23j)%22%3E%3Cpath fill=%22%23f3dfbd%22 d=%22M0 0h64v64H0z%22/%3E%3Cpath fill=%22%23c98a52%22 d=%22M0 12q18 5 34 1t30 1v7q-16-3-32 1T0 20z%22/%3E%3Cpath fill=%22%23e8b878%22 d=%22M0 25q20-4 36 0t28-1v5q-16 3-30 0T0 30z%22/%3E%3Cpath fill=%22%239c5530%22 d=%22M0 34q16 5 32 1t32 1v11q-18 4-33 0T0 46z%22/%3E%3Cpath fill=%22%23d9a066%22 d=%22M0 51q20 4 34 1t30 0v5H0z%22/%3E%3Cellipse cx=%2243%22 cy=%2241%22 rx=%2211%22 ry=%226.6%22 fill=%22%23f3dfbd%22/%3E%3Cellipse cx=%2243%22 cy=%2241%22 rx=%228.4%22 ry=%224.8%22 fill=%22%23d8472b%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#15110e">
+<title>JUPITER · Fila do dia</title>
+<style>
+:root{
+  --bg:#15110e; --surface:#1e1915; --surface-2:#27201b; --ink:#f7eddd; --ink-2:#e3d5c1; --muted:#b0a08d; --line:#3b3028; --line-2:#2c241e;
+  --side:#110d0b; --side-2:#241c17; --side-ink:#cdbda8; --side-ink-hi:#fff6e8; --side-line:#2c241e; --side-sec:#a08f7c;
+  --side-act:#f3dfbd; --side-act-ink:#2a1a10;
+  --accent:#e6a565; --accent-hi:#f0b97f; --accent-ink:#24150b; --accent-soft:rgba(230,165,101,.13); --accent-line:#7a5636;
+  --mancha:#d8472b; --mancha-ink:#fff; --mancha-soft:rgba(216,71,43,.16); --mancha-line:#8f3a26; --mancha-txt:#ff9073;
+  --green:#86cf8e; --green-soft:rgba(134,207,142,.13); --yellow:#efd06a; --yellow-soft:rgba(239,208,106,.13); --red:#f58a8a; --red-soft:rgba(245,138,138,.13);
+  --wa:#4fc274; --gold:#efd06a; --warn:#efd06a; --warn-soft:rgba(239,208,106,.13); --err:#f58a8a; --err-soft:rgba(245,138,138,.13);
+  --blue:#8bb8e8; --blue-soft:rgba(139,184,232,.13); --violet:#c9a4e6; --violet-soft:rgba(201,164,230,.13); --teal:#6cc5c1; --teal-soft:rgba(108,197,193,.13);
+  --sh-1:0 1px 2px rgba(0,0,0,.3); --sh-2:0 16px 40px rgba(0,0,0,.5);
+  --r:14px; --titulo:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;font-weight:500;margin:0;flex:1}
+header a{color:var(--accent);text-decoration:none}
+#cont{color:var(--muted);font-size:14px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+h2{font-size:22px;font-weight:500;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--line-2);color:var(--ink-2)}
+.tag.g{background:var(--green-soft);color:var(--green)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.bar{height:6px;background:var(--line-2);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--accent)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+textarea,select,input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;cursor:pointer;text-decoration:none}
+button:hover:not(:disabled){background:var(--line-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pri:hover:not(:disabled){background:var(--accent);filter:brightness(1.08)}
+.wa{background:#1b7a3a;border-color:#1b7a3a;color:#fff}
+.wa:hover:not(:disabled){background:#1b7a3a;filter:brightness(1.08)}
+.aviso{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:14px}
+.aviso.w{background:var(--warn-soft);color:var(--warn)}
+.aviso.e{background:var(--err-soft);color:var(--err)}
+.dica{color:var(--muted);font-size:13px;margin-top:10px}
+.prox{list-style:none;margin:0;padding:0}
+.prox li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line-2);font-size:14px}
+.prox li span:last-child{color:var(--muted);white-space:nowrap}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink)}
+.chk input{width:auto}
+kbd{font:12px ui-monospace,Menlo,monospace;background:var(--line-2);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+details summary{cursor:pointer;color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s}}
+h1,h2{font-family:var(--titulo)}
+.card{border-color:var(--line);box-shadow:0 4px 20px rgba(0,0,0,.2)}
+button,.btn{border-radius:10px;transition:transform .15s,box-shadow .15s,background .15s}
+textarea,select,input[type=number]{border-radius:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+[hidden]{display:none!important}
+.flogo{width:26px;height:26px;flex:none}.flogo svg{width:26px;height:26px;display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="/">‹ Painel</a><span class="flogo" aria-hidden="true"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="jpFila"><circle cx="32" cy="32" r="29"/></clipPath></defs><g clip-path="url(#jpFila)"><path fill="#f3dfbd" d="M0 0h64v64H0z"/><path fill="#c98a52" d="M0 12q18 5 34 1t30 1v7q-16-3-32 1T0 20z"/><path fill="#e8b878" d="M0 25q20-4 36 0t28-1v5q-16 3-30 0T0 30z"/><path fill="#9c5530" d="M0 34q16 5 32 1t32 1v11q-18 4-33 0T0 46z"/><path fill="#d9a066" d="M0 51q20 4 34 1t30 0v5H0z"/><ellipse cx="43" cy="41" rx="11" ry="6.6" fill="#f3dfbd"/><ellipse cx="43" cy="41" rx="8.4" ry="4.8" fill="#d8472b"/></g></svg></span><h1>Fila do dia</h1><div id="cont"></div></header>
+<main id="app"><p class="sub">Carregando…</p></main>
+<div id="waConnect" class="card" style="max-width:720px;margin:0 auto 20px;padding:12px 16px">
+  <div id="waState">WhatsApp: verificando conexão…</div>
+  <button id="waPair" type="button">Conectar WhatsApp (QR)</button>
+  <img id="waQr" alt="QR code de pareamento do WhatsApp" hidden style="display:block;max-width:260px;margin-top:12px">
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "fila_do_dia_v1";
+const hoje = () => new Date().toLocaleDateString("sv-SE");
+// Limite diário, intervalo e contagem de envios vêm do servidor (/api/envio): valem para qualquer aba.
+// Aqui no navegador fica só a ordem da fila e os contadores de pulados/descartados.
+const OPT = {n:20, soSemSite:false, cidade:"", modelo:"auto", modo:"primeiro", modeloFu:"auto"};
+const ZERO = () => ({dia:hoje(), ids:[], pos:0, aberto:null, pulados:0, descartados:0, modoFila:"primeiro"});
+
+let st, leads = [], cfg = {templates:[], padrao:""}, byId = {}, tick = null;
+// Follow-up único: quem recebeu a 1ª mensagem pela fila há 3+ dias e não respondeu (regra no servidor)
+let fu = {dias:3, prontos:[], aguardando:0}, fuById = {};
+function usaFu(f){ fu = f; fuById = Object.fromEntries(f.prontos.map(p => [p.lead_id, p])); }
+async function carregaFu(){ try { usaFu(await api("/api/followup")); } catch {} }
+let env = {limite:30, intervalo:30, enviados_hoje:0, restante:30, espera:0, limite_max:50, intervalo_min:15}, envEm = Date.now();
+
+async function carregaEnvio(){
+  try { env = await api("/api/envio"); envEm = Date.now(); } catch {}
+  contador(); atualizaAbre();
+}
+function usaEnvio(e){ if (e) { env = e; envEm = Date.now(); } contador(); }
+function contador(){ $("#cont").textContent = `Hoje: ${env.enviados_hoje} de ${env.limite} envios`; }
+async function salvaEnvio(){
+  const lim = +$("#oLim")?.value, int = +$("#oInt")?.value;
+  if (!lim || isNaN(int)) return;
+  try { usaEnvio(await api("/api/envio", "PUT", {limite:lim, intervalo:int})); }
+  catch (e) { erro(`Não consegui salvar o limite (${e.message}).`); }
+  if ($("#oLim")) { $("#oLim").value = env.limite; $("#oInt").value = env.intervalo; }
+  atualizaAbre();
+}
+
+function carrega(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+  s = {...ZERO(), ...s, opt:{...OPT, ...(s.opt || {})}};
+  if (s.dia !== hoje()) s = {...s, ...ZERO()};   // novo dia: zera fila e contadores, mantém ajustes
+  return s;
+}
+function salva(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }
+
+async function api(url, metodo = "GET", corpo){
+  const r = await fetch(url, {method:metodo, headers:{"Content-Type":"application/json"}, body:corpo ? JSON.stringify(corpo) : undefined});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || r.status);
+  return r.json();
+}
+
+const score = l => (l.site ? 0 : 1000) + (l.nota || 0) * 40 + Math.min(l.avaliacoes || 0, 300) / 3;
+const eleg = (l, modo) => modo === "followup"
+  ? !!fuById[l.id] && l.status === "contatado" && !l.bloqueado
+  : l.status === "novo" && l.whatsapp && !l.fechado && !l.bloqueado;
+const elegivel = l => eleg(l, st.opt.modo);   // tela de montagem
+const ehFu = () => st.modoFila === "followup";  // fila em andamento
+const preenche = (t, l) => String(t || "").replace(/\{nome\}/g, l.nome || "").replace(/\{cidade\}/g, l.cidade || "")
+  .replace(/\{bairro\}/g, l.bairro || "").replace(/\{categoria\}/g, (l.categoria || "").toLowerCase());
+
+function modelo(l){
+  if (ehFu()) {   // alterna entre os modelos de follow-up para os textos não saírem iguais
+    const F = (cfg.templates || []).filter(t => t.followup);
+    if (st.opt.modeloFu !== "auto") return F.find(t => t.id === st.opt.modeloFu) || F[0];
+    return F[st.pos % (F.length || 1)];
+  }
+  const T = (cfg.templates || []).filter(t => !t.followup);
+  if (st.opt.modelo !== "auto") return T.find(t => t.id === st.opt.modelo) || T[0];
+  return (!l.site && T.find(t => t.id === "sem_site")) || T.find(t => t.id === cfg.padrao) || T[0];
+}
+
+function atual(){
+  while (st.pos < st.ids.length && (!byId[st.ids[st.pos]] || !eleg(byId[st.ids[st.pos]], st.modoFila))) st.pos++;
+  return st.pos < st.ids.length ? byId[st.ids[st.pos]] : null;
+}
+function avanca(){ st.pos++; st.aberto = null; salva(); desenha(); }
+
+async function monta(){
+  const o = st.opt;
+  if (o.modo === "followup") await carregaFu();
+  let l = leads.filter(elegivel);
+  if (o.soSemSite) l = l.filter(x => !x.site);
+  if (o.cidade) l = l.filter(x => x.cidade === o.cidade);
+  if (o.modo === "followup") l.sort((a, b) => fuById[a.id].enviado_em - fuById[b.id].enviado_em);  // mais antigos primeiro
+  else l.sort((a, b) => score(b) - score(a));
+  st.modoFila = o.modo;
+  st.ids = l.slice(0, o.n).map(x => x.id);
+  st.pos = 0; st.aberto = null; salva(); desenha();
+}
+
+function lerOpcoes(){
+  const o = st.opt, v = id => $(id);
+  if (v("#oN")) o.n = Math.max(1, +v("#oN").value || OPT.n);
+  if (v("#oSite")) o.soSemSite = v("#oSite").checked;
+  if (v("#oCid")) o.cidade = v("#oCid").value;
+  if (v("#oModo")) o.modo = v("#oModo").value;
+  if (v("#oMod")) o[o.modo === "followup" ? "modeloFu" : "modelo"] = v("#oMod").value;
+  salva();
+}
+
+function opcoesHtml(){
+  const o = st.opt;
+  const cidades = [...new Set(leads.filter(elegivel).map(l => l.cidade).filter(Boolean))].sort();
+  const fuModo = o.modo === "followup", escolhido = fuModo ? o.modeloFu : o.modelo;
+  const mods = (cfg.templates || []).filter(t => !!t.followup === fuModo)
+    .map(t => `<option value="${esc(t.id)}" ${escolhido === t.id ? "selected" : ""}>${esc(t.nome)}</option>`).join("");
+  const nNovo = leads.filter(l => eleg(l, "primeiro")).length, nFu = leads.filter(l => eleg(l, "followup")).length;
+  return `<div class="grid">
+    <div><label for="oModo">Tipo de fila</label><select id="oModo">
+      <option value="primeiro" ${fuModo ? "" : "selected"}>Primeiro contato (${nNovo} novos)</option>
+      <option value="followup" ${fuModo ? "selected" : ""}>Follow-up: sem resposta há ${fu.dias}+ dias (${nFu})</option></select></div>
+  </div>
+  <div class="grid">
+    <div><label for="oN">Leads na fila</label><input id="oN" type="number" min="1" max="200" value="${o.n}"></div>
+    <div><label for="oLim">Limite de envios por dia (máx. ${env.limite_max})</label><input id="oLim" type="number" min="1" max="${env.limite_max}" value="${env.limite}"></div>
+    <div><label for="oInt">Intervalo entre envios (mín. ${env.intervalo_min}s)</label><input id="oInt" type="number" min="${env.intervalo_min}" max="600" value="${env.intervalo}"></div>
+  </div>
+  <div class="grid">
+    <div><label for="oCid">Cidade</label><select id="oCid"><option value="">Todas</option>${cidades.map(c => `<option ${o.cidade === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+    <div><label for="oMod">Modelo de mensagem</label><select id="oMod"><option value="auto" ${escolhido === "auto" ? "selected" : ""}>${fuModo ? "Automático (alterna entre os modelos de follow-up)" : "Automático (sem site usa o modelo de quem não tem site)"}</option>${mods}</select></div>
+  </div>
+  <label class="chk"><input id="oSite" type="checkbox" ${o.soSemSite ? "checked" : ""}> Só negócios sem site</label>`;
+}
+
+function desenha(){
+  const app = $("#app"), l = atual();
+  contador();
+  clearInterval(tick);
+
+  if (!l) {                                    // sem fila ativa: tela de montagem
+    const fim = st.ids.length > 0, fuModo = st.opt.modo === "followup";
+    const livres = leads.filter(elegivel).length;
+    const espera = fu.aguardando ? ` ${fu.aguardando} ${fu.aguardando === 1 ? "lead ainda está" : "leads ainda estão"} dentro dos ${fu.dias} dias.` : "";
+    const sub = fim ? `${env.enviados_hoje} enviados hoje, ${st.pulados} pulados, ${st.descartados} descartados.`
+      : fuModo ? (livres ? `${livres} ${livres === 1 ? "lead recebeu" : "leads receberam"} a primeira mensagem há ${fu.dias} dias ou mais e não ${livres === 1 ? "respondeu" : "responderam"}. Cada um recebe uma segunda mensagem, uma vez só. Os mais antigos vêm primeiro.${espera}`
+                          : `Ninguém pronto para follow-up agora.${espera} Só entra quem recebeu a primeira mensagem pela fila há ${fu.dias} a 14 dias e não respondeu.`)
+      : livres ? `${livres} leads novos com WhatsApp. Os com melhor chance vêm primeiro: sem site, nota alta e muitas avaliações.`
+               : "Nenhum lead novo com WhatsApp. Faça uma busca no painel para trazer mais.";
+    app.innerHTML = `<div class="card">
+      <h2>${fim ? "Fila concluída" : "Monte a fila de hoje"}</h2>
+      <p class="sub">${esc(sub)}</p>
+      ${opcoesHtml()}
+      <div class="row">${livres ? `<button class="pri" id="bMonta">${fim ? "Montar nova fila" : "Montar fila"}</button>` : fuModo ? "" : `<a class="btn pri" href="/">Ir para o painel</a>`}</div>
+    </div>`;
+    $("#bMonta")?.addEventListener("click", () => { lerOpcoes(); monta(); });
+    app.querySelectorAll("input,select").forEach(e => e.addEventListener("change", lerOpcoes));
+    $("#oModo")?.addEventListener("change", desenha);   // troca contagem, texto e modelos
+    ["#oLim", "#oInt"].forEach(id => $(id)?.addEventListener("change", salvaEnvio));
+    return;
+  }
+
+  const m = modelo(l), pct = Math.round(st.pos / st.ids.length * 100);
+  const prox = st.ids.slice(st.pos + 1, st.pos + 6).map(id => byId[id]).filter(Boolean);
+  app.innerHTML = `
+    <div class="card">
+      <p class="sub" style="margin:0">Lead ${st.pos + 1} de ${st.ids.length}</p>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <h2>${esc(l.nome)}</h2>
+      <p class="sub">${esc([l.categoria, l.bairro, l.cidade].filter(Boolean).join(" · "))}</p>
+      <div class="tags">
+        ${ehFu() ? `<span class="tag w">Follow-up${fuById[l.id] ? `: 1ª mensagem há ${fuById[l.id].dias} dias, prazo até ${fuById[l.id].vence_dia.slice(8)}/${fuById[l.id].vence_dia.slice(5,7)}${fuById[l.id].urgente ? " (perto do fim)" : ""}` : ""}</span>` : ""}
+        ${l.site ? `<span class="tag">Tem site</span>` : `<span class="tag g">Sem site</span>`}
+        ${l.nota ? `<span class="tag">Nota ${esc(l.nota)} (${esc(l.avaliacoes || 0)} avaliações)</span>` : ""}
+        <span class="tag">${esc(m?.nome || "Sem modelo")}</span>
+        ${l.maps ? `<a class="tag" href="${esc(l.maps)}" target="_blank" rel="noopener">Ver no Maps</a>` : ""}
+      </div>
+      ${ehFu() && fuById[l.id]?.texto ? `<details style="margin:0 0 10px"><summary>Ver a primeira mensagem</summary><p class="dica" style="white-space:pre-wrap">${esc(fuById[l.id].texto)}</p></details>` : ""}
+      ${ehFu() && !m ? `<div class="aviso w">Nenhum modelo marcado como follow-up. Escreva a mensagem abaixo ou marque um modelo em Ajustes → Modelos.</div>` : ""}
+      <div id="avisoLim"></div>
+      <label for="msg">Mensagem (você pode editar antes de abrir)</label>
+      <textarea id="msg">${esc(preenche(m?.texto, l))}</textarea>
+      <div class="row">
+        <button class="wa" id="bAbre">${st.aberto === l.id ? "Mensagem revisada" : "Preparar envio"}</button>
+        <button class="pri" id="bEnviei" ${st.aberto === l.id ? "" : "disabled"}>Enviar pelo WhatsApp, próximo</button>
+        <button id="bPula">Pular</button>
+        <button id="bDesc">Descartar</button>
+        <button id="bVolta" ${st.pos ? "" : "disabled"}>Voltar</button>
+      </div>
+      <p class="dica">${ehFu() ? "É a segunda e última mensagem para este lead. " : ""}Revise a mensagem e confirme o envio individual. O contato só será registrado após confirmação de sucesso pelo WhatsApp. <kbd>P</kbd> pula este lead.</p>
+      <div id="erro"></div>
+    </div>
+    ${prox.length ? `<div class="card"><strong>Próximos</strong><ul class="prox">${prox.map(p => `<li><span>${esc(p.nome)}</span><span>${esc(p.bairro || p.cidade || "")}${p.site ? "" : " · sem site"}</span></li>`).join("")}</ul></div>` : ""}
+    <div class="card"><details><summary>Ajustes da fila</summary>${opcoesHtml()}<div class="row"><button id="bRemonta">Montar outra fila</button></div></details></div>`;
+
+  $("#bAbre").onclick = abre;
+  $("#bEnviei").onclick = enviei;
+  $("#bPula").onclick = () => { st.pulados++; avanca(); };
+  $("#bDesc").onclick = descarta;
+  $("#bVolta").onclick = () => { st.pos = Math.max(0, st.pos - 1); st.aberto = null; salva(); desenha(); };
+  $("#bRemonta").onclick = () => { lerOpcoes(); monta(); };
+  $("#oModo")?.addEventListener("change", () => { lerOpcoes(); monta(); });
+  app.querySelectorAll("details input,details select").forEach(e => e.addEventListener("change", lerOpcoes));
+  ["#oLim", "#oInt"].forEach(id => $(id)?.addEventListener("change", salvaEnvio));
+  atualizaAbre(); tick = setInterval(atualizaAbre, 1000);
+}
+
+function podeAbrir(){
+  if (env.restante <= 0) return {ok:false, txt:"Limite do dia atingido", aviso:`Você chegou ao limite de ${env.limite} envios de hoje. O contador zera à meia-noite.`};
+  const falta = Math.ceil(env.espera - (Date.now() - envEm) / 1000);
+  if (falta > 0) return {ok:false, txt:`Aguarde ${falta}s`};
+  return {ok:true, txt:"Abrir WhatsApp"};
+}
+function atualizaAbre(){
+  const b = $("#bAbre"); if (!b) return;
+  const p = podeAbrir();
+  b.disabled = !p.ok; b.textContent = st.aberto === atual()?.id ? "Mensagem revisada" : p.txt;
+  $("#avisoLim").innerHTML = p.aviso ? `<div class="aviso w">${esc(p.aviso)}</div>` : "";
+}
+
+function abre(){
+  const l = atual(); if (!l || !podeAbrir().ok) return;
+  st.aberto = l.id; salva();
+  $("#bEnviei").disabled = false;
+  $("#bAbre").textContent = "Mensagem revisada";
+}
+
+function erro(msg){ const e = $("#erro"); if (e) e.innerHTML = `<div class="aviso e">${esc(msg)}</div>`; }
+
+async function enviei(){
+  const l = atual(); if (!l || st.aberto !== l.id) return;
+  const followup = ehFu();
+  if (!confirm(`Enviar ${followup ? "o follow-up" : "esta mensagem"} para ${l.nome}?`)) return;
+  // fora do horário comercial (noite ou fim de semana): o servidor pede uma confirmação a mais
+  if (env.fora_horario && !confirm(`${env.fora_horario}\n\nEnviar mesmo assim?`)) return;
+  $("#bEnviei").disabled = true;
+  try {
+    const r = await api("/api/whatsapp/enviar", "POST", {lead_id:l.id, texto:$("#msg").value, confirmado:true, followup, modelo:modelo(l)?.id, fora_horario_ok:!!env.fora_horario});
+    if (followup) delete fuById[l.id]; else l.status = "contatado";
+    usaEnvio(r.envio); avanca();
+  } catch (e) {
+    carregaEnvio();   // o servidor é quem sabe quantos envios já saíram hoje
+    if (String(e.message).startsWith("Resultado incerto")) {
+      // pode ter saído: não reabilita o botão para evitar mensagem duplicada
+      erro(`${e.message} A fila não avançou. Depois de conferir, resolva o envio na aba Mensagens do painel.`);
+      return;
+    }
+    $("#bEnviei").disabled = false;
+    erro(`Falha no envio (${e.message}). A fila não avançou.`);
+  }
+}
+
+async function estadoWhatsApp(){
+  try {
+    const s = await api("/api/whatsapp/estado");
+    $("#waState").textContent = s.conectado ? "WhatsApp conectado" : `WhatsApp: ${s.estado}${s.erro ? ` — ${s.erro}` : ""}`;
+    $("#waPair").hidden = s.conectado;
+    if (s.conectado) $("#waQr").hidden = true;
+  } catch { $("#waState").textContent = "Não foi possível consultar o WhatsApp."; }
+}
+
+$("#waPair").addEventListener("click", async () => {
+  const b = $("#waPair"); b.disabled = true;
+  try {
+    const r = await api("/api/whatsapp/qr", "POST", {});
+    if (r.qr) { $("#waQr").src = r.qr.startsWith("data:") ? r.qr : `data:image/png;base64,${r.qr}`; $("#waQr").hidden = false; }
+    await estadoWhatsApp();
+  } catch (e) { $("#waState").textContent = e.message; }
+  finally { b.disabled = false; }
+});
+setInterval(estadoWhatsApp, 5000);
+estadoWhatsApp();
+
+async function descarta(){
+  const l = atual(); if (!l) return;
+  try {
+    await api(`/api/leads/${encodeURIComponent(l.id)}`, "PATCH", {status:"descartado"});
+    l.status = "descartado"; st.descartados++; avanca();
+  } catch (e) { erro(`Não consegui descartar (${e.message}).`); }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "a") $("#bAbre")?.click();
+  else if (k === "p") $("#bPula")?.click();
+});
+
+(async function init(){
+  st = carrega();
+  try { let f; [leads, cfg, env, f] = await Promise.all([api("/api/leads"), api("/api/config"), api("/api/envio"), api("/api/followup")]); usaFu(f); envEm = Date.now(); }
+  catch { $("#app").innerHTML = `<div class="card"><div class="aviso e">Não consegui falar com o painel. Ele está rodando? Inicie com <code>python3 painel/server.py</code> e recarregue.</div></div>`; return; }
+  byId = Object.fromEntries(leads.map(l => [l.id, l]));
+  st.ids = st.ids.filter(id => byId[id]);
+  salva(); desenha();
+  setInterval(carregaEnvio, 15000);   // reflete envios feitos em outra aba
+})();
+</script>
+</body>
+</html>
