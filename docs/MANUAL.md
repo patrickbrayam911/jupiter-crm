@@ -117,7 +117,7 @@ Acima do rascunho, os filtros **Todos**, **Primeiro contato**, **Follow-up** e *
 - **Buscas agendadas:** rodam nos dias e horários marcados.
 - **Motor travado:** se a busca parar de trazer resultado por 6 minutos, o painel guarda o que já coletou, reinicia o motor e segue a fila.
 - **Pontuação:** a nota de cada nicho se ajusta conforme as respostas chegam.
-- **Backup:** uma cópia dos seus dados por dia em `painel/backups/`, guardando 30 dias.
+- **Backup:** uma cópia dos seus dados por dia em `painel/backups/`, guardando 30 dias. Se ele falhar, ou se falhar o backup geral com envio ao Google Drive (quando configurado), aparece um aviso no Início.
 
 O que **nunca** acontece sozinho: enviar mensagem, mudar status por causa de uma resposta, fechar negócio e desbloquear um número.
 

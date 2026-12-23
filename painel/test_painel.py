@@ -2150,5 +2150,55 @@ class Backup(Base):
         self.assertTrue(srv.estado_backup()["erro"])
 
 
+class AvisosDeBackup(unittest.TestCase):
+    """Aviso do Início quando o backup geral ou o envio à nuvem falha, ou nem roda."""
+
+    def setUp(self):
+        self._orig = {n: getattr(srv, n) for n in ("DIR_BACKUP_GERAL", "_segundos_ligado", "backup_erro")}
+        srv.DIR_BACKUP_GERAL, srv.backup_erro = tempfile.mkdtemp(), None
+        srv._segundos_ligado = lambda: 1e6
+        os.mkdir(os.path.join(srv.DIR_BACKUP_GERAL, "2026-12-22_031500"))
+        self.feito = time.mktime(time.strptime("2026-12-22_031500", "%Y-%m-%d_%H%M%S"))
+
+    def tearDown(self):
+        for n, v in self._orig.items():
+            setattr(srv, n, v)
+
+    def grava(self, nome, **e):
+        with open(os.path.join(srv.DIR_BACKUP_GERAL, nome), "w") as f:
+            json.dump(e, f)
+
+    def tipos(self, horas):
+        return [p["tipo"] for p in srv.problemas_backup(self.feito + horas * 3600)]
+
+    def test_backup_atrasado_ou_com_falha(self):
+        self.assertEqual(self.tipos(24), [])
+        self.assertEqual(self.tipos(31), ["backup"])
+        srv._segundos_ligado = lambda: 60
+        self.assertEqual(self.tipos(31), [])                       # acabou de ligar: ainda vai rodar
+        self.grava(".estado-backup.json", ok=False, em=self.feito + 60, erro="Parou na cópia.")
+        self.assertEqual(self.tipos(1), ["backup"])
+        self.assertIn("Parou na cópia.", srv.problemas_backup(self.feito + 3600)[0]["texto"])
+        self.grava(".estado-backup.json", ok=False, em=self.feito - 60, erro="x")   # falhou antes, depois deu certo
+        self.assertEqual(self.tipos(1), [])
+        os.mkdir(os.path.join(srv.DIR_BACKUP_GERAL, "2026-12-23_031500.parcial"))   # incompleto não conta
+        srv._segundos_ligado = lambda: 1e6
+        self.assertEqual(self.tipos(31), ["backup"])
+
+    def test_envio_a_nuvem(self):
+        self.grava(".estado-nuvem.json", ok=True, em=self.feito, ultimo="2026-12-22_031500", erro="")
+        self.assertEqual(self.tipos(5), [])
+        self.grava(".estado-nuvem.json", ok=True, em=self.feito, ultimo="2026-12-21_031500", erro="")
+        self.assertEqual((self.tipos(1), self.tipos(3)), ([], ["nuvem"]))
+        self.grava(".estado-nuvem.json", ok=False, em=self.feito, ultimo="", erro="Sem internet.")
+        self.assertEqual(self.tipos(1), ["nuvem"])
+
+    def test_sem_backup_geral_nao_avisa(self):
+        srv.DIR_BACKUP_GERAL = "/nao/existe"
+        self.assertEqual(srv.problemas_backup(), [])
+        srv.backup_erro = "22/12 03:00: disco cheio"
+        self.assertEqual([p["tipo"] for p in srv.problemas_backup()], ["painel"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

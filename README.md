@@ -9,7 +9,7 @@ Você decide e aprova; o resto ele prepara.
 
 O painel foi construído a partir do **Google Maps Scraper Kit**, de Mahan (MIT). Veja [CREDITS.md](CREDITS.md).
 
-**Versão atual:** 2.1.0 · [Novidades](CHANGELOG.md) · [Manual do usuário](docs/MANUAL.md) · Licença MIT
+**Versão atual:** 2.2.0 · [Novidades](CHANGELOG.md) · [Manual do usuário](docs/MANUAL.md) · Licença MIT
 
 | Leads com pontuação | Aprovar envios |
 |---|---|
@@ -65,7 +65,7 @@ As capturas usam a base de demonstração (`scripts/demo_dados.py`): empresas, t
 | | |
 |---|---|
 | Dependências Python externas | **0** (só biblioteca padrão) |
-| Testes automáticos | **165** (154 do painel, 11 das funções de coleta), offline |
+| Testes automáticos | **168** (157 do painel, 11 das funções de coleta), offline |
 | Envios por vez | **1**, sempre com aprovação |
 | Limite diário padrão | **30** mensagens de prospecção (teto de 50), 30 s entre envios; respostas não contam |
 | Follow-up | **1** por lead, entre 3 e 14 dias depois da primeira mensagem, sem contar feriados |

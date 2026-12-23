@@ -455,6 +455,7 @@ async function carregaResp(){
   let ps = []; try{ ps = await api("/api/pedidos-landing"); }catch{}
   const pids = ps.map(p => `${p.lead_id}:${p.t}`), pnovos = S.pedVistos ? ps.filter((p,i) => !S.pedVistos.includes(pids[i])) : [];
   S.pedVistos = pids; S.nPed = ps.length;
+  desenhaAvisoBackup();   // o Início pode ficar aberto a noite toda
   const esperando = rs.length + ps.length;
   document.title = esperando ? `(${esperando}) ${TITULO}` : TITULO;
   if(pnovos.length){ toast(pnovos.length===1 ? `${pnovos[0].nome} pediu a análise pela landing` : `${pnovos.length} leads pediram a análise pela landing`);
@@ -528,7 +529,7 @@ VIEWS.inicio = async () => {
   const acum = s => etapas.slice(etapas.indexOf(s)).reduce((a,k)=>a+st[k],0); // quantos chegaram pelo menos até esta etapa
   const hb = arr => arr.length ? `<div class="hb">${arr.map(([k,n])=>`<div class="hb-r"><div><div class="lab"><span>${esc(k)}</span></div><div class="bar"><i style="width:${n/arr[0][1]*100}%"></i></div></div><div class="num sm" style="text-align:right">${fN(n)}</div></div>`).join("")}</div>` : `<div class="muted sm">Sem dados.</div>`;
   const icEv = {whatsapp:"wa",status:"flag",nota:"note",ligacao:"phone",email:"mail",resposta:"msg"};
-  $("#ini").innerHTML = blocoAtivas + `<div id="pedidos"></div><div id="tratar"></div><div id="hoje" style="margin-bottom:16px">${hojeHtml()}</div>
+  $("#ini").innerHTML = blocoAtivas + `<div id="avisobk"></div><div id="pedidos"></div><div id="tratar"></div><div id="hoje" style="margin-bottom:16px">${hojeHtml()}</div>
     <div class="grid g4 ${F}">
       ${kpi("Leads na base", fN(d.total), `+${fN(d.novos_semana)} nesta semana`, "users", "var(--accent)", "var(--accent-soft)")}
       ${kpi("Com WhatsApp", fN(d.com_whatsapp), `${fPct(d.com_whatsapp,d.total)} da base`, "wa", "var(--wa)", "var(--green-soft)")}
@@ -554,7 +555,7 @@ VIEWS.inicio = async () => {
       <div class="card ${F}"><div class="card-h"><h3>Bairros</h3></div><div class="card-b">${hb(d.bairros)}</div></div>
       <div class="card ${F}"><div class="card-h"><h3>Categorias</h3></div><div class="card-b">${hb(d.categorias)}</div></div>
     </div>`;
-  desenhaPedidos(); desenhaTratar();
+  desenhaAvisoBackup(); desenhaPedidos(); desenhaTratar();
 };
 function rotuloEv(e){ return e.tipo==="whatsapp" ? "chamado no WhatsApp" : e.tipo==="ligacao" ? "ligação registrada" : e.tipo==="email" ? "e-mail enviado" : e.tipo==="status" ? e.txt.replace("Status: ","→ ") : e.txt; }
 document.addEventListener("click", e => { const a = e.target.closest("[data-lead]"); if(a){ e.preventDefault(); abreLead(a.dataset.lead); } });
@@ -1316,6 +1317,18 @@ async function carregaResumo(){
   try{ S.resumo = await api("/api/resumo"); }catch{ return; }
   const box = $("#hoje"); if(box) box.innerHTML = hojeHtml();
   $$("[data-ir-tratar]").forEach(a => a.onclick = e => { e.preventDefault(); $("#tratar")?.scrollIntoView({behavior:"smooth", block:"start"}); });
+}
+
+// ═════════════ BACKUP COM PROBLEMA ═════════════
+async function desenhaAvisoBackup(){
+  if(!$("#avisobk")) return;
+  let ps; try{ ps = await api("/api/backup-avisos"); }catch{ return; }
+  const box = $("#avisobk"); if(!box) return;
+  box.innerHTML = ps.length ? `<div class="card" role="status" style="margin-bottom:16px;border-color:var(--mancha)"><div class="card-h"><h3>${ic("flag")} Seus backups precisam de atenção</h3></div>
+    <div class="card-b sm" style="padding-top:0">${ps.map((p,i) => `<div style="padding:12px 0;${i?"border-top:1px solid var(--line)":""}"><b>${esc(p.titulo)}</b>
+      <div class="muted" style="margin-top:4px">${p.texto?esc(p.texto)+" ":""}${p.tipo==="backup"?(p.t?`Último backup completo: ${fData(p.t)}.`:"Ainda não há backup completo."):""}</div>
+      ${p.comando?`<div class="muted" style="margin-top:4px">Para tentar de novo, rode na pasta do JUPITER: <code>${esc(p.comando)}</code></div>`:""}</div>`).join("")}
+      <div class="xs muted">O aviso sai sozinho quando der certo.</div></div></div>` : "";
 }
 
 // ═════════════ PEDIDOS DA LANDING (de quem já estava na base) ═════════════

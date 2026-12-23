@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JUPITER · CRM de prospecção de código aberto</title>
+<meta name="description" content="CRM gratuito e de código aberto: encontra negócios no Google Maps, prepara a auditoria e a mensagem, e só envia pelo WhatsApp com a sua aprovação.">
+<meta name="theme-color" content="#15110e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://patrickbrayam911.github.io/jupiter-crm/">
+<meta property="og:title" content="JUPITER · CRM de prospecção de código aberto">
+<meta property="og:description" content="Encontra negócios no Google Maps, prepara a mensagem e espera o seu sim.">
+<meta property="og:image" content="https://patrickbrayam911.github.io/jupiter-crm/screenshots/leads-pontuacao.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='30'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Cpath fill='%23f3dfbd' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23c98a52' d='M0 12q32 9 64 2v8q-32-6-64 0z'/%3E%3Cpath fill='%239c5530' d='M0 34q32 8 64 2v11q-32 6-64 0z'/%3E%3Cellipse cx='43' cy='41' rx='10' ry='6' fill='%23d8472b'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fontes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; src: url(fontes/bricolage-grotesque.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
+  @font-face { font-family: "Instrument Sans"; src: url(fontes/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  :root { --noite:#15110e; --creme:#f3dfbd; --ocre:#e6a565; --ferrugem:#8f5233; --mancha:#c43d23; --mancha-escura:#a8341d; --tinta:#2a1a10; --texto:#54402f;
+    --claro:#f7eddd; --claro-2:#d3c3ae; --titulo:"Bricolage Grotesque", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.55 "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--claro); background: var(--noite); }
+  h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; margin: 0; }
+  h2 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  .pagina { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  :focus-visible { outline: 3px solid var(--ocre); outline-offset: 3px; }
+
+  .ceu { position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
+  .planeta { position: absolute; z-index: -1; width: 1240px; height: 1240px; left: 50%; top: -34px; transform: translateX(-50%); }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; }
+  .logo { font: 800 22px/1 var(--titulo); letter-spacing: .04em; text-decoration: none; }
+  .logo small { font: 400 14px/1 "Instrument Sans", sans-serif; letter-spacing: 0; color: var(--claro-2); margin-left: 6px; }
+  .topo a.git { font-size: 15px; font-weight: 600; text-decoration: none; padding: 10px 16px; border: 1px solid rgba(247,237,221,.35); border-radius: 10px; }
+  .hero { padding: 56px 0 0; text-align: center; }
+  h1 { font-size: clamp(38px, 6.4vw, 72px); line-height: 1.02; font-weight: 700; letter-spacing: -.03em; max-width: 13em; margin: 0 auto 22px; }
+  .sub { font-size: 19px; max-width: 34em; margin: 0 auto; color: var(--claro-2); }
+  .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 30px 0 76px; }
+  .botao { font-weight: 700; font-size: 17px; line-height: 1.2; text-decoration: none; padding: 15px 22px; border-radius: 12px; color: #fff; background: var(--mancha); transition: background-color .15s ease; }
+  .botao.vazado { background: var(--noite); box-shadow: inset 0 0 0 1px rgba(247,237,221,.4); }
+  @media (hover: hover) { .botao:hover { background: var(--mancha-escura); } .botao.vazado:hover { background: #2a211a; } }
+  .tela { border-radius: 14px; box-shadow: 0 30px 70px rgba(0,0,0,.5); }
+  .hero .tela { margin: 0 auto; width: 100%; max-width: 1000px; }
+  .moldura { position: relative; }
+  .legenda { font-size: 14px; margin: 14px 0 0; padding-bottom: 88px; color: #fff3e0; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  .onda { display: block; width: 100%; height: clamp(28px, 5vw, 70px); }
+  .ceu .onda { position: absolute; bottom: -1px; left: 0; }
+
+  .caminho { background: var(--creme); color: var(--texto); padding: 56px 0 40px; }
+  .caminho h2, .caminho h3 { color: var(--tinta); }
+  .passo { display: grid; gap: 22px; padding: 44px 0; align-items: center; }
+  .passo + .passo { border-top: 1px solid #cfae7f; }
+  .passo h3 { font-size: 27px; line-height: 1.15; margin-bottom: 10px; }
+  .passo p { margin: 0; max-width: 32em; }
+  .passo .tela { box-shadow: 0 18px 44px rgba(95,55,25,.32); }
+  @media (min-width: 860px) { .passo { grid-template-columns: .8fr 1.2fr; gap: 56px; } }
+
+  .nunca { background: var(--ferrugem); color: #fbeedb; padding: 44px 0 60px; }
+  .nunca ul { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 0 56px; }
+  .nunca li { padding: 18px 0; border-top: 1px solid rgba(243,223,189,.4); }
+  .nunca li b { display: block; font: 700 21px/1.25 var(--titulo); color: #fff; margin-bottom: 4px; }
+  @media (min-width: 760px) { .nunca ul { grid-template-columns: 1fr 1fr; } }
+
+  .instalar { padding: 56px 0; }
+  .instalar > .pagina { display: grid; gap: 44px; }
+  .instalar > .pagina > div { min-width: 0; }
+  @media (min-width: 900px) { .instalar > .pagina { grid-template-columns: 1fr 1fr; gap: 64px; } }
+  .instalar p, .instalar li { color: var(--claro-2); }
+  .instalar h2 { margin-bottom: 14px; }
+  pre { margin: 20px 0 0; padding: 20px; background: #0c0907; border: 1px solid #3b3028; border-radius: 12px; overflow-x: auto; font: 14px/1.7 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: var(--claro); }
+  .copiar { font: 600 15px/1 "Instrument Sans", sans-serif; color: var(--claro); background: none; border: 1px solid rgba(247,237,221,.35); border-radius: 10px; padding: 12px 16px; margin-top: 12px; cursor: pointer; }
+  .limites { padding-left: 1.1em; margin: 0; } .limites li { margin: 0 0 14px; } .limites b { color: var(--claro); }
+  footer { padding: 28px 0 calc(40px + env(safe-area-inset-bottom)); color: #b5a38c; font-size: 15px; border-top: 1px solid #3b3028; }
+  footer p { margin: 0 0 8px; max-width: 46em; }
+  @media (max-width: 600px) { .hero { padding-top: 32px; } .planeta { width: 900px; height: 900px; top: -26px; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="ceu">
+  <div class="pagina">
+    <header class="topo">
+      <a class="logo" href="#">JUPITER<small>by ASTRO</small></a>
+      <a class="git" href="https://github.com/patrickbrayam911/jupiter-crm">GitHub</a>
+    </header>
+    <main class="hero">
+      <h1>Ele acha os clientes no mapa e espera o seu sim</h1>
+      <p class="sub">O JUPITER é um CRM de prospecção para quem vende sites, marketing ou sistemas a negócios locais. É gratuito, de código aberto e roda no seu computador.</p>
+      <div class="acoes">
+        <a class="botao" href="https://github.com/patrickbrayam911/jupiter-crm">Ver o código no GitHub</a>
+        <a class="botao vazado" href="#instalar">Experimentar com dados fictícios</a>
+      </div>
+      <div class="moldura"><svg class="planeta" viewBox="0 0 1000 1000" aria-hidden="true"><defs><clipPath id="disco"><circle cx="500" cy="500" r="498"/></clipPath><radialGradient id="noite" cx=".3" cy=".24" r=".86"><stop offset=".3" stop-color="#15110e" stop-opacity="0"/><stop offset="1" stop-color="#15110e" stop-opacity=".94"/></radialGradient></defs><g clip-path="url(#disco)"><path fill="#e9cfa6" d="M0 0h1000v1000H0z"/><path fill="#b98052" d="M0 96q250 52 500 12t500 10v92q-260-40-510 6T0 214z"/><path fill="#dcae78" d="M0 268q260-34 510 4t490-12v44q-250 38-500 2T0 322z"/><path fill="#8f5233" d="M0 378q230 58 480 16t520 12v140q-280 52-520 4T0 540z"/><path fill="#a9653f" d="M0 428q250 42 500 6t500 14v26q-250 30-500 0T0 464z"/><path fill="#7a4429" d="M0 500q200 26 420 6t580 10v14q-280 34-520 2T0 526z"/><path fill="#cf9a64" d="M0 620q280 42 520 10t480 0v66q-250 36-500 6T0 690z"/><path fill="#b57a4b" d="M0 655q260 26 510 4t490 6v14q-250 20-500 2T0 676z"/><path fill="#a06a45" d="M0 770q260 46 500 10t500 6v80q-250 32-500 2T0 850z"/><path fill="#c08a5b" d="M0 905q260 30 500 6t500 4v85H0z"/><ellipse cx="330" cy="545" rx="150" ry="80" fill="#ecd3ab"/><ellipse cx="330" cy="545" rx="120" ry="60" fill="#d8472b"/><ellipse cx="330" cy="545" rx="78" ry="35" fill="#e4694a"/><ellipse cx="330" cy="545" rx="36" ry="13" fill="#ee8a6a"/><path fill="url(#noite)" d="M0 0h1000v1000H0z"/></g></svg>
+      <img class="tela" src="screenshots/leads-pontuacao.jpg" width="1600" height="899" alt="Lista de leads do JUPITER, ordenada pela pontuação de 0 a 100">
+      <p class="legenda">Todas as telas usam empresas, telefones e sites fictícios.</p>
+      </div>
+    </main>
+  </div>
+  <svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#f3dfbd" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg>
+</div>
+
+<section class="caminho">
+  <div class="pagina">
+    <h2>Da busca no mapa à proposta</h2>
+    <div class="passo">
+      <div><h3>Encontra e dá nota</h3><p>Você escolhe o nicho e a cidade. Ele busca no Google Maps e pontua cada negócio de 0 a 100: sem site, com WhatsApp, avaliações. Cada ponto vem com o motivo.</p></div>
+      <img class="tela" loading="lazy" src="screenshots/inicio-hoje.jpg" width="1600" height="899" alt="Início do painel com a lista do que fazer hoje">
+    </div>
+    <div class="passo">
+      <div><h3>Prepara a auditoria</h3><p>Analisa o perfil no Google, o site e os contatos do negócio e monta uma página com nota e pontos a corrigir. A nota segue regras fixas; a IA só ajuda a escrever o texto.</p></div>
+      <img class="tela" loading="lazy" src="screenshots/auditoria-publica.jpg" width="1600" height="899" alt="Página de auditoria com nota 5,0 e os pontos a corrigir">
+    </div>
+    <div class="passo">
+      <div><h3>Escreve, e você aprova</h3><p>As mensagens ficam prontas como rascunho. Você lê, ajusta e libera uma por uma. Quem não responde recebe no máximo um novo contato.</p></div>
+      <img class="tela" loading="lazy" src="screenshots/aprovar-envios.jpg" width="1600" height="899" alt="Rascunho de mensagem esperando aprovação">
+    </div>
+    <div class="passo">
+      <div><h3>Acompanha até fechar</h3><p>Respostas, reuniões, propostas e pagamentos ficam no mesmo funil, com lembrete quando alguém some. Um agente opcional ajuda a conversar com quem respondeu e a marcar a reunião.</p></div>
+      <img class="tela" loading="lazy" src="screenshots/funil.jpg" width="1600" height="899" alt="Funil de vendas em colunas, de Respondeu a Fechou negócio">
+    </div>
+  </div>
+</section>
+
+<div style="background:#f3dfbd"><svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#8f5233" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg></div>
+<section class="nunca">
+  <div class="pagina">
+    <h2>O que ele se recusa a fazer</h2>
+    <ul>
+      <li><b>Disparar em massa</b>O primeiro contato sai um por vez, e só com o seu clique. O servidor recusa envio que não venha da tela do painel.</li>
+      <li><b>Insistir com quem disse não</b>Quem pede para parar tem o número bloqueado, mesmo que apareça em outra busca.</li>
+      <li><b>Passar do ritmo</b>Há limite por dia, intervalo entre envios e aviso fora do horário e em feriados.</li>
+      <li><b>Mandar sua base para um servidor nosso</b>Os leads ficam em arquivos no seu computador. Uma trava no git impede que telefones e chaves subam por engano.</li>
+    </ul>
+  </div>
+</section>
+<div style="background:#8f5233"><svg class="onda" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#15110e" d="M0 38q240-46 520-18t470 14 450-22v58H0z"/></svg></div>
+
+<section class="instalar" id="instalar">
+  <div class="pagina">
+    <div>
+      <h2>Experimente agora</h2>
+      <p>Para ver o painel com dados fictícios, basta ter Python 3 e Git. As buscas e o WhatsApp também precisam do Docker.</p>
+      <pre id="cmd" tabindex="0" aria-label="Comandos para abrir a demonstração">git clone https://github.com/patrickbrayam911/jupiter-crm.git
+cd jupiter-crm
+python3 scripts/demo_dados.py
+PAINEL_PORT=8091 python3 painel/server.py</pre>
+      <button class="copiar" type="button">Copiar comandos</button>
+      <p>Depois, abra <b>http://localhost:8091</b>. O passo a passo completo está no <a href="https://github.com/patrickbrayam911/jupiter-crm/blob/main/docs/MANUAL.md">manual</a>.</p>
+    </div>
+    <div>
+      <h2>Antes de usar</h2>
+      <ul class="limites">
+        <li><b>É para uma pessoa, em um computador.</b> Não tem login nem versão online, e não deve ser exposto à internet.</li>
+        <li><b>O envio pelo painel usa uma conexão não oficial do WhatsApp.</b> Há risco de bloqueio do número. Sem ela, o painel só abre a conversa e você envia.</li>
+        <li><b>A coleta lê páginas públicas do Google Maps.</b> Confira os termos do Google e mantenha as buscas pequenas.</li>
+        <li><b>Telefone é dado pessoal.</b> Quem usa responde pelos próprios contatos e pela LGPD.</li>
+        <li><b>A automação é opcional.</b> Auditoria e agente precisam de n8n e de uma chave do Gemini, e alguns serviços podem ter custo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="pagina"><footer>
+  <p>Feito por Patrick Borges, da ASTRO, em Curitiba. Licença MIT: pode usar, mudar e distribuir, mantendo os avisos de licença.</p>
+  <p>O painel nasceu do Google Maps Scraper Kit, de <a href="https://github.com/Mahanaicoach">Mahan</a>. A coleta usa o <a href="https://github.com/gosom/google-maps-scraper">google-maps-scraper</a>, de Georgios Komninos. Veja os <a href="https://github.com/patrickbrayam911/jupiter-crm/blob/main/CREDITS.md">créditos</a>.</p>
+  <p>Projeto independente, sem vínculo com Google ou WhatsApp.</p>
+</footer></div>
+<script>
+document.querySelector('.copiar').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent); b.textContent = 'Copiado'; }
+  catch { b.textContent = 'Selecione e copie o texto acima'; }
+  setTimeout(() => b.textContent = 'Copiar comandos', 2500);
+});
+</script>
+</body>
+</html>

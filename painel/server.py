@@ -48,7 +48,7 @@ BOOLE_MAX_ITENS = 30       # candidatos por consulta e rascunhos por chamada pel
 BOOLE_TENTA_A_CADA = 30   # s entre tentativas de bind enquanto a rede Docker do BOOLE não existe
 AUDITORIA_LINK = os.environ.get("BOOLE_AUDITORIA_LINK", "").strip()   # começo do link de auditoria do BOOLE (config local)
 ORIGENS_LEAD = ("scraping", "landing")
-VERSAO = "2.1.0"   # mudou? registre no CHANGELOG.md
+VERSAO = "2.2.0"   # mudou? registre no CHANGELOG.md
 DADOS = os.path.join(HERE, "dados")
 DIR_BUSCAS = os.path.join(DADOS, "buscas")
 ARQ_LEADS = os.path.join(DADOS, "leads.json")
@@ -212,6 +212,59 @@ def estado_backup():
     bs = lista_backups()
     return {"pasta": DIR_BACKUP, "manter": BACKUP_MANTER, "ultimo": bs[0] if bs else None,
             "total": len(bs), "backups": bs, "erro": backup_erro}
+
+
+
+# Pasta do backup completo (automacao/infra/backup-boole.sh). Se não existir, o painel não avisa nada.
+DIR_BACKUP_GERAL = os.path.abspath(os.path.expanduser(os.environ.get("JUPITER_BACKUP_DIR") or "~/backups-boole"))
+BACKUP_ATRASO = 30 * 3600   # um por dia, com folga
+ENVIO_ATRASO = 2 * 3600     # tempo para o envio à nuvem depois do backup
+
+
+def _segundos_ligado():
+    try:
+        with open("/proc/uptime") as f:
+            return float(f.read().split()[0])
+    except (OSError, ValueError, IndexError):
+        return float("inf")
+
+
+def problemas_backup(agora=None):
+    """Avisos do Início: backup diário ou envio à nuvem que falhou ou nem rodou. Lista vazia = tudo em dia."""
+    agora, out = agora or time.time(), []
+    if backup_erro:
+        out.append({"tipo": "painel", "titulo": "O backup do painel falhou", "texto": str(backup_erro), "t": None, "comando": ""})
+    try:
+        nomes = [n for n in os.listdir(DIR_BACKUP_GERAL) if re.fullmatch(r"20\d\d-\d\d-\d\d_\d{6}", n)]
+    except OSError:
+        return out
+    def estado(nome):
+        try:
+            with open(os.path.join(DIR_BACKUP_GERAL, nome), encoding="utf-8") as f:
+                e = json.load(f)
+            return e if isinstance(e, dict) and _numero(e.get("em")) else None
+        except (OSError, ValueError):
+            return None
+    ultimo, feito = max(nomes, default=""), 0
+    if ultimo:
+        try:
+            feito = time.mktime(time.strptime(ultimo, "%Y-%m-%d_%H%M%S"))
+        except (ValueError, OverflowError):
+            pass
+    bk, nv = estado(".estado-backup.json"), estado(".estado-nuvem.json")
+    ligado = _segundos_ligado() > 1800   # logo depois de ligar o notebook, o backup ainda pode estar rodando
+    cmd = "automacao/infra/backup-boole.sh"
+    if bk and bk.get("ok") is False and bk["em"] >= feito:
+        out.append({"tipo": "backup", "titulo": "O último backup falhou", "texto": str(bk.get("erro") or ""), "t": feito or None, "comando": cmd})
+    elif agora - feito > BACKUP_ATRASO and ligado:
+        out.append({"tipo": "backup", "titulo": "O backup diário não rodou", "texto": "", "t": feito or None, "comando": cmd})
+    if nv:   # só avisa da nuvem depois do primeiro envio
+        cmd = "automacao/infra/enviar-nuvem.sh"
+        if nv.get("ok") is False:
+            out.append({"tipo": "nuvem", "titulo": "O envio ao Google Drive falhou", "texto": str(nv.get("erro") or ""), "t": None, "comando": cmd})
+        elif ultimo > str(nv.get("ultimo") or "") and agora - feito > ENVIO_ATRASO and ligado:
+            out.append({"tipo": "nuvem", "titulo": "O último backup não foi para o Google Drive", "texto": "", "t": None, "comando": cmd})
+    return out
 
 
 def carregar():
@@ -3686,6 +3739,8 @@ class H(BaseHTTPRequestHandler):
             return self._envia(200, estado_envio())
         if path == "/api/backups":
             return self._envia(200, estado_backup())
+        if path == "/api/backup-avisos":
+            return self._envia(200, problemas_backup())
         if path == "/api/followup":
             return self._envia(200, lista_followup())
         if path == "/api/agendas":

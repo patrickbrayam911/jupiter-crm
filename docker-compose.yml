@@ -4,6 +4,10 @@
 # the security boundary. Do not change the mapping to 0.0.0.0 or a public interface without an auth
 # proxy in front.
 
+# Nome do projeto fixo: é por ele que o Docker acha os volumes com a sessão do WhatsApp e os dados do Maps.
+# Trocar o nome cria volumes vazios e obriga a ler o QR de novo.
+name: jupiter-crm
+
 services:
   evolution-postgres:
    image: postgres:16-alpine

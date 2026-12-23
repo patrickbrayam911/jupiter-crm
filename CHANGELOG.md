@@ -4,6 +4,10 @@ Cada versão lista o que mudou para quem usa o painel. A versão instalada apare
 
 Para atualizar: `git pull`, depois reinicie o painel (`scripts/painel-servico.sh reiniciar` no Linux, ou feche e abra o `python3 painel/server.py`). Seus dados em `painel/dados/` não mudam.
 
+## [2.2.0] - 2026-12-22
+
+- **Aviso no Início quando o backup falha:** aparece se o backup diário ou o envio ao Google Drive der erro ou nem rodar, com o motivo e o comando para tentar de novo. Sai sozinho quando der certo. Quem não usa o backup de `automacao/` só vê falhas do backup do próprio painel.
+
 ## [2.1.0] - 2026-12-22
 
 - **Aviso no Início quando um lead da base pede a análise pela landing:** cartão no topo, número no menu e na aba, e a primeira linha de "O que fazer agora". Sai quando você envia pelo painel ou clica em **Já tratei**.
